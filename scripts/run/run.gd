@@ -25,6 +25,8 @@ static var pending_startup: RunStartup
 ]
 ## 开发版可从顶栏打开调试台；发布版默认不显示，避免把测试命令交给正式玩家。
 @export var enable_debug_console: bool = true
+## 只在Debug构建创建统计模型和面板；关闭后不安装战斗统计监听器。
+@export var enable_battle_statistics: bool = true
 
 @onready var current_view: Node = $CurrentView
 @onready var map: Map = $Map
@@ -62,6 +64,7 @@ var death_recovery_relics: Array[Relic] = []
 var victory_resolution_started: bool = false
 var pending_received_relic: Relic
 var event_entry_checkpoint: EventEntryCheckpoint = EventEntryCheckpoint.new()
+var battle_statistics_model: BattleStatisticsModel
 
 
 # 先准备本局数据，再初始化常驻节点和地图流程。
@@ -70,6 +73,7 @@ func _ready() -> void:
 	_ensure_default_tag_effect_selection()
 	_initialize_runtime_proxy()
 	_initialize_persistent_ui()
+	_initialize_battle_statistics()
 	_initialize_tag_effect_controller()
 	_initialize_world_condition_controller()
 	_connect_signals()
@@ -89,6 +93,34 @@ func change_to_play_scene() -> void:
 		return
 
 	_open_battle_scene(current_room)
+
+
+func _initialize_battle_statistics() -> void:
+	if not enable_battle_statistics or not OS.is_debug_build():
+		return
+	battle_statistics_model = BattleStatisticsModel.new()
+	var layer: CanvasLayer = CanvasLayer.new()
+	layer.name = "BattleStatisticsLayer"
+	layer.layer = 1
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var panel: BattleStatisticsPanel = load("res://scenes/ui/battle_statistics_panel.tscn").instantiate() as BattleStatisticsPanel
+	panel.bind_model(battle_statistics_model)
+	layer.add_child(panel)
+	add_child(layer)
+
+
+## 测试元信息仅存内存，不把开发统计塞入RunStats或检查点。
+func _prepare_battle_statistics(play_scene: Node) -> void:
+	if battle_statistics_model == null or not play_scene.has_method("setup_battle_statistics"):
+		return
+	var floor: RunFloorConfig = _get_current_floor_config()
+	var details: Dictionary = {
+		"seed": RunRng.seed_value,
+		"floor": floor.display_name if floor != null else "未记录",
+		"character": run_stats.picked_character.character_name if run_stats.picked_character != null else "未记录",
+		"room": "第%d列 · 位置%d" % [current_room.row + 1, current_room.column + 1],
+	}
+	play_scene.call("setup_battle_statistics", battle_statistics_model, details)
 
 
 # 战斗胜利后先进入升级奖励场景，由玩家选择奖励后再进入修整期。
@@ -677,8 +709,9 @@ func _refresh_persistent_ui() -> void:
 	if run_stats == null or run_stats.player_build == null:
 		return
 
+	var resources: Dictionary = _capture_battle_resource_handoff()
 	if player_build_proxy != null:
-		player_build_proxy.bind_player_build(run_stats.player_build)
+		player_build_proxy.bind_player_build(run_stats.player_build, resources)
 
 	if package_ui != null:
 		package_ui.set_player_inventory(run_stats.player_build.player_inventory)
@@ -1051,6 +1084,7 @@ func _open_package_for_rest_period() -> void:
 
 # 把地图房间对应的事件场景塞进 CurrentView。
 func _open_event_room(room: Room) -> void:
+	AudioController.play_bg_music("event")
 	if room == null or room.event_scene == null:
 		return
 
@@ -1094,6 +1128,7 @@ func _open_battle_scene(room: Room) -> void:
 	else:
 		_bind_run_stats(play_scene)
 
+	_prepare_battle_statistics(play_scene)
 	_replace_current_view(play_scene)
 	if world_condition_controller != null:
 		world_condition_controller.apply_to_battle(play_scene)
@@ -1106,6 +1141,9 @@ func _open_battle_scene(room: Room) -> void:
 # 用新的子场景替换 CurrentView 当前显示的内容。
 func _replace_current_view(scene: Node) -> void:
 	_clear_current_view()
+	if scene.has_method("enable_resource_handoff") and player_build_proxy != null:
+		scene.call("enable_resource_handoff")
+		player_build_proxy.set_resource_sync_enabled(false)
 	current_view.add_child(scene)
 
 
@@ -1115,8 +1153,21 @@ func _clear_current_view() -> void:
 	if current_scene == null:
 		return
 
+	var resources: Dictionary = _capture_battle_resource_handoff(true)
+	if not resources.is_empty() and player_build_proxy != null and run_stats != null:
+		player_build_proxy.bind_player_build(run_stats.player_build, resources)
 	current_view.remove_child(current_scene)
 	current_scene.queue_free()
+
+
+## 普通UI刷新不能抢走战斗写权限；真正换场景时才强制交接。
+func _capture_battle_resource_handoff(force: bool = false) -> Dictionary:
+	if battle_active and not force:
+		return {}
+	var scene: Node = _get_current_scene()
+	if is_instance_valid(scene) and scene.has_method("prepare_resource_handoff"):
+		return scene.call("prepare_resource_handoff") as Dictionary
+	return {}
 
 
 # 统一给支持 run_stats 的子场景注入同一份本局数据。

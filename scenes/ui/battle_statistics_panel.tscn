@@ -1,0 +1,99 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_statistics_panel.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="Frame"]
+bg_color = Color(0.055, 0.071, 0.094, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.61, 0.4, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="BattleStatisticsPanel" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 0
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -388.0
+offset_top = 138.0
+offset_right = -24.0
+offset_bottom = 194.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("Frame")
+
+[node name="Margin" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="Column" type="VBoxContainer" parent="Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ToggleButton" type="Button" parent="Panel/Margin/Column"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_font_sizes/font_size = 21
+toggle_mode = true
+text = "战斗统计 · 等待开战 +"
+tooltip_text = "仅开发模式可见；展开不暂停战斗。"
+
+[node name="Body" type="VBoxContainer" parent="Panel/Margin/Column"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ContextLabel" type="Label" parent="Panel/Margin/Column/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.55, 1)
+theme_override_font_sizes/font_size = 18
+autowrap_mode = 2
+
+[node name="Separator" type="HSeparator" parent="Panel/Margin/Column/Body"]
+layout_mode = 2
+
+[node name="SummaryLabel" type="Label" parent="Panel/Margin/Column/Body"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+autowrap_mode = 2
+
+[node name="SkillsTitle" type="Label" parent="Panel/Margin/Column/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.8, 0.86, 1)
+theme_override_font_sizes/font_size = 18
+text = "成功释放次数"
+
+[node name="SkillsLabel" type="RichTextLabel" parent="Panel/Margin/Column/Body"]
+custom_minimum_size = Vector2(0, 112)
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 18
+scroll_active = true
+
+[node name="Hint" type="Label" parent="Panel/Margin/Column/Body"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.68, 0.72, 1)
+theme_override_font_sizes/font_size = 15
+text = "实际扣血，不含过量伤害和地图物件输出。\n敌人数包含召唤增援与可选悬赏怪。"
+autowrap_mode = 2
+
+[node name="CopyButton" type="Button" parent="Panel/Margin/Column/Body"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "复制报告"

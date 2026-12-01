@@ -156,11 +156,11 @@ func use_consumable(
 
 
 # 出售遗物时执行售卖效果。某些遗物会在卖出后触发刷新、返利等一次性效果。
-func sell_relic(owner, relic_controller: RelicController = null, relic_key: String = "") -> void:
-	_apply_effect_list(owner, relic_controller, relic_key, effects, "base", "sold")
+func sell_relic(owner, relic_controller: RelicController = null, relic_key: String = "", shop_access: RelicShopAccess = null) -> void:
+	_apply_effect_list(owner, relic_controller, relic_key, effects, "base", "sold", null, shop_access)
 
 	if leveltip == LevelTip.LEVELUP:
-		_apply_effect_list(owner, relic_controller, relic_key, great_effects, "great", "sold")
+		_apply_effect_list(owner, relic_controller, relic_key, great_effects, "great", "sold", null, shop_access)
 
 
 # 遗物被用具、技能或被动“消耗”时执行。
@@ -180,7 +180,8 @@ func _apply_effect_list(
 	effect_list: Array[RelicEffect],
 	effect_group: String,
 	action: String,
-	use_target_position: Variant = null
+	use_target_position: Variant = null,
+	shop_access: RelicShopAccess = null
 ) -> void:
 	for effect_index in range(effect_list.size()):
 		var effect := effect_list[effect_index]
@@ -196,7 +197,8 @@ func _apply_effect_list(
 			effect_list,
 			effect_group,
 			action,
-			use_target_position
+			use_target_position,
+			shop_access
 		)
 		match action:
 			"gain":

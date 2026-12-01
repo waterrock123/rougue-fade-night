@@ -37,6 +37,10 @@ func _activate(context: AbilityContext) -> void:
 
 
 func _spawn_one_manifest(context: AbilityContext, caster: Entity, direction: Vector2) -> void:
+	if not context.manifest_receiver.is_null():
+		if context.manifest_receiver.is_valid():
+			context.manifest_receiver.call(manifest_scene, caster.global_position + spawn_offset.rotated(direction.angle()), direction, scale_multiplier)
+		return
 	var ability_manifest := manifest_scene.instantiate() as AbilityManifest
 	if ability_manifest == null:
 		return
@@ -69,6 +73,9 @@ func _spawn_one_manifest(context: AbilityContext, caster: Entity, direction: Vec
 
 
 func _get_base_direction(context: AbilityContext) -> Vector2:
+	if direction_mode == DirectionMode.CURSOR and context.input_snapshot != null:
+		var injected: Vector2 = context.get_aim_position() - context.caster.global_position
+		if not injected.is_zero_approx(): return injected.normalized()
 	if direction_mode == DirectionMode.CURSOR and context.caster.has_method("get_global_mouse_position"):
 		var mouse_direction := context.caster.global_position.direction_to(context.caster.get_global_mouse_position())
 		if mouse_direction != Vector2.ZERO:

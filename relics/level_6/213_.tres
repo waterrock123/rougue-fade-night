@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="Relic" format=3 uid="uid://c2d8o7po8b7ay"]
+
+[ext_resource type="Script" uid="uid://bjrnbadrmbkbg" path="res://relic_effect/relic_effect.gd" id="1_a2elu"]
+[ext_resource type="Script" uid="uid://cddtxdxbmfw5r" path="res://custom_resource/relic.gd" id="2_of464"]
+[ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="3_yudbd"]
+
+[resource]
+script = ExtResource("2_of464")
+metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

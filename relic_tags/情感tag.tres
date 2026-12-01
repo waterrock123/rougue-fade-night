@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1_w0fgw")
 color = Color(0.8679263, 0.6980793, 0.7910986, 1)
-tag_name = "情感"
+tag_name = "抽象"
 metadata/_custom_type_script = "uid://bts8j8jm6rdpv"

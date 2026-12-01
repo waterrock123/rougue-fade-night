@@ -1,0 +1,87 @@
+[
+  {
+    "key": "parry",
+    "id": "impacts/parry",
+    "count": 8,
+    "end": 0.5,
+    "duration": 0.22,
+    "divisor": 2,
+    "fade": 0.65
+  },
+  {
+    "key": "ground_slam",
+    "id": "impacts/ground-slam",
+    "count": 10,
+    "end": 0.9,
+    "duration": 0.3,
+    "divisor": 1,
+    "fade": 0.6,
+    "options": {
+      "reach": 100
+    }
+  },
+  {
+    "key": "muzzle",
+    "id": "projectiles/muzzle-pistol",
+    "count": 6,
+    "end": 0.16,
+    "duration": 0.12,
+    "divisor": 2,
+    "fade": 0.6
+  },
+  {
+    "key": "bullet_impact",
+    "id": "impacts/bullet-impact",
+    "count": 8,
+    "end": 0.4,
+    "duration": 0.18,
+    "divisor": 2,
+    "fade": 0.6
+  },
+  {
+    "key": "zap_hit",
+    "id": "lightning/zap-hit",
+    "count": 8,
+    "start": 0.05,
+    "end": 0.65,
+    "duration": 0.25,
+    "divisor": 2,
+    "fade": 0.7
+  },
+  {
+    "key": "frost_nova",
+    "id": "ice/frost-nova",
+    "count": 10,
+    "start": 0.42,
+    "end": 1.2,
+    "duration": 0.28,
+    "divisor": 1,
+    "fade": 0.7,
+    "options": {
+      "reach": 100
+    }
+  },
+  {
+    "key": "root_snare",
+    "id": "nature/root-snare",
+    "count": 18,
+    "start": 0.8,
+    "end": 1.4,
+    "duration": 0.6,
+    "divisor": 2,
+    "fade": 1.0,
+    "animation": "active",
+    "loop": true
+  },
+  {
+    "key": "burning",
+    "id": "status/burning",
+    "count": 24,
+    "end": 1.2,
+    "duration": 1.2,
+    "divisor": 2,
+    "fade": 1.0,
+    "animation": "active",
+    "loop": true
+  }
+]

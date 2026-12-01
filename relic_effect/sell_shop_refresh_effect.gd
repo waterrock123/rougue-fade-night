@@ -14,46 +14,12 @@ func on_sold(relic_context: RelicContext, _effect_key) -> void:
 	if relic_context == null or relic_context.own_relic == null:
 		return
 
-	var owner := relic_context.owner
-	var run_stats := _resolve_run_stats(owner)
-	if run_stats == null:
+	var shop: RelicShopAccess = relic_context.get_shop_access()
+	if shop == null:
 		return
 
+	# 升级规则只由装备效果决定，不关心商店来自哪个模式。
 	if relic_context.own_relic.leveltip == Relic.LevelTip.LEVELUP:
-		run_stats.add_shop_free_refresh_count(refresh_count)
-		return
-
-	var shop_controller := _resolve_shop_controller(owner)
-	if shop_controller != null and shop_controller.has_method("refresh_for_free"):
-		shop_controller.refresh_for_free()
+		shop.add_free_refreshes(refresh_count)
 	else:
-		push_warning("SellShopRefreshEffect: 未找到当前商店，无法立即免费刷新。")
-
-
-func _resolve_run_stats(owner: Node) -> RunStats:
-	if owner == null:
-		return null
-	if "run_stats" in owner:
-		return owner.run_stats
-
-	var node := owner.get_parent()
-	while node != null:
-		if "run_stats" in node:
-			return node.run_stats
-		node = node.get_parent()
-	return null
-
-
-func _resolve_shop_controller(owner: Node) -> ShopController:
-	if owner == null:
-		return null
-
-	if owner.has_method("get_sell_shop_controller"):
-		return owner.get_sell_shop_controller()
-
-	var node := owner
-	while node != null:
-		if node is ShopController:
-			return node as ShopController
-		node = node.get_parent()
-	return null
+		shop.refresh_now()

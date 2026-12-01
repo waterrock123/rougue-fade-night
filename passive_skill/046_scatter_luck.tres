@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PassiveSkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1495.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"046"
+skill_name = "散运"
+desc = "联机专属。获得时把当前基础幸运归零（包含成长奖励，不含装备和被动加成），换成等量的「一缕运气」，优先发放升级态。需要足够的普通背包格。"
+icon = ExtResource("2")
+coop_only = true
+allowed_character_ids = Array[StringName]([&"wizard"])

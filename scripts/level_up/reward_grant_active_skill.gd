@@ -12,7 +12,7 @@ func apply(context: LevelUpRewardContext):
 
 
 func is_available(context: LevelUpRewardContext) -> bool:
-	if skill_data == null:
+	if skill_data == null or skill_data.coop_only:
 		return false
 	if skill_data.is_upgrade_skill:
 		return false

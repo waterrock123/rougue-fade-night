@@ -3,9 +3,10 @@ extends Node
 #音频流缓冲区
 var buffer_size = 5
 var available_players: Array[AudioStreamPlayer2D] = []
-var bg_music_player: AudioStreamPlayer2D = null
+var bg_music_player: AudioStreamPlayer = null
 
-var home_bg_music: AudioStream = preload("res://assets/Music/fantasy_home_bg.mp3")
+var home_bg_music: AudioStream = preload("res://assets/Music/cc0_homestead.mp3")
+var event_bg_music: AudioStream = preload("res://assets/Music/cc0_fairy_lights.mp3")
 var battle_bg_music: AudioStream = preload("res://assets/Music/drams_battle.mp3")
 
 var get_item_sound: AudioStream = preload("res://assets/Sound/get_item.mp3")
@@ -14,7 +15,7 @@ var lock_item_sound: AudioStream = preload("res://assets/Sound/lock_item.mp3")
 var sell_item_sound: AudioStream = preload("res://assets/Sound/sell_item.mp3")
 
 
-var bg_music: Dictionary = {"home": home_bg_music,"battle":battle_bg_music}
+var bg_music: Dictionary = {"home": home_bg_music, "event": event_bg_music, "battle":battle_bg_music}
 var ui_sounds: Dictionary = {
 	"get_item": get_item_sound,
 	"level_up_item": level_up_item_sound,
@@ -25,7 +26,8 @@ var ui_sounds: Dictionary = {
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_audio_players()
-	bg_music_player = AudioStreamPlayer2D.new()
+	# 背景音乐不应随角色坐标衰减；空间定位只用于技能音效。
+	bg_music_player = AudioStreamPlayer.new()
 	bg_music_player.name = "BGMusicPlayer"
 	add_child(bg_music_player)
 	
@@ -47,10 +49,13 @@ func _get_avaiable_player():
 
 func play_bg_music(clip_name: String):
 	var clip = bg_music.get(clip_name)
+	if clip == null or bg_music_player == null: return
+	if bg_music_player.stream == clip and bg_music_player.playing: return
 	bg_music_player.stop()
 	bg_music_player.bus = "music"
-	bg_music_player.volume_db = 10
+	bg_music_player.volume_db = -12
 	bg_music_player.stream = clip
+	if clip is AudioStreamMP3: clip.loop = true
 	bg_music_player.play()
 	
 

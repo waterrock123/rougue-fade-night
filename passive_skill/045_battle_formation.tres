@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PassiveSkillData" format=3]
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_effect.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/skill/passive_formation_effect.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb799.png" id="4"]
+[sub_resource type="Resource" id="Formation"]
+script = ExtResource("3")
+[resource]
+script = ExtResource("1")
+id = &"045"
+skill_name = "战阵"
+desc = "联机专属。150范围内有存活队友时形成战阵，阵内全员获得10%伤害减免（不叠加）。阵内任意成员成功释放非基础主动技能后，全员各随机获得力量、敏捷或速度+1，可叠加。每人共用10秒计时，获得加成时刷新，到期清除全部战阵属性。离阵立即失去减伤，已有属性保留至到期。"
+icon = ExtResource("4")
+coop_only = true
+allowed_character_ids = Array[StringName]([&"warrior"])
+effects = Array[ExtResource("2")]([SubResource("Formation")])

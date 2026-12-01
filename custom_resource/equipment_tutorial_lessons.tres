@@ -1,9 +1,14 @@
-[gd_resource type="Resource" script_class="EquipmentTutorialCatalog" load_steps=10 format=3]
-[ext_resource type="Script" path="res://scripts/hub/equipment_tutorial_catalog.gd" id="1"]
-[ext_resource type="Script" path="res://scripts/hub/equipment_tutorial_lesson.gd" id="2"]
-[ext_resource type="Resource" path="res://relics/level_1/003_树枝.tres" id="3"]
-[ext_resource type="Resource" path="res://relics/level_1/007_绑带.tres" id="4"]
-[ext_resource type="Resource" path="res://relics/level_1/016_眼镜.tres" id="5"]
+[gd_resource type="Resource" script_class="EquipmentTutorialCatalog" format=3 uid="uid://d1sbktswebdvn"]
+
+[ext_resource type="Script" uid="uid://18bcdbjmy0eo" path="res://scripts/hub/equipment_tutorial_catalog.gd" id="1"]
+[ext_resource type="Script" uid="uid://ftwitp2xfvqc" path="res://scripts/hub/equipment_tutorial_lesson.gd" id="2"]
+[ext_resource type="Resource" uid="uid://vmqtujtywfno" path="res://relics/level_1/003_树枝.tres" id="3"]
+[ext_resource type="Resource" uid="uid://sragcrfs3csv" path="res://relics/level_1/007_绑带.tres" id="4"]
+[ext_resource type="Resource" uid="uid://t3t4ph4ab4ll" path="res://relics/level_1/016_眼镜.tres" id="5"]
+
+[sub_resource type="Resource" id="Fallback"]
+script = ExtResource("2")
+relic = ExtResource("3")
 
 [sub_resource type="Resource" id="Warrior"]
 script = ExtResource("2")
@@ -23,10 +28,6 @@ character_id = &"wizard"
 relic = ExtResource("5")
 stat_key = &"intelligence"
 stat_name = "智力"
-
-[sub_resource type="Resource" id="Fallback"]
-script = ExtResource("2")
-relic = ExtResource("3")
 
 [resource]
 script = ExtResource("1")

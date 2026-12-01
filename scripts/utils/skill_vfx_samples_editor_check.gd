@@ -86,7 +86,7 @@ func _check_scene_bindings() -> void:
 	var frost: Node = (load("res://scenes/ability/manifest/guiren_frost_star_ring_manifest.tscn") as PackedScene).instantiate()
 	_check(frost.get("radius") == 100.0 and frost.get("damage") == 20.0 and frost.get("status_duration") == 0.8, "冰环伤害范围与冻结时间未变")
 	_check(frost.get_node("VisualRoot/Sprite2D") is AnimatedSprite2D and not frost.get("draw_area_fill"), "冰环绑定动画，不再用实心圆盖住角色")
-	_check(frost.get_node("VisualRoot").get("playback_seconds") <= 0.3, "冰环动画不会被原有尾声提前裁掉")
+	_check(float(PixelfxLibrary.definition("frost_nova")["duration"]) <= 0.3, "冰环动画不会被原有尾声提前裁掉")
 	frost.free()
 	var circle: Node = (load("res://scenes/ability/manifest/guiren_lightning_circle_manifest.tscn") as PackedScene).instantiate()
 	_check(circle.get("pulse_count") == 4 and circle.get("initial_delay") == 1.0 and circle.get("damage") == 8.0, "雷阵仍为原有四次伤害、首次1秒")
@@ -97,7 +97,7 @@ func _check_scene_bindings() -> void:
 	_check(guard.get_node("Guard").get("perfect_seconds") == 0.25 and guard.get_node("Guard/Damage").get("damage") == 25.0, "精准窗口与反击伤害不变")
 	guard.free()
 	var spark: Node = (load("res://scenes/ability/manifest/perfect_guard_spark_manifest.tscn") as PackedScene).instantiate()
-	_check(spark.get("playback_seconds") == 0.22 and spark.get("animation_name") == &"guard_spark", "火花压缩为0.22秒独立视觉")
+	_check(spark.get("playback_seconds") == 0.22 and spark.get("animation_name") == &"default", "火花压缩为0.22秒独立视觉")
 	spark.free()
 
 

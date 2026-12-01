@@ -30,9 +30,12 @@ func get_random_battle_for_tier(tier: int) -> BattleStats:
 
 	var roll := RunRng.randf_range(0.0, total_weights_by_tier[tier])
 	var battles := _get_all_battles_for_tier(tier)
+	# 同一战斗可被多个列池引用，累计值必须按本池计算，不能读取其他池写入资源的值。
+	var accumulated_weight: float = 0.0
 	
 	for battle: BattleStats in battles:
-		if battle.accumulated_weight > roll:
+		accumulated_weight += battle.weight
+		if accumulated_weight > roll:
 			return battle
 		
 	return null

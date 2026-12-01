@@ -85,7 +85,7 @@ func _ensure_screen_tip() -> void:
 
 
 
-func show_damage_text(damage: String, spw_position: Vector2, color: Color):
+func show_damage_text(damage: String, spw_position: Vector2, color: Color, world_parent: Node = null):
 	var label = Label.new()
 	label.text = damage
 	label.z_index = 1000
@@ -98,16 +98,17 @@ func show_damage_text(damage: String, spw_position: Vector2, color: Color):
 	label.label_settings.outline_size = 2
 	
 
-	add_child(label)
+	var parent: Node = world_parent if is_instance_valid(world_parent) else self
+	parent.add_child(label)
 	
 	#偏移与生成位置
 	var x_offset = randf_range(-10.0,10.0)
 	var spawn_offset = label.size / 2
-	label.position = spw_position - spawn_offset
+	label.position = (parent as Node2D).to_local(spw_position) - spawn_offset if parent is Node2D else spw_position - spawn_offset
 	label.position.x += x_offset
 	label.pivot_offset = label.size/2
 	
-	var tween = create_tween()
+	var tween = label.create_tween()
 	
 	tween.tween_property(label,"position:x",label.position.x+x_offset,0.3)
 	tween.set_trans(Tween.TRANS_EXPO).set_ease(Tween.EASE_OUT)
@@ -117,8 +118,8 @@ func show_damage_text(damage: String, spw_position: Vector2, color: Color):
 	tween.parallel()
 	tween.tween_property(label,"scale",Vector2.ZERO,0.4).set_ease(Tween.EASE_IN)
 	
-	await tween.finished
-	label.queue_free()
+	# Tween绑定Label；战斗视口释放时一起取消，不保留等待已删除标签的协程。
+	tween.chain().tween_callback(label.queue_free)
 	
 	
 	

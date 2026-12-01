@@ -17,11 +17,13 @@ func _ready() -> void:
 	bind_player_build(player_build)
 
 
-func bind_player_build(new_player_build: PlayerBuild) -> void:
+func bind_player_build(new_player_build: PlayerBuild, resource_snapshot: Dictionary = {}) -> void:
 	player_build = new_player_build
 	if player_build == null:
 		return
 
+	if not resource_snapshot.is_empty():
+		set_resource_sync_enabled(false)
 	if stats_controller != null:
 		stats_controller.bind_player_build(player_build)
 
@@ -32,6 +34,26 @@ func bind_player_build(new_player_build: PlayerBuild) -> void:
 
 	if skill_controller != null:
 		skill_controller.bind_player_build(player_build)
+	if not resource_snapshot.is_empty():
+		_restore_battle_resources(resource_snapshot)
+
+
+func set_resource_sync_enabled(enabled: bool) -> void:
+	if is_instance_valid(stats_controller):
+		stats_controller.resource_sync_enabled = enabled
+
+
+## 先完整重建常驻装备/被动，再按最终上限交接一次，不能保存重建中间的卸装状态。
+func _restore_battle_resources(snapshot: Dictionary) -> void:
+	if not is_instance_valid(stats_controller):
+		return
+	var maximum: float = float(snapshot.get("max_health", 0.0))
+	var health: float = float(snapshot.get("health", 0.0))
+	var ratio: float = clampf(health / maximum, 0.0, 1.0) if maximum > 0.0 else 0.0
+	var restored_health: float = stats_controller.get_stat(&"max_health") * ratio
+	stats_controller.restore_resource_snapshot(restored_health, float(snapshot.get("energy", 0.0)))
+	set_resource_sync_enabled(true)
+	stats_controller.sync_runtime_resources()
 
 
 func get_stats_controller() -> StatsController:

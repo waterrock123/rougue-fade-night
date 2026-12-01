@@ -146,11 +146,14 @@ func _ready() -> void:
 		chasing = true
 	_pick_neutral_wander_anchor()
 	_connect_death_animation_finished()
+	if EventBus.enemy_spawned.has_connections():
+		EventBus.enemy_spawned.emit(self)
 	
 
 
 func _process(delta: float) -> void:
 	if is_dead: return
+	recover_energy_tick(delta)
 	movement_lock_timer = max(0.0, movement_lock_timer - delta)
 	if not can_act():
 		clear_terrain_motion_velocity()

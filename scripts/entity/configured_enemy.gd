@@ -16,7 +16,7 @@ var facing_lock_remaining: float = 0.0
 
 
 func _ready() -> void:
-	_prepare_visuals()
+	prepare_combat_visuals()
 	_replace_combat_abilities()
 	super._ready()
 	hit_reaction_controller.hit_stun_started.connect(_on_action_interrupted)
@@ -32,7 +32,8 @@ func _process(delta: float) -> void:
 
 
 func _replace_combat_abilities() -> void:
-	if combat_abilities.is_empty():
+	var scenes: Array[PackedScene] = get_combat_ability_scenes()
+	if scenes.is_empty():
 		return
 	for child: Node in ability_controller.get_children():
 		if child is Ability:
@@ -40,17 +41,22 @@ func _replace_combat_abilities() -> void:
 			child.queue_free()
 	ability_controller.abilities.clear()
 	ability_controller.cooldowns.clear()
-	for index: int in range(combat_abilities.size()):
-		var ability: Ability = ability_controller.register_runtime_ability(combat_abilities[index], "variant_%d" % index)
+	for index: int in range(scenes.size()):
+		var ability: Ability = ability_controller.register_runtime_ability(scenes[index], "variant_%d" % index)
 		if ability != null:
-			ability.id = StringName(combat_abilities[index].resource_path.get_file().get_basename())
+			ability.id = StringName(scenes[index].resource_path.get_file().get_basename())
 			ability_controller.cooldowns[ability] = initial_ability_delay
 
 
-func _prepare_visuals() -> void:
+func get_combat_ability_scenes() -> Array[PackedScene]:
+	return combat_abilities.duplicate()
+
+
+func prepare_combat_visuals() -> void:
+	var visual: AnimatedSprite2D = get_node("AnimatedSprite2D") as AnimatedSprite2D
 	# 避免占位素材里的循环死亡/攻击动画锁住角色，且不修改原怪物的共享 SpriteFrames。
-	var frames: SpriteFrames = animated_sprite.sprite_frames.duplicate(true) as SpriteFrames
-	animated_sprite.sprite_frames = frames
+	var frames: SpriteFrames = visual.sprite_frames.duplicate(true) as SpriteFrames
+	visual.sprite_frames = frames
 	for animation: StringName in [&"die", &"attack", &"slash"]:
 		if frames.has_animation(animation):
 			frames.set_animation_loop(animation, false)
@@ -59,7 +65,7 @@ func _prepare_visuals() -> void:
 		frames.set_animation_speed(&"walk", frames.get_animation_speed(&"move"))
 		for index: int in range(frames.get_frame_count(&"move")):
 			frames.add_frame(&"walk", frames.get_frame_texture(&"move", index), frames.get_frame_duration(&"move", index))
-	animated_sprite.play(&"idle")
+	visual.play(&"idle")
 
 
 func _face_target(direction: Vector2) -> void:

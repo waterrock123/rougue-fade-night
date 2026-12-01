@@ -35,6 +35,9 @@ enum SpawnPattern {
 func _activate(context: AbilityContext) -> void:
 	if context == null or context.caster == null or enemy_scenes.is_empty():
 		return
+	if not context.enemy_spawn_receiver.is_null():
+		await _summon_in_environment(context)
+		return
 
 	var parent := _resolve_spawn_parent(context.caster)
 	if parent == null:
@@ -87,21 +90,22 @@ func _spawn_one_enemy(parent: Node, spawn_position: Vector2, index: int) -> Enem
 	return enemy
 
 
-func _pick_enemy_scene(index: int) -> PackedScene:
+func _pick_enemy_scene(index: int, random: RandomNumberGenerator = null) -> PackedScene:
 	if enemy_scenes.is_empty():
 		return null
 
 	if enemy_scenes.size() == 1:
 		return enemy_scenes[0]
 
-	return enemy_scenes.pick_random() if randomize_enemy_scene else enemy_scenes[index % enemy_scenes.size()]
+	if not randomize_enemy_scene: return enemy_scenes[index % enemy_scenes.size()]
+	return enemy_scenes[random.randi_range(0, enemy_scenes.size() - 1)] if random != null else enemy_scenes.pick_random()
 
 
-func _build_spawn_offsets() -> Array[Vector2]:
+func _build_spawn_offsets(random: RandomNumberGenerator = null) -> Array[Vector2]:
 	var result: Array[Vector2] = []
 	var safe_count = max(summon_count, 1)
 	var safe_radius = max(spawn_radius, min_spawn_distance)
-	var base_angle := randf() * TAU if random_angle_offset else 0.0
+	var base_angle: float = (random.randf() if random != null else randf()) * TAU if random_angle_offset else 0.0
 
 	for index in range(safe_count):
 		var angle := base_angle
@@ -110,12 +114,23 @@ func _build_spawn_offsets() -> Array[Vector2]:
 			SpawnPattern.EVEN_CIRCLE:
 				angle += TAU * float(index) / float(safe_count)
 			SpawnPattern.RANDOM_RING:
-				angle += randf() * TAU
-				distance = randf_range(min_spawn_distance, safe_radius)
+				angle += (random.randf() if random != null else randf()) * TAU
+				distance = random.randf_range(min_spawn_distance, safe_radius) if random != null else randf_range(min_spawn_distance, safe_radius)
 
 		result.append(Vector2.RIGHT.rotated(angle) * distance)
 
 	return result
+
+
+## 保留原环形/随机环形布局和逐只延迟；外部环境负责合法落点、登记及生成预算。
+func _summon_in_environment(context: AbilityContext) -> void:
+	if not context.enemy_spawn_receiver.is_valid() or not context.is_caster_action_valid(): return
+	var offsets: Array[Vector2] = _build_spawn_offsets(context.summon_random)
+	for index: int in range(mini(summon_count, 32)):
+		if index > 0 and spawn_interval > 0.0:
+			await get_tree().create_timer(spawn_interval, false).timeout
+		if not context.is_caster_action_valid() or not context.enemy_spawn_receiver.is_valid(): return
+		context.enemy_spawn_receiver.call(_pick_enemy_scene(index, context.summon_random), context.caster.global_position + offsets[index], self, context.is_caster_action_valid)
 
 
 func _resolve_spawn_parent(caster: Node) -> Node:

@@ -9,6 +9,7 @@ extends Entity
 @export var spell_bar: SpellBar
 
 @export var stats_data: StatsData
+@export var energy_recovery_rules: EnergyRecoveryRules = preload("res://custom_resource/player_energy_recovery.tres")
 
 #库存变量
 @export var player_inventory:Inventory
@@ -298,20 +299,16 @@ func spend_energy(energy:float):
 	EventBus.player_energy_changed.emit(current_energy,max_energy)
 
 func _handle_region_energy(delta: float):
-	if current_energy >= max_energy:
-		current_energy = max_energy
-		return
-	energy_timer +=delta
-		
-	if energy_timer >= energy_region_freq:
-		energy_timer = 0
-		var regen_multiplier: float = max(stats_controller.get_stat(&"energy_regen_multiplier", 1.0), 0.0) if stats_controller != null else 1.0
-		current_energy += energy_region_tick_value * regen_multiplier
-		current_energy = min(current_energy,max_energy)
-		if stats_controller != null:
-			stats_controller.current_energy = current_energy
-			stats_controller.sync_runtime_resources()
-		EventBus.player_energy_changed.emit(current_energy,max_energy)
+	var multiplier: float = maxf(stats_controller.get_stat(&"energy_regen_multiplier", 1.0), 0.0) if stats_controller != null else 1.0
+	var period: float = energy_recovery_rules.interval if energy_recovery_rules != null else energy_region_freq
+	var result: Dictionary = EnergyRegeneration.advance(current_energy, max_energy, energy_timer, delta, period, energy_region_tick_value * multiplier)
+	energy_timer = float(result["elapsed"])
+	if is_equal_approx(current_energy, float(result["energy"])): return
+	current_energy = float(result["energy"])
+	if stats_controller != null:
+		stats_controller.current_energy = current_energy
+		stats_controller.sync_runtime_resources()
+	EventBus.player_energy_changed.emit(current_energy,max_energy)
 	
 #切换背包函数
 func toggle_bag():

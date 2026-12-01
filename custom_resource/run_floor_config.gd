@@ -6,8 +6,16 @@ extends Resource
 @export_range(2, 20) var column_count: int = 6
 ## 留空时沿用 MapGenerator 上配置的战斗池。
 @export var battle_pool: BattleStatsPool
+## 按路线列覆盖战斗池，索引0表示第一列。空项或越界时沿用总池；Boss仍只抽tier3。
+@export var column_battle_pools: Array[BattleStatsPool] = []
 ## 普通房间按列取战斗等阶；超过数组长度时沿用最后一项。Boss 固定取 tier 3。
 @export var normal_battle_tiers: Array[int] = [0, 0, 1, 1, 2]
+
+
+func get_column_battle_pool(column_index: int) -> BattleStatsPool:
+	if column_index < 0 or column_index >= column_battle_pools.size():
+		return null
+	return column_battle_pools[column_index]
 
 
 func get_battle_tier(column_index: int, is_boss: bool) -> int:

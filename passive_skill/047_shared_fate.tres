@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PassiveSkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_data.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb659.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"047"
+skill_name = "同命"
+desc = "联机专属。你吸取临时红心、临时蓝星时，同一份效果也会作用于每位存活的队友。多个同命不会让一次拾取重复结算。"
+icon = ExtResource("2")
+coop_only = true
+allowed_character_ids = Array[StringName]([&"wizard"])

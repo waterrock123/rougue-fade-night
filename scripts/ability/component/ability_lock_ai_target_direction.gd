@@ -5,7 +5,9 @@ extends AbilityComponent
 
 func _activate(context: AbilityContext) -> void:
 	var target: Entity
-	if context.caster is Enemy:
+	if not context.targets.is_empty() and typeof(context.targets[0]) == TYPE_OBJECT and is_instance_valid(context.targets[0]) and context.targets[0] is Entity:
+		target = context.targets[0]
+	elif context.caster is Enemy:
 		target = (context.caster as Enemy).current_target
 	elif context.caster is SummonPet:
 		target = (context.caster as SummonPet).target

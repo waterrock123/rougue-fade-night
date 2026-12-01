@@ -49,6 +49,8 @@ var current_anim: AnimationWrapper
 var current_health: float
 var current_energy: float
 var is_dead: bool = false
+## 战斗结算专用保护，阻止伤害与生命代价继续扣血；不阻止战后治疗。
+var health_loss_blocked: bool = false
 var turning_cooldown = 0.0
 var movement_lock_timer = 0.0
 ## 吟唱等组件按来源锁移动，结束时只撤销自己的限制，不覆盖冲刺/攻击的计时锁。
@@ -102,7 +104,7 @@ func _exit_tree() -> void:
 
 
 func apply_damage(damage_event):
-	if is_dead:
+	if is_dead or health_loss_blocked:
 		return null
 
 	var damage_data := _normalize_damage_event(damage_event)
@@ -131,19 +133,11 @@ func apply_damage(damage_event):
 
 	damage_receive_prepared.emit(damage_data)
 	var final_damage :float = max(damage_data.final_damage, 0.0)
-	current_health -= final_damage
-	current_health = max(0, current_health)
-
-	if stats_controller != null:
-		stats_controller.current_health = current_health
-		stats_controller.sync_runtime_resources()
-
-	if final_damage > 0.0:
-		_show_damage_taken_effect()
-		show_damage_popup(damage_data)
-		damage_taken.emit(damage_data)
-		if damage_data.source != null and is_instance_valid(damage_data.source):
-			damage_data.source.damage_dealt.emit(damage_data)
+	if current_health > 0.0 and final_damage >= current_health and _try_prevent_lethal_hit():
+		damage_data.final_damage = 0.0
+		final_damage = 0.0
+	var health_lost: float = _subtract_health_damage(final_damage)
+	_notify_damage_applied(damage_data, final_damage, health_lost)
 
 	_handle_damage_callback(damage_data)
 	# 命中信号可能追加伤害并已完成死亡结算，避免外层再次发送击杀信号。
@@ -155,8 +149,58 @@ func apply_damage(damage_event):
 	return damage_data
 
 
+func _try_prevent_lethal_hit() -> bool:
+	return false
+
+
+## 先冻结真实生命损失，再同步属性，避免同步/受击监听器的治疗影响本次伤害统计。
+func _subtract_health_damage(amount: float) -> float:
+	var previous_health: float = current_health
+	current_health = maxf(current_health - amount, 0.0)
+	var health_lost: float = maxf(previous_health - current_health, 0.0)
+	if stats_controller != null:
+		stats_controller.current_health = current_health
+		stats_controller.sync_runtime_resources()
+	return health_lost
+
+
+## 直接流失生命的统一扣值与统计入口，不参与闪避/减伤，不伪造攻击事件。
+## 调用者继续负责原有受击表现、复活回调与死亡时机，避免改变既有装备机制。
+func apply_health_loss(amount: float, reason: StringName = &"health_cost") -> float:
+	if is_dead or health_loss_blocked or not is_finite(amount) or amount <= 0.0:
+		return 0.0
+	var actual_loss: float = _subtract_health_damage(amount)
+	if actual_loss > 0.0 and EventBus.direct_health_lost.has_connections():
+		EventBus.direct_health_lost.emit(self, actual_loss, reason)
+	return actual_loss
+
+
+func _notify_damage_applied(data: DamageData, amount: float, health_lost: float) -> void:
+	if EventBus.combat_damage_resolved.has_connections():
+		EventBus.combat_damage_resolved.emit(data, health_lost)
+	if amount <= 0.0:
+		return
+	_show_damage_taken_effect()
+	show_damage_popup(data)
+	damage_taken.emit(data)
+	if is_instance_valid(data.source):
+		data.source.damage_dealt.emit(data)
+
+
 func spend_energy(energy: float):
 	pass
+
+
+## 非Player实体的固定间隔回能；单人与房主共用，不发送单人全局事件。
+func recover_energy_tick(delta: float) -> void:
+	if is_dead: return
+	var amount: float = float(energy_region_tick_value)
+	if stats_controller != null:
+		amount = stats_controller.get_stat("energy_regen_tick_value") * maxf(stats_controller.get_stat("energy_regen_multiplier", 1.0), 0.0)
+	var result: Dictionary = EnergyRegeneration.advance(current_energy, max_energy, energy_timer, delta, float(energy_region_freq), amount)
+	current_energy = result["energy"]
+	energy_timer = result["elapsed"]
+	if stats_controller != null: stats_controller.current_energy = current_energy
 
 
 func apply_heal(heal_amount: float, show_float_text: bool = true, text_color: Color = Color.TRANSPARENT) -> float:
@@ -562,6 +606,7 @@ func show_heal_popup(heal_amount: float, text_color: Color = Color.TRANSPARENT) 
 	if heal_amount <= 0.0:
 		return
 
+	PixelfxFeedbackVisual.heal(self)
 	var height = get_height()
 	var spawn_position = Vector2(position.x, position.y - (height * 0.5))
 	var final_text_color := heal_text_color if text_color == Color.TRANSPARENT else text_color

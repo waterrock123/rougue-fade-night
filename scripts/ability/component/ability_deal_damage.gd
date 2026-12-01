@@ -16,25 +16,27 @@ extends AbilityComponent
 func _activate(context: AbilityContext):
 	if context == null or not context.is_caster_action_valid():
 		return
-	var targets = context.targets
-	for target in targets:
+	var submission: SkillDamageSubmission = context.create_damage_submission()
+	for target: Variant in context.targets:
 		if not context.is_caster_action_valid():
 			return
-		if target != null and target is Entity:
-			var damage_data := DamageData.create(
-				damage,
-				damage_types,
-				tags,
-				context.caster,
-				target,
-				can_crit,
-				scaling_rule,
-				context.ability.id if context.ability != null else &"",
-				context.ability.runtime_slot_index if context.ability != null else -1,
-				poise_damage
-			)
-			context.stamp_damage_elements(damage_data)
-			target.apply_damage(damage_data)
+		if typeof(target) != TYPE_OBJECT or not is_instance_valid(target) or not target is Entity: continue
+		if not submission.submit(_make_request(context, target)): continue
+		for child: Node in get_children():
+			if child is AbilityComponent: child.activate(context)
 
-			for child in get_children():
-				child.activate(context)
+
+func _make_request(context: AbilityContext, target: Entity) -> SkillDamageRequest:
+	var request: SkillDamageRequest = SkillDamageRequest.create(damage, damage_types, tags)
+	request.source = context.caster
+	request.target = target
+	request.can_crit = can_crit
+	request.scaling_rule = scaling_rule
+	request.poise_damage = poise_damage
+	if is_instance_valid(context.ability):
+		request.ability_id = context.ability.id
+		request.slot_index = context.ability.runtime_slot_index
+	request.element_tags = context.element_tags.duplicate()
+	request.cast_record = context.cast_record
+	request.damage_multiplier = context.cast_record.damage_multiplier
+	return request

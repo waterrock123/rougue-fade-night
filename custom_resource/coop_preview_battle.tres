@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="BattleStats" format=3]
+
+[ext_resource type="Script" path="res://custom_resource/battle_stats.gd" id="1"]
+[ext_resource type="Script" path="res://custom_resource/battle_wave_data.gd" id="2"]
+[ext_resource type="PackedScene" path="res://entity/enemy/skeleton.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://entity/enemy/demon_mouse.tscn" id="4"]
+
+[sub_resource type="Resource" id="Wave1"]
+script = ExtResource("2")
+packed_enemies = Array[PackedScene]([ExtResource("3")])
+max_enemies = 2
+spawn_interval = 0.0
+spawn_batch_size = 2
+next_wave_delay = 0.6
+
+[sub_resource type="Resource" id="Wave2"]
+script = ExtResource("2")
+packed_enemies = Array[PackedScene]([ExtResource("4")])
+max_enemies = 1
+spawn_interval = 0.3
+
+[resource]
+script = ExtResource("1")
+waves = Array[ExtResource("2")]([SubResource("Wave1"), SubResource("Wave2")])

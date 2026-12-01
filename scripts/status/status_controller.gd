@@ -7,6 +7,7 @@ signal status_stacks_consumed(status_id: StringName, consumed_amount: int)
 var statuses: Dictionary = {}
 ## source_key -> 剩余可拦截次数。不同来源的拦截次数可以同时存在。
 var negative_status_blockers: Dictionary = {}
+var global_events_enabled: bool = true
 
 @onready var stats_controller: StatsController = get_node_or_null("../StatsController") as StatsController
 @onready var target: Node = get_parent()
@@ -280,7 +281,7 @@ func _remove_effects(instance: StatusInstance) -> void:
 
 func _emit_status_applied(status_id: StringName, source: Node, stacks: int) -> void:
 	# 统一广播状态进入/刷新事件，让遗物、被动、事件房间无需侵入 StatusController 内部逻辑。
-	if EventBus == null:
+	if not global_events_enabled or EventBus == null:
 		return
 
 	EventBus.status_applied.emit(target, status_id, source, max(stacks, 0))

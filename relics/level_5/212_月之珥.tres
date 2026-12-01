@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Relic" format=3 uid="uid://c621sh3qkrfaq"]
+
+[ext_resource type="Script" uid="uid://bjrnbadrmbkbg" path="res://relic_effect/relic_effect.gd" id="1_ivmr2"]
+[ext_resource type="Script" uid="uid://cddtxdxbmfw5r" path="res://custom_resource/relic.gd" id="2_fd0sc"]
+[ext_resource type="Texture2D" uid="uid://eaqic36lmmle" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1816.png" id="2_lwcmw"]
+[ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="3_atk72"]
+[ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="5_8h8a3"]
+[ext_resource type="Resource" uid="uid://dnruckbs5xhlj" path="res://relic_tags/饰品tag.tres" id="6_0ebtr"]
+[ext_resource type="Resource" uid="uid://lkyp1jdnq73x" path="res://relic_tags/幻景tag.tres" id="7_ibmcj"]
+
+[resource]
+script = ExtResource("2_fd0sc")
+relic_name = "月之珥"
+icon = ExtResource("2_lwcmw")
+tooltip = "敏捷+3，力量+3，能量上限提升50%"
+desc = "月亮清冷，其没有光芒，却折射着带来一切的光"
+price = 5
+level = 5
+tags = Array[ExtResource("3_atk72")]([ExtResource("5_8h8a3"), ExtResource("6_0ebtr"), ExtResource("7_ibmcj")])
+id = "212"
+metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

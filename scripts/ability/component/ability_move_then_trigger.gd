@@ -33,7 +33,7 @@ func _activate(context: AbilityContext) -> void:
 func _physics_process(delta: float) -> void:
 	if active_context == null:
 		return
-	if not EventBus.is_battle_active or not active_context.is_caster_action_valid():
+	if not active_context.is_battle_active() or not active_context.is_caster_action_valid():
 		_finish(false)
 		return
 	var caster: Entity = active_context.caster

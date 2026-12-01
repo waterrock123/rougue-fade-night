@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="Relic" format=3]
+
+[ext_resource type="Script" path="res://custom_resource/relic.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1495.png" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = "214"
+relic_name = "一缕运气"
+icon = ExtResource("2")
+tooltip = "{luck}+1，放在背包或装备栏均生效。\n升级：额外{luck}+2；受到致命伤害时消耗此物，抵消该次伤害并获得50%最大生命值的治疗。"
+desc = "贵人将抽象的运气凝结成了可以交给队友的信物。"
+level = 3
+sell_price = 2
+relic_type = 1

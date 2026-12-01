@@ -24,6 +24,10 @@ var damage_immunity_sources: Dictionary = {}
 var current_health: float = 0.0
 var current_energy: float = 0.0
 var player_build: PlayerBuild
+## 战斗角色与局外代理共享构筑，但同一时刻只能由当前运行环境回写生命/能量。
+var resource_sync_enabled: bool = true
+## 独立战斗运行环境关闭全局UI广播；局部属性与伤害信号仍正常运行。
+var global_events_enabled: bool = true
 var temporary_gain_policy: TemporaryStatGainPolicy = TemporaryStatGainPolicy.new()
 var temporary_effect_sources: Dictionary = {}
 
@@ -58,8 +62,8 @@ func bind_player_build(new_player_build: PlayerBuild) -> void:
 	if player_build.player_stats != null:
 		stats_data = player_build.player_stats.duplicate(true)
 
-	var saved_current_health := player_build.current_health
-	var saved_current_energy := player_build.current_energy
+	var saved_current_health: float = player_build.current_health
+	var saved_current_energy: float = player_build.current_energy
 	var had_previous_health_stat := get_stat("max_health") > 0.0
 	var had_previous_energy_stat := get_stat("max_energy") > 0.0
 
@@ -88,7 +92,7 @@ func bind_player_build(new_player_build: PlayerBuild) -> void:
 		current_energy = min(current_energy, max_energy)
 
 	_sync_player_build()
-	EventBus.attribute_update.emit()
+	if global_events_enabled: EventBus.attribute_update.emit()
 
 
 # 用 ModifierHandler 提供的修饰器整体覆盖运行时修饰器列表。
@@ -249,7 +253,7 @@ func recompute_stats() -> void:
 	_clamp_resources(previous_max_health, previous_max_energy)
 	_sync_entity_stats(false)
 	_sync_player_build()
-	EventBus.attribute_update.emit()
+	if global_events_enabled: EventBus.attribute_update.emit()
 
 
 # 构建一级属性基础值。
@@ -275,11 +279,11 @@ func _build_derived_stats(data: StatsData, primary_stats: Dictionary) -> Diction
 	return {
 		"max_health": data.base_max_health + constitution * 5.0,
 		"max_energy": data.base_max_energy + intelligence * 3.0,
-		"move_speed": data.base_move_speed + speed * 10.0,
-		"energy_regen_tick_value": data.base_energy_regen_tick_value + intelligence,
+		"move_speed": SkillStatSnapshot.base_move_speed(data.base_move_speed, speed),
+		"energy_regen_tick_value": EnergyRegeneration.tick_value(data.base_energy_regen_tick_value, intelligence),
 		"energy_regen_multiplier": 1.0,
 		"healing_received_multiplier": 1.0,
-		"crit_chance": data.base_crit_chance + luck * 0.002,
+		"crit_chance": SkillStatSnapshot.base_crit_chance(data.base_crit_chance, luck),
 		"crit_damage": data.base_crit_damage,
 		"dodge_rate": data.base_dodge_rate + speed * 0.001,
 		"damage_reduction_rate": data.base_damage_reduction_rate,
@@ -584,7 +588,8 @@ func _clamp_resources(previous_max_health: float, previous_max_energy: float) ->
 
 # 把运行时属性同步回父实体。
 func _sync_entity_stats(force_fill_resources: bool) -> void:
-	if entity == null:
+	# 交接后的旧实体也不能再广播生命UI，避免延迟清理把新场景血条刷成旧值。
+	if entity == null or not resource_sync_enabled:
 		return
 
 	entity.max_health = get_stat("max_health")
@@ -605,7 +610,7 @@ func _sync_entity_stats(force_fill_resources: bool) -> void:
 
 # 把当前生命、能量和属性计算结果写回 PlayerBuild。
 func _sync_player_build() -> void:
-	if player_build == null:
+	if player_build == null or not resource_sync_enabled:
 		return
 
 	player_build.current_health = current_health

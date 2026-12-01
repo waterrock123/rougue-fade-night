@@ -80,6 +80,7 @@ var tutorial_chapter_panel: TutorialChapterPanel
 
 
 func _ready() -> void:
+	AudioController.play_bg_music("home")
 	add_to_group("hub_world")
 	_receive_startup()
 	_spawn_hub_player()

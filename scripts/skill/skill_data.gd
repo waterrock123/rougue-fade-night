@@ -10,6 +10,8 @@ extends Resource
 @export var tags: Array[StringName] = []
 ## 高级技能不会直接从普通随机池出现，只能通过其来源技能升级获得。
 @export var is_upgrade_skill: bool = false
+## Only multiplayer reward providers may offer this skill.
+@export var coop_only: bool = false
 
 ## 技能升级分支。空数组表示该技能已经是最终阶段。
 ## 一个基础技能可以指向多个高级技能，从而形成分支升级。
@@ -22,6 +24,7 @@ extends Resource
 
 # 判断此技能是否允许给当前角色随机到；角色 id、资源文件名、中文名都会参与兜底匹配。
 func is_available_for_character(character: Character) -> bool:
+	if coop_only: return false
 	if allowed_character_ids.is_empty():
 		return true
 	if character == null:

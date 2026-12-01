@@ -20,10 +20,14 @@ func _activate(context: AbilityContext) -> void:
 		remaining = phase_two_duration
 	context.caster.lock_movement(remaining)
 	if animation_name != &"":
-		context.caster.play_animation(AnimationWrapper.new(String(animation_name), true))
+		if not context.present(&"animation", self):
+			context.caster.play_animation(AnimationWrapper.new(String(animation_name), true))
 	for child: Node in get_children():
 		if child is AbilityComponent and child.auto_activate:
 			child.activate(context)
+	# The authority runner must hold the entire recovery window, not just its children.
+	if context.execution != null:
+		await sequence_finished
 
 
 func _process(delta: float) -> void:

@@ -20,6 +20,7 @@ const ICONS := {
 
 var available := false : set = set_available
 var room: Room : set = set_room
+var external_selection: bool = false
 
 
 func set_available(new_value: bool) -> void:
@@ -47,6 +48,9 @@ func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> voi
 	if not available or not event.is_action_pressed("left_mouse"):
 		return
 
+	if external_selection:
+		clicked.emit(room)
+		return
 	room.selected = true
 	clicked.emit(room)
 	animation_player.play("select")

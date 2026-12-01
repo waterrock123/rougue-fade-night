@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+skill_id = &"warrior_slash"
+display_name = "战狂斩击"
+input_action = &"ability_1"
+executor_key = &"warrior_slash"
+is_basic = true
+cooldown_character_id = "warrior"
+input_buffer = 0.1
+allowed_phases = Array[String](["", "attack"])
+source_data_path = "res://activate_skill/101_basic_warrior_attack.tres"

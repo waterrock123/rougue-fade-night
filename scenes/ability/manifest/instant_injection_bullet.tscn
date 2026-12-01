@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/coop_injection_impact.gd" id="1"]
+[ext_resource type="Texture2D" path="res://assets/GunsPack/Bullets/PistolAmmoBig.png" id="2"]
+[ext_resource type="Resource" path="res://status/poison.tres" id="3"]
+[ext_resource type="Resource" path="res://status/instant_injection.tres" id="4"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_injection"]
+radius = 4.0
+
+[node name="InstantInjectionBullet" type="Node2D"]
+z_index = 100
+script = ExtResource("1")
+enemy_poison = ExtResource("3")
+ally_boost = ExtResource("4")
+speed = 360.0
+max_distance = 320.0
+damage = 0.0
+can_crit = false
+poise_damage = 0.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+modulate = Color(0.5, 1, 0.7, 1)
+texture = ExtResource("2")
+
+[node name="Area2D" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+shape = SubResource("CircleShape2D_injection")

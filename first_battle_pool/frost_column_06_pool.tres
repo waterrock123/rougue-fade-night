@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BattleStatsPool" format=3]
+
+[ext_resource type="Script" path="res://custom_resource/battle_stats_pool.gd" id="1_pool"]
+[ext_resource type="Script" path="res://custom_resource/battle_stats.gd" id="2_battle"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_06_final_trial.tres" id="3_battle"]
+
+[resource]
+resource_name = "霜境第6列"
+script = ExtResource("1_pool")
+pool = Array[ExtResource("2_battle")]([ExtResource("3_battle")])
+

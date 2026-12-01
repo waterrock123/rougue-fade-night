@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/battlemap/templates/sample_03_中央竞技场.tscn" id="1_base"]
+
+[node name="BattleMap" instance=ExtResource("1_base")]
+editor_description = "霜境守关竞技场；首领与护卫使用独立Marker，场内不设置结束点。暂用已有草原美术。"
+
+[node name="GuardSpawn1" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(8, -104)
+
+[node name="GuardSpawn2" type="Marker2D" parent="SpawnPoints"]
+position = Vector2(8, 120)
+

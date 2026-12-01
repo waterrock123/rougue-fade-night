@@ -1,0 +1,275 @@
+{
+  "commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+  "effects": [
+    {
+      "count": 8.0,
+      "divisor": 2.0,
+      "duration": 0.22,
+      "end": 0.5,
+      "export_ms": 759,
+      "fade": 0.65,
+      "frame_size": [
+        100,
+        56
+      ],
+      "id": "impacts/parry",
+      "key": "parry",
+      "palette": [
+        "#2a1a08",
+        "#6a4410",
+        "#b07a1a",
+        "#e8b030",
+        "#ffe066",
+        "#fff6c4",
+        "#ffffff"
+      ],
+      "pivot": [
+        50.0,
+        48.0
+      ],
+      "seed": 11,
+      "sheet_sha256": "adbc78a9ecc114eb029e87b044a3eb28d394789e9dea3a8aeecde5c95e61c565"
+    },
+    {
+      "count": 10.0,
+      "divisor": 1.0,
+      "duration": 0.3,
+      "end": 0.9,
+      "export_ms": 9299,
+      "fade": 0.6,
+      "frame_size": [
+        288,
+        208
+      ],
+      "id": "impacts/ground-slam",
+      "key": "ground_slam",
+      "options": {
+        "reach": 100.0
+      },
+      "palette": [
+        "#2a1712",
+        "#5e2c1c",
+        "#a4502a",
+        "#e8893a",
+        "#ffc764",
+        "#fff0b4",
+        "#ffffff"
+      ],
+      "pivot": [
+        144.0,
+        164.0
+      ],
+      "seed": 5,
+      "sheet_sha256": "34d6f800a7e5a7adbfae5cf9782d43126690d6ef34c76b24df80089b5e200715"
+    },
+    {
+      "count": 6.0,
+      "divisor": 2.0,
+      "duration": 0.12,
+      "end": 0.16,
+      "export_ms": 407,
+      "fade": 0.6,
+      "frame_size": [
+        48,
+        36
+      ],
+      "id": "projectiles/muzzle-pistol",
+      "key": "muzzle",
+      "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+      ],
+      "pivot": [
+        22.0,
+        33.0
+      ],
+      "seed": 3,
+      "sheet_sha256": "1e9bc7e5b2307797593a0923a057ea7ac22d437b0714551f1ad83317da15ecd7"
+    },
+    {
+      "count": 8.0,
+      "divisor": 2.0,
+      "duration": 0.18,
+      "end": 0.4,
+      "export_ms": 713,
+      "fade": 0.6,
+      "frame_size": [
+        76,
+        50
+      ],
+      "id": "impacts/bullet-impact",
+      "key": "bullet_impact",
+      "palette": [
+        "#4a1712",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+      ],
+      "pivot": [
+        58.0,
+        42.0
+      ],
+      "seed": 6,
+      "sheet_sha256": "26c3276983276d81de2af6b22e67c65855ffdc00790b668c7f97bf98e6be7134"
+    },
+    {
+      "count": 8.0,
+      "divisor": 2.0,
+      "duration": 0.25,
+      "end": 0.65,
+      "export_ms": 1538,
+      "fade": 0.7,
+      "frame_size": [
+        72,
+        56
+      ],
+      "id": "lightning/zap-hit",
+      "key": "zap_hit",
+      "palette": [
+        "#120a33",
+        "#2a1b78",
+        "#4630c0",
+        "#5a62f0",
+        "#58a6ff",
+        "#9ed8ff",
+        "#e4f6ff",
+        "#ffffff"
+      ],
+      "pivot": [
+        38.0,
+        28.0
+      ],
+      "seed": 3,
+      "sheet_sha256": "baa3f110cd1dcb31bfa575cf7c970c9c12feef59104159b1e9f16a58f1cf0a5f",
+      "start": 0.05
+    },
+    {
+      "count": 10.0,
+      "divisor": 1.0,
+      "duration": 0.28,
+      "end": 1.2,
+      "export_ms": 9484,
+      "fade": 0.7,
+      "frame_size": [
+        288,
+        192
+      ],
+      "id": "ice/frost-nova",
+      "key": "frost_nova",
+      "options": {
+        "reach": 100.0
+      },
+      "palette": [
+        "#151a3d",
+        "#212f6b",
+        "#2c58aa",
+        "#3a8bd8",
+        "#62c8f4",
+        "#a6ecff",
+        "#dcfbff",
+        "#ffffff"
+      ],
+      "pivot": [
+        144.0,
+        150.0
+      ],
+      "seed": 4,
+      "sheet_sha256": "73a319e2f606af21d438d99052047806e5c3a51cb737595d2462d230817d5a15",
+      "start": 0.42
+    },
+    {
+      "animation": "active",
+      "count": 18.0,
+      "divisor": 2.0,
+      "duration": 0.6,
+      "end": 1.4,
+      "export_ms": 3315,
+      "fade": 1.0,
+      "frame_size": [
+        64,
+        48
+      ],
+      "id": "nature/root-snare",
+      "key": "root_snare",
+      "loop": true,
+      "palette": [
+        "#140c08",
+        "#2a1a10",
+        "#46301e",
+        "#64462a",
+        "#86623a",
+        "#a8824e",
+        "#ccaa70",
+        "#ecd6a0"
+      ],
+      "pivot": [
+        32.0,
+        39.0
+      ],
+      "seed": 7,
+      "sheet_sha256": "15b9fe1c34a6e806a30d599df2f98438b91718bbad08833b802148be64bfdec1",
+      "start": 0.8
+    },
+    {
+      "animation": "active",
+      "count": 24.0,
+      "divisor": 2.0,
+      "duration": 1.2,
+      "end": 1.2,
+      "export_ms": 1271,
+      "fade": 1.0,
+      "frame_size": [
+        36,
+        40
+      ],
+      "id": "status/burning",
+      "key": "burning",
+      "loop": true,
+      "palette": [
+        "#4a1712",
+        "#8a1f17",
+        "#c9281f",
+        "#f2561d",
+        "#ff8a2a",
+        "#ffc23d",
+        "#ffe26b",
+        "#fff3a6",
+        "#ffffff"
+      ],
+      "pivot": [
+        18.0,
+        35.0
+      ],
+      "seed": 3,
+      "sheet_sha256": "118214e008d5e6f82a518d30dc1c73548f0748b19502b7e1409325874c28ccb0"
+    }
+  ],
+  "engine": {
+    "build": "official",
+    "hash": "71f334935c000924d403448e698df4441130df18",
+    "hex": 263682,
+    "major": 4,
+    "minor": 6,
+    "patch": 2,
+    "status": "stable",
+    "string": "4.6.2-stable (official)",
+    "timestamp": 0
+  },
+  "exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+  "repository": "https://github.com/winkidney/pixelfx-godot",
+  "offline_modifications": [
+    "status/burning.gd: remove body flash and clothing scorch block between # the tick: the body and # the hot spots; keep flames, sparks, smoke and license header"
+  ],
+  "specification": "res://data/pixelfx_second_batch_export.json",
+  "runtime_offsets": "res://data/pixelfx_vfx.json"
+}

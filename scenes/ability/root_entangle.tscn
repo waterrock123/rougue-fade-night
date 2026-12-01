@@ -54,6 +54,7 @@ delay = 0.75
 [node name="SpawnRootVinesManifest" type="Node" parent="RootHitGroup" unique_id=1275887212]
 script = ExtResource("11_spawn")
 manifest_scene = ExtResource("8_4jhyr")
+presentation_only = true
 origin_mode = 1
 rotate_to_direction = false
 

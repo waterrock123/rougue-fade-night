@@ -4,12 +4,19 @@
 [ext_resource type="Script" uid="uid://halm05nhwnoo" path="res://scripts/status/status_data.gd" id="2_data"]
 [ext_resource type="Texture2D" uid="uid://dii03t20yck3p" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb623.png" id="3_icon"]
 [ext_resource type="Script" uid="uid://bam0h0kpnlj7e" path="res://scripts/status/status_control_effect.gd" id="4_control"]
+[ext_resource type="Script" path="res://scripts/status/pixelfx_status_effect.gd" id="PixelfxEffect"]
+[ext_resource type="PackedScene" path="res://scenes/entity_aura_vfx/pixelfx_root_snare.tscn" id="PixelfxScene"]
 
 [sub_resource type="Resource" id="RootControlEffect"]
 script = ExtResource("4_control")
 reduction_per_point = 0.025
 max_percent_reduction = 0.6
 min_duration = 0.25
+
+[sub_resource type="Resource" id="PixelfxStatusVisual"]
+script = ExtResource("PixelfxEffect")
+vfx_scene = ExtResource("PixelfxScene")
+play_end_before_remove = false
 
 [resource]
 script = ExtResource("2_data")
@@ -19,4 +26,4 @@ desc = "控制类状态，使目标被根须缠住，短时间无法行动；体
 icon = ExtResource("3_icon")
 polarity = 2
 duration = 1.4
-effects = Array[ExtResource("1_base")]([SubResource("RootControlEffect")])
+effects = Array[ExtResource("1_base")]([SubResource("RootControlEffect"), SubResource("PixelfxStatusVisual")])

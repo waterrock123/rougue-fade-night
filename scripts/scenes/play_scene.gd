@@ -44,10 +44,15 @@ var object_spawner: ObjectSpawnerFromTileMap
 var battle_map_generation_validator: BattleMapGenerationValidator
 var detached_fallback_battle_map: BattleMap
 var battle_completion_started: bool = false
+var resources_handed_off: bool = false
+var resource_handoff_enabled: bool = false
 var darkness_overlay: ColorRect
 var darkness_material: ShaderMaterial
 var darkness_base_vision_radius: float = 190.0
 var darkness_vision_sources: Dictionary = {}
+var battle_statistics_model: BattleStatisticsModel
+var battle_statistics_details: Dictionary = {}
+var battle_statistics_collector: BattleStatisticsCollector
 
 @onready var enemy_spawner: EnemySpawner = $EnemySpawner
 @onready var battle_map: BattleMap = $BattleMap
@@ -107,6 +112,7 @@ func _ready() -> void:
 		EventBus.bounty_enemy_killed.connect(_handle_bounty_enemy_killed)
 
 	# 所有玩家构筑、装备效果和 UI 都初始化后，再通知“进场触发”效果结算。
+	_initialize_battle_statistics()
 	EventBus.is_battle_active = true
 	EventBus.battle_started.emit()
 
@@ -270,6 +276,8 @@ func _exit_tree() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if battle_completion_started:
+		return
 	if event.is_action_pressed("use_consumable"):
 		_begin_or_use_equipped_consumable()
 	elif event.is_action_released("use_consumable"):
@@ -290,6 +298,68 @@ func setup_run_battle(new_run_stats: RunStats, battle_stats: BattleStats) -> voi
 	if spawner != null:
 		spawner.battle_stats = battle_stats
 		spawner.battle_map = get_node_or_null("BattleMap") as BattleMap
+
+
+func setup_battle_statistics(model: BattleStatisticsModel, details: Dictionary) -> void:
+	battle_statistics_model = model
+	battle_statistics_details = details.duplicate(true)
+
+
+func _initialize_battle_statistics() -> void:
+	if battle_statistics_model == null or not OS.is_debug_build():
+		return
+	var details: Dictionary = battle_statistics_details.duplicate(true)
+	var stats: BattleStats = pending_battle_stats if pending_battle_stats != null else enemy_spawner.battle_stats
+	details["battle"] = stats.resource_name if stats != null and not stats.resource_name.is_empty() else "普通战斗"
+	details["wave_count"] = stats.get_wave_count() if stats != null else 1
+	details["map"] = battle_map.scene_file_path if is_instance_valid(battle_map) else "未记录"
+	battle_statistics_collector = BattleStatisticsCollector.new()
+	battle_statistics_collector.name = "BattleStatisticsCollector"
+	add_child(battle_statistics_collector)
+	battle_statistics_collector.start(battle_statistics_model, self, player, enemy_spawner, details)
+
+
+func _finish_battle_statistics(result: String) -> void:
+	if is_instance_valid(battle_statistics_collector):
+		battle_statistics_collector.finish(result)
+
+
+## 只由正式Run的换场景流程启用，独立训练场/教学继续使用各自的临时构筑。
+func enable_resource_handoff() -> void:
+	resource_handoff_enabled = true
+
+
+## 在移出场景树之前取快照并关闭旧控制器的资源回写，清理效果仍可正常撤销。
+func prepare_resource_handoff() -> Dictionary:
+	if not resource_handoff_enabled or resources_handed_off or not is_instance_valid(player):
+		return {}
+	resources_handed_off = true
+	var snapshot: Dictionary = {
+		"health": player.current_health, "energy": player.current_energy,
+		"max_health": player.get_runtime_max_health(),
+	}
+	if is_instance_valid(player.stats_controller):
+		player.stats_controller.resource_sync_enabled = false
+	return snapshot
+
+
+## 只停战斗实体和刷怪，不暂停场景树，保证渐隐、UI和战后奖励仍会执行。
+func _begin_battle_resolution() -> void:
+	EventBus.is_battle_active = false
+	if is_instance_valid(enemy_spawner):
+		enemy_spawner.set_process(false)
+	var frozen: Dictionary = {}
+	for group: StringName in [&"player", &"enemy", &"summon_pet"]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			if not is_instance_valid(node) or not is_ancestor_of(node) or not (node is Entity):
+				continue
+			if frozen.has(node.get_instance_id()):
+				continue
+			frozen[node.get_instance_id()] = true
+			var actor: Entity = node as Entity
+			actor.health_loss_blocked = true
+			actor.add_action_lock(&"battle_resolution")
+			actor.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 ## 创建战斗左侧消息栏。
@@ -582,6 +652,11 @@ func _ensure_default_tag_effect_selection() -> void:
 
 # 玩家死亡后不再原地复活，而是交给 Run 打开死亡界面。
 func _handle_game_over(_dead_player: Player) -> void:
+	if battle_completion_started:
+		return
+	battle_completion_started = true
+	_begin_battle_resolution()
+	_finish_battle_statistics("战败")
 	var tween: Tween = fade_in_overlay()
 	await tween.finished
 	_sync_player_build_state()
@@ -595,6 +670,7 @@ func _handle_battle_end_requested(source: Node, skip_level_up: bool) -> void:
 	if not source.is_in_group("battle_end_point"):
 		return
 
+	_finish_battle_statistics("结束点通关")
 	_handle_battle_completed(skip_level_up)
 
 
@@ -608,6 +684,8 @@ func _handle_battle_completed(skip_level_up: bool) -> void:
 	if battle_completion_started:
 		return
 	battle_completion_started = true
+	_begin_battle_resolution()
+	_finish_battle_statistics("首领胜利" if _is_boss_battle_completed() else "胜利")
 	_restore_health_after_battle()
 	_sync_player_build_state()
 	var tween: Tween = fade_in_overlay()

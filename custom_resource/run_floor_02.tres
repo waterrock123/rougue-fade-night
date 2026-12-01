@@ -1,11 +1,20 @@
-[gd_resource type="Resource" script_class="RunFloorConfig" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="RunFloorConfig" format=3]
 
 [ext_resource type="Script" path="res://custom_resource/run_floor_config.gd" id="1_config"]
 [ext_resource type="Resource" path="res://first_battle_pool/frost_battle_pool.tres" id="2_frost_pool"]
+[ext_resource type="Script" path="res://custom_resource/battle_stats_pool.gd" id="3_pool_script"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_01_pool.tres" id="4_column_01"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_02_pool.tres" id="5_column_02"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_03_pool.tres" id="6_column_03"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_04_pool.tres" id="7_column_04"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_05_pool.tres" id="8_column_05"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_06_pool.tres" id="9_column_06"]
+[ext_resource type="Resource" path="res://first_battle_pool/frost_column_07_pool.tres" id="10_column_07"]
 
 [resource]
 script = ExtResource("1_config")
-display_name = "草原 · 深处"
+display_name = "冰原 · 霜境"
 column_count = 7
 battle_pool = ExtResource("2_frost_pool")
+column_battle_pools = Array[ExtResource("3_pool_script")]([ExtResource("4_column_01"), ExtResource("5_column_02"), ExtResource("6_column_03"), ExtResource("7_column_04"), ExtResource("8_column_05"), ExtResource("9_column_06"), ExtResource("10_column_07")])
 normal_battle_tiers = Array[int]([1, 1, 2, 2, 2, 2])

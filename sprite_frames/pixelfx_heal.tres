@@ -1,0 +1,96 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/pixelfx_heal.png" id="1"]
+
+[sub_resource type="AtlasTexture" id="Frame0"]
+atlas = ExtResource("1")
+region = Rect2(0, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame1"]
+atlas = ExtResource("1")
+region = Rect2(64, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame2"]
+atlas = ExtResource("1")
+region = Rect2(128, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame3"]
+atlas = ExtResource("1")
+region = Rect2(192, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame4"]
+atlas = ExtResource("1")
+region = Rect2(256, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame5"]
+atlas = ExtResource("1")
+region = Rect2(320, 0, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame6"]
+atlas = ExtResource("1")
+region = Rect2(0, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame7"]
+atlas = ExtResource("1")
+region = Rect2(64, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame8"]
+atlas = ExtResource("1")
+region = Rect2(128, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame9"]
+atlas = ExtResource("1")
+region = Rect2(192, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame10"]
+atlas = ExtResource("1")
+region = Rect2(256, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame11"]
+atlas = ExtResource("1")
+region = Rect2(320, 34, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame12"]
+atlas = ExtResource("1")
+region = Rect2(0, 68, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame13"]
+atlas = ExtResource("1")
+region = Rect2(64, 68, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame14"]
+atlas = ExtResource("1")
+region = Rect2(128, 68, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame15"]
+atlas = ExtResource("1")
+region = Rect2(192, 68, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame16"]
+atlas = ExtResource("1")
+region = Rect2(256, 68, 64, 34)
+
+[sub_resource type="AtlasTexture" id="Frame17"]
+atlas = ExtResource("1")
+region = Rect2(320, 68, 64, 34)
+
+[resource]
+animations = [{"frames": [{"duration": 1.0, "texture": SubResource("Frame0")},
+{"duration": 1.0, "texture": SubResource("Frame1")},
+{"duration": 1.0, "texture": SubResource("Frame2")},
+{"duration": 1.0, "texture": SubResource("Frame3")},
+{"duration": 1.0, "texture": SubResource("Frame4")},
+{"duration": 1.0, "texture": SubResource("Frame5")},
+{"duration": 1.0, "texture": SubResource("Frame6")},
+{"duration": 1.0, "texture": SubResource("Frame7")},
+{"duration": 1.0, "texture": SubResource("Frame8")},
+{"duration": 1.0, "texture": SubResource("Frame9")},
+{"duration": 1.0, "texture": SubResource("Frame10")},
+{"duration": 1.0, "texture": SubResource("Frame11")},
+{"duration": 1.0, "texture": SubResource("Frame12")},
+{"duration": 1.0, "texture": SubResource("Frame13")},
+{"duration": 1.0, "texture": SubResource("Frame14")},
+{"duration": 1.0, "texture": SubResource("Frame15")},
+{"duration": 1.0, "texture": SubResource("Frame16")},
+{"duration": 1.0, "texture": SubResource("Frame17")},
+], "loop": false, "name": &"default", "speed": 30.0}]

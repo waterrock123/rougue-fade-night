@@ -17,50 +17,49 @@ extends AbilityComponent
 @export var poise_damage: float = 16.0
 
 
-func _activate(context: AbilityContext):
-	var caster := context.caster
-	if caster == null:
-		return
-
-	var hit_cache := {}
-	var elapsed := 0.0
-
+func _activate(context: AbilityContext) -> void:
+	var hit_cache: Dictionary = {}
+	var elapsed: float = 0.0
+	var submission: SkillDamageSubmission = context.create_damage_submission()
 	while elapsed < active_duration:
-		if not is_inside_tree() or context == null or not context.is_caster_action_valid() or not caster.is_inside_tree():
-			return
-		var targets := _collect_overlap_targets(caster)
-		context.targets = targets
-
-		for target in targets:
-			if not is_instance_valid(target):
-				continue
-			if hit_once_per_activation and hit_cache.has(target):
-				continue
-
-			var damage_data := DamageData.create(
-				damage,
-				damage_types,
-				tags,
-				caster,
-				target,
-				can_crit,
-				scaling_rule,
-				context.ability.id if context.ability != null else &"",
-				context.ability.runtime_slot_index if context.ability != null else -1,
-				poise_damage
-			)
-			context.stamp_damage_elements(damage_data)
-			target.apply_damage(damage_data)
-			hit_cache[target] = true
-
-		if not is_inside_tree() or not context.is_caster_action_valid():
-			return
-		var tree: SceneTree = get_tree()
+		if not is_inside_tree() or not context.is_caster_action_valid() or not context.caster.is_inside_tree() or not context.caster.can_act(): return
+		var targets: Array[Entity] = _collect_overlap_targets(context.caster, context)
+		context.targets.assign(targets)
+		for target: Entity in targets:
+			if not is_instance_valid(target) or (hit_once_per_activation and hit_cache.has(target.get_instance_id())): continue
+			# 与直接伤害组件共用权威提交入口，不能绕过阵营、战斗状态或复活保护。
+			if submission.submit(_make_request(context, target)): hit_cache[target.get_instance_id()] = true
+		var tree: SceneTree = get_tree() if is_inside_tree() else null
+		if tree == null or not context.is_caster_action_valid(): return
 		await tree.physics_frame
-		elapsed += 1.0 / float(Engine.physics_ticks_per_second)
+		if not is_inside_tree(): return
+		elapsed += maxf(get_physics_process_delta_time(), 0.0)
 
 
-func _collect_overlap_targets(caster: Entity) -> Array[Entity]:
+func _make_request(context: AbilityContext, target: Entity) -> SkillDamageRequest:
+	var request: SkillDamageRequest = SkillDamageRequest.create(damage, damage_types, tags)
+	request.source = context.caster
+	request.target = target
+	request.can_crit = can_crit
+	request.scaling_rule = scaling_rule
+	request.poise_damage = poise_damage
+	if is_instance_valid(context.ability):
+		request.ability_id = context.ability.id
+		request.slot_index = context.ability.runtime_slot_index
+	request.element_tags = context.element_tags.duplicate()
+	request.cast_record = context.cast_record
+	request.damage_multiplier = context.cast_record.damage_multiplier
+	return request
+
+
+func _collect_overlap_targets(caster: Entity, context: AbilityContext = null) -> Array[Entity]:
+	if context != null and not context.overlap_targets_provider.is_null():
+		var targets: Array[Entity] = []
+		if not context.overlap_targets_provider.is_valid(): return targets
+		for candidate: Variant in context.overlap_targets_provider.call(collision_area_path):
+			if typeof(candidate) != TYPE_OBJECT or not is_instance_valid(candidate) or not candidate is Entity: continue
+			if _is_valid_target(caster, candidate) and not targets.has(candidate): targets.append(candidate)
+		return targets
 	var area := caster.get_node_or_null(collision_area_path) as Area2D
 	if area == null:
 		return []

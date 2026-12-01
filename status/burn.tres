@@ -4,10 +4,17 @@
 [ext_resource type="Script" uid="uid://halm05nhwnoo" path="res://scripts/status/status_data.gd" id="2_data"]
 [ext_resource type="Script" uid="uid://bm3ncwwtwxun2" path="res://scripts/status/status_periodic_damage_effect.gd" id="3_periodic_damage"]
 [ext_resource type="Texture2D" uid="uid://hw73femsrt0f" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc81.png" id="4_icon"]
+[ext_resource type="Script" path="res://scripts/status/pixelfx_status_effect.gd" id="PixelfxEffect"]
+[ext_resource type="PackedScene" path="res://scenes/entity_aura_vfx/pixelfx_burning.tscn" id="PixelfxScene"]
 
 [sub_resource type="Resource" id="BurnPeriodicDamage"]
 script = ExtResource("3_periodic_damage")
 damage_types = Array[int]([2])
+
+[sub_resource type="Resource" id="PixelfxStatusVisual"]
+script = ExtResource("PixelfxEffect")
+vfx_scene = ExtResource("PixelfxScene")
+play_end_before_remove = false
 
 [resource]
 script = ExtResource("2_data")
@@ -19,4 +26,4 @@ polarity = 2
 duration = 8.0
 max_stacks = 50
 stack_mode = 1
-effects = Array[ExtResource("1_base")]([SubResource("BurnPeriodicDamage")])
+effects = Array[ExtResource("1_base")]([SubResource("BurnPeriodicDamage"), SubResource("PixelfxStatusVisual")])

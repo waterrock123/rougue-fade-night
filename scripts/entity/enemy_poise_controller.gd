@@ -21,6 +21,10 @@ var break_text_color: Color = Color(1.0, 0.82, 0.28, 1.0)
 var break_ui_feedback_duration: float = 0.35
 var show_debug_damage_popup: bool = false
 var debug_damage_color: Color = Color(1.0, 0.78, 0.3, 1.0)
+## 联机可接管本地事件出口；未设置时保持原单机行为。
+var local_damage_sink: Callable
+var local_break_event_sink: Callable
+var local_break_feedback_sink: Callable
 
 var target: Entity
 var hit_reaction_controller: EnemyHitReactionController
@@ -77,6 +81,14 @@ func get_current_poise() -> float:
 
 
 func _on_target_damage_taken(damage_data: DamageData) -> void:
+	if local_damage_sink.is_valid():
+		local_damage_sink.call(damage_data)
+		return
+	receive_damage(damage_data)
+
+
+## 只计算受击与韧性，不扣血、不附加状态；本地事件接收器应只调用一次。
+func receive_damage(damage_data: DamageData) -> void:
 	if target == null or target.is_dead or target.current_health <= 0.0:
 		return
 	if hit_reaction_controller == null:
@@ -171,7 +183,10 @@ func _begin_poise_break(damage_data: DamageData) -> void:
 	var breaker: Entity = null
 	if damage_data != null and damage_data.source != null and is_instance_valid(damage_data.source):
 		breaker = damage_data.source
-	EventBus.enemy_poise_broken.emit(target, breaker, damage_data)
+	if local_break_event_sink.is_valid():
+		local_break_event_sink.call(target, breaker, damage_data)
+	else:
+		EventBus.enemy_poise_broken.emit(target, breaker, damage_data)
 
 	if not forced_stun_started:
 		_finish_poise_break()
@@ -190,6 +205,9 @@ func _finish_poise_break() -> void:
 
 
 func _show_break_feedback() -> void:
+	if local_break_feedback_sink.is_valid():
+		local_break_feedback_sink.call()
+		return
 	if poise_outline != null:
 		poise_outline.play_break_feedback(break_ui_feedback_duration)
 	if break_text.is_empty() or FloatText == null or not FloatText.has_method("show_damage_text"):

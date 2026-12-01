@@ -34,7 +34,11 @@ func _activate(context: AbilityContext) -> void:
 
 	_write_target_to_context(context, target)
 	var caster := context.caster
-	var teleport_position_value: Variant = _get_teleport_position(caster, target)
+	var teleport_position_value: Variant
+	if not context.teleport_receiver.is_null():
+		if not context.teleport_receiver.is_valid(): return
+		teleport_position_value = context.teleport_receiver.call(self, target)
+	else: teleport_position_value = _get_teleport_position(caster, target)
 	if not (teleport_position_value is Vector2):
 		return
 	var teleport_position: Vector2 = teleport_position_value
@@ -52,10 +56,27 @@ func _activate(context: AbilityContext) -> void:
 func _get_target(context: AbilityContext) -> Entity:
 	if target_index >= 0 and target_index < context.targets.size():
 		var target = context.targets[target_index]
-		if target is Entity and _is_valid_target(context.caster, target):
+		if is_instance_valid(target) and target is Entity and _is_valid_target(context.caster, target):
 			return target
+	if not context.target_candidates_provider.is_null():
+		return _find_injected_target(context)
 
 	return _find_nearest_opponent(context.caster)
+
+
+func _find_injected_target(context: AbilityContext) -> Entity:
+	if not context.target_candidates_provider.is_valid(): return null
+	var candidates: Variant = context.target_candidates_provider.call()
+	if not candidates is Array: return null
+	var nearest: Entity
+	var distance: float = maxf(fallback_search_radius, 0.0)
+	for value: Variant in candidates:
+		if not is_instance_valid(value) or not value is Entity or not _is_valid_target(context.caster, value): continue
+		var length: float = context.caster.global_position.distance_to(value.global_position)
+		if length <= distance:
+			nearest = value
+			distance = length
+	return nearest
 
 
 func _write_target_to_context(context: AbilityContext, target: Entity) -> void:

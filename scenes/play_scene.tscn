@@ -89,8 +89,6 @@ spell_bar = NodePath("../CanvasLayer/UI/SpellBar")
 stats_data = ExtResource("4_ki1q6")
 player_inventory = ExtResource("3_5kjkg")
 player_equipment = ExtResource("2_053dl")
-energy_region_freq = 5.0
-energy_region_tick_value = 5
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1766199516 node_paths=PackedStringArray("follow_target")]
 position = Vector2(-1, -1)

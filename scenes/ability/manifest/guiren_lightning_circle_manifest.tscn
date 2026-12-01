@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/stats/damage_scaling_rule.gd" id="2"]
 [ext_resource type="Resource" path="res://status/paralysis.tres" id="3"]
 [ext_resource type="Script" path="res://scripts/ability/manifest/radial_skill_visual.gd" id="Visual"]
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_rune_visual.gd" id="Pixelfx"]
 [ext_resource type="Texture2D" path="res://assets/特效/skill_vfx_samples_20261018/sigil.png" id="Sigil"]
 [ext_resource type="Shader" path="res://shaders/pixel_skill_visual.gdshader" id="Shader"]
 
@@ -43,3 +44,6 @@ art_radius = 16.0
 texture_filter = 1
 material = SubResource("SigilMaterial")
 texture = ExtResource("Sigil")
+
+[node name="PixelfxVisual" type="Node2D" parent="."]
+script = ExtResource("Pixelfx")

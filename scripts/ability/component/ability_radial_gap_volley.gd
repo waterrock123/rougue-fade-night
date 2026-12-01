@@ -16,7 +16,7 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext) -> void:
-	var gap_angle: float = randf() * TAU
+	var gap_angle: float = (context.summon_random.randf() if context.summon_random != null else randf()) * TAU
 	var second_ring: bool = phase_two_second_ring and context.caster.has_method("get_encounter_phase") and context.caster.call("get_encounter_phase") == 2
 	_warn(context, gap_angle, windup)
 	await get_tree().create_timer(windup, false).timeout
@@ -46,15 +46,15 @@ func get_volley_directions(gap_angle: float) -> Array[Vector2]:
 
 
 func _warn(context: AbilityContext, angle: float, duration: float) -> void:
-	var warning: EncounterWarning = EncounterWarning.spawn(context, context.caster.global_position, warning_radius, duration)
-	warning.shape = EncounterWarning.Shape.GAP_RING
-	warning.inner_radius = spawn_radius
-	warning.gap_degrees = safe_gap_degrees
-	warning.global_rotation = angle
+	EncounterWarning.show_warning(context, self, context.caster.global_position, warning_radius, duration, EncounterWarning.Shape.GAP_RING, angle, safe_gap_degrees, spawn_radius)
 
 
 func _fire(context: AbilityContext, gap_angle: float) -> void:
 	if projectile_scene == null:
+		return
+	if not context.radial_manifest_receiver.is_null():
+		if context.radial_manifest_receiver.is_valid():
+			context.radial_manifest_receiver.call(projectile_scene, spawn_radius, get_volley_directions(gap_angle))
 		return
 	for direction: Vector2 in get_volley_directions(gap_angle):
 		var node: AbilityManifest = projectile_scene.instantiate() as AbilityManifest

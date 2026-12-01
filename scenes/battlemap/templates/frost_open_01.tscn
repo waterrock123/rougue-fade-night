@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/battlemap/templates/grass_open_01.tscn" id="1_base"]
+
+[node name="BattleMap" instance=ExtResource("1_base")]
+editor_description = "霜境战斗布局，暂用草原美术。清除模板预摆的危险地形，随机区域与地图标签联动保持原样。"
+
+[node name="EffectLayer" parent="."]
+tile_map_data = PackedByteArray()
+

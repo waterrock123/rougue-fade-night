@@ -1,0 +1,146 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"count": 32.0,
+			"divisor": 1.0,
+			"duration": 1.6,
+			"end": 1.6,
+			"export_ms": 1704,
+			"fade": 1.0,
+			"frame_size": [
+				184,
+				104
+			],
+			"id": "fire/flamethrower",
+			"key": "flamethrower",
+			"loop": true,
+			"options": {
+				"reach": 90.0
+			},
+			"palette": [
+				"#4a1712",
+				"#8a1f17",
+				"#c9281f",
+				"#f2561d",
+				"#ff8a2a",
+				"#ffc23d",
+				"#ffe26b",
+				"#fff3a6",
+				"#ffffff"
+			],
+			"pivot": [
+				30.0,
+				60.0
+			],
+			"seed": 3,
+			"sheet_sha256": "b96a7bd0ed1f788c21ce06c1a135586dc58fd9f98cb4cbbab8c9d8eb2c64be71"
+		},
+		{
+			"count": 40.0,
+			"divisor": 1.0,
+			"duration": 4.0,
+			"end": 4.0,
+			"export_ms": 8591,
+			"fade": 1.0,
+			"frame_size": [
+				136,
+				160
+			],
+			"id": "arcane/rune-circle",
+			"key": "rune_circle",
+			"loop": true,
+			"palette": [
+				"#140a26",
+				"#2b1252",
+				"#481c88",
+				"#6b2cc0",
+				"#9a48ec",
+				"#c684ff",
+				"#ecc8ff",
+				"#ffffff"
+			],
+			"pivot": [
+				68.0,
+				100.0
+			],
+			"seed": 8,
+			"sheet_sha256": "926902988c8832f060ed63b77430aef4f97b58c68829e33b25afe20155fc1ae4"
+		},
+		{
+			"count": 16.0,
+			"divisor": 2.0,
+			"duration": 0.4,
+			"end": 1.6,
+			"export_ms": 678,
+			"fade": 0.8,
+			"frame_size": [
+				68,
+				48
+			],
+			"id": "arcane/blink-out",
+			"key": "blink_out",
+			"palette": [
+				"#140a26",
+				"#2b1252",
+				"#481c88",
+				"#6b2cc0",
+				"#9a48ec",
+				"#c684ff",
+				"#ecc8ff",
+				"#ffffff"
+			],
+			"pivot": [
+				34.0,
+				40.0
+			],
+			"seed": 11,
+			"sheet_sha256": "58444780fa390055370a6f91ef02b0484d6a55e47c8402471bd5ded170d2d8be",
+			"start": 0.52
+		},
+		{
+			"count": 16.0,
+			"divisor": 2.0,
+			"duration": 0.4,
+			"end": 1.4,
+			"export_ms": 651,
+			"fade": 0.8,
+			"frame_size": [
+				68,
+				48
+			],
+			"id": "arcane/blink-in",
+			"key": "blink_in",
+			"palette": [
+				"#140a26",
+				"#2b1252",
+				"#481c88",
+				"#6b2cc0",
+				"#9a48ec",
+				"#c684ff",
+				"#ecc8ff",
+				"#ffffff"
+			],
+			"pivot": [
+				34.0,
+				40.0
+			],
+			"seed": 12,
+			"sheet_sha256": "d5b39a3efec9cbccfb8da393895c833445a3abfd1f80ba1414fdb67fc985e05a",
+			"start": 0.2
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

@@ -15,6 +15,8 @@ enum OriginMode {
 @export var origin_mode: OriginMode = OriginMode.CASTER
 @export var spawn_offset: Vector2 = Vector2.ZERO
 @export var scale_multiplier: float = 1.0
+## 纯视觉Manifest可转为表现提示；带碰撞伤害的Manifest不可开启。
+@export var presentation_only: bool = false
 
 @export_group("Directional Spawn")
 @export var use_directional_offset: bool = false
@@ -25,6 +27,13 @@ enum OriginMode {
 
 func _activate(context: AbilityContext) -> void:
 	if manifest_scene == null or context == null or context.caster == null or not context.is_caster_action_valid():
+		return
+	if presentation_only and context.present(&"manifest", self, {"position": _get_spawn_origin_position(context), "direction": _get_spawn_direction(context)}): return
+	# 注入环境时绝不回退创建单人实体，避免房主本地生成无法同步的碰撞/伤害。
+	if not context.manifest_receiver.is_null():
+		var injected_direction: Vector2 = _get_spawn_direction(context)
+		var injected_offset: Vector2 = spawn_offset + (_get_directional_offset(injected_direction) if use_directional_offset else Vector2.ZERO)
+		if context.manifest_receiver.is_valid(): context.manifest_receiver.call(manifest_scene, _get_spawn_origin_position(context) + injected_offset, injected_direction, scale_multiplier)
 		return
 
 	var ability_manifest := manifest_scene.instantiate() as AbilityManifest

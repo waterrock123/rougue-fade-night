@@ -452,7 +452,8 @@ func _register_navigation_blocker() -> void:
 	if battle_map == null:
 		return
 
-	battle_map.register_runtime_navigation_blocker(self, global_position, navigation_block_radius_cells)
+	var body_bounds: Rect2 = NavigationBodyGeometry.get_world_bounds(self)
+	battle_map.register_runtime_navigation_blocker(self, global_position, navigation_block_radius_cells, body_bounds)
 	registered_navigation_battle_map = battle_map
 	has_registered_navigation_blocker = true
 

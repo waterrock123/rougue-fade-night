@@ -8,6 +8,7 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext):
+	if context.present(&"sound", self): return
 	AudioController.play(audio_config,context.caster.global_position)
 	
 	

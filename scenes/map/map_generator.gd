@@ -31,6 +31,25 @@ var random_room_type_weights := {
 var random_room_type_total_weight := 0.0
 var map_data: Array[Array] = []
 var floor_config: RunFloorConfig
+## 联机路线只注入独立随机流，不推进单人RunRng，也不抽取尚未适配的事件。
+var route_random: RandomNumberGenerator
+
+
+func generate_combat_route(random: RandomNumberGenerator) -> Array[Array]:
+	route_random = random
+	map_data = _generate_initial_grid()
+	_connect_columns()
+	for rooms: Array in map_data:
+		for room: Room in rooms: room.type = Room.Type.MONSTER
+	return map_data
+
+
+func _range(from: float, to: float) -> float:
+	return route_random.randf_range(from, to) if route_random != null else RunRng.randf_range(from, to)
+
+
+func _unit_roll() -> float:
+	return route_random.randf() if route_random != null else RunRng.randf()
 
 
 func configure_floor(config: RunFloorConfig) -> void:
@@ -51,13 +70,25 @@ func generate_map() -> Array[Array]:
 	map_data = _generate_initial_grid()
 	_connect_columns()
 
-	var active_pool: BattleStatsPool = _get_battle_pool()
-	if active_pool != null:
-		active_pool.setup()
+	_setup_battle_pools()
 
 	_setup_random_room_weights()
 	_setup_room_types()
 	return map_data
+
+
+## 总池与列池都只准备一次；setup不消耗随机数，不改变旧楼层的抽取顺序。
+func _setup_battle_pools() -> void:
+	var pools: Array[BattleStatsPool] = []
+	var active_pool: BattleStatsPool = _get_battle_pool()
+	if active_pool != null:
+		pools.append(active_pool)
+	if floor_config != null:
+		for pool: BattleStatsPool in floor_config.column_battle_pools:
+			if pool != null and not pools.has(pool):
+				pools.append(pool)
+	for pool: BattleStatsPool in pools:
+		pool.setup()
 
 
 func _generate_initial_grid() -> Array[Array]:
@@ -71,8 +102,8 @@ func _generate_initial_grid() -> Array[Array]:
 			var room := Room.new()
 			var centered_y := (float(slot_index) - 1.5) * Y_DIST
 			var offset := Vector2(
-				RunRng.randf_range(-PLACEMENT_RANDOMNESS, PLACEMENT_RANDOMNESS),
-				RunRng.randf_range(-PLACEMENT_RANDOMNESS, PLACEMENT_RANDOMNESS)
+				_range(-PLACEMENT_RANDOMNESS, PLACEMENT_RANDOMNESS),
+				_range(-PLACEMENT_RANDOMNESS, PLACEMENT_RANDOMNESS)
 			)
 			room.position = Vector2(floor_index * X_DIST, centered_y) + offset
 			room.row = floor_index
@@ -88,9 +119,15 @@ func _generate_initial_grid() -> Array[Array]:
 
 func _get_random_vertical_slots() -> Array[int]:
 	var slot_pool := [0, 1, 2, 3]
-	RunRng.shuffle_array(slot_pool)
+	if route_random == null: RunRng.shuffle_array(slot_pool)
+	else:
+		for index: int in range(slot_pool.size() - 1, 0, -1):
+			var target: int = route_random.randi_range(0, index)
+			var previous: int = slot_pool[index]
+			slot_pool[index] = slot_pool[target]
+			slot_pool[target] = previous
 
-	var room_count := RunRng.randi_range(MIN_ROOMS_PER_FLOOR, MAX_ROOMS_PER_FLOOR)
+	var room_count: int = route_random.randi_range(MIN_ROOMS_PER_FLOOR, MAX_ROOMS_PER_FLOOR) if route_random != null else RunRng.randi_range(MIN_ROOMS_PER_FLOOR, MAX_ROOMS_PER_FLOOR)
 	var selected: Array[int] = []
 	for slot_index in range(room_count):
 		selected.append(int(slot_pool[slot_index]))
@@ -108,7 +145,7 @@ func _connect_columns() -> void:
 			candidates.sort_custom(func(a: Room, b: Room): return abs(a.column - room.column) < abs(b.column - room.column))
 
 			var connection_count = min(PATH_MAX_CONNECTIONS, candidates.size())
-			if connection_count > 1 and RunRng.randf() < 0.45:
+			if connection_count > 1 and _unit_roll() < 0.45:
 				connection_count = 2
 			else:
 				connection_count = 1
@@ -233,12 +270,19 @@ func _setup_room_types() -> void:
 
 
 func _get_battle_for_room(room: Room) -> BattleStats:
-	var active_pool: BattleStatsPool = _get_battle_pool()
-	if active_pool == null or room == null:
+	if room == null:
 		return null
+	var active_pool: BattleStatsPool = _get_battle_pool()
 	if floor_config != null:
 		var configured_tier: int = floor_config.get_battle_tier(room.row, room.type == Room.Type.BOSS)
-		return active_pool.get_random_battle_for_tier(configured_tier)
+		var column_pool: BattleStatsPool = floor_config.get_column_battle_pool(room.row)
+		if column_pool != null:
+			var battle: BattleStats = column_pool.get_random_battle_for_tier(configured_tier)
+			if battle != null:
+				return battle
+		return active_pool.get_random_battle_for_tier(configured_tier) if active_pool != null else null
+	if active_pool == null:
+		return null
 
 	if room.type == Room.Type.BOSS:
 		return active_pool.get_random_battle_for_tier(3)

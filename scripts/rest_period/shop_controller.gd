@@ -467,42 +467,11 @@ func _pick_random_relic(candidate_relics: Array[Relic]) -> Relic:
 
 # 商店老板的 havetag 会提高带有对应标签遗物的刷新权重，但不排除其他遗物。
 func _pick_weighted_relic(candidate_relics: Array[Relic]) -> Relic:
-	var total_weight := 0.0
-	var weighted_entries: Array[Dictionary] = []
-
-	for relic in candidate_relics:
-		if relic == null:
-			continue
-
-		var weight := _get_relic_roll_weight(relic)
-		total_weight += weight
-		weighted_entries.append({
-			"relic": relic,
-			"accumulated_weight": total_weight,
-		})
-
-	if weighted_entries.is_empty():
-		return null
-
-	var roll := RunRng.randf_range(0.0, total_weight)
-	for entry in weighted_entries:
-		if float(entry["accumulated_weight"]) >= roll:
-			return entry["relic"] as Relic
-
-	return weighted_entries.back()["relic"] as Relic
+	return ShopRollRules.pick(candidate_relics, _get_relic_roll_weight, RunRng.randf_range(0.0, 1.0)) as Relic
 
 
 func _get_relic_roll_weight(relic: Relic) -> float:
-	var weight: float = BASE_RELIC_ROLL_WEIGHT
-	if shop != null and shop.shopkeeper != null:
-		weight = shop.shopkeeper.get_relic_base_weight(relic, BASE_RELIC_ROLL_WEIGHT)
-
-	var matched_tag_count := _get_preferred_tag_match_count(relic)
-	var tag_weight_bonus: float = PREFERRED_TAG_WEIGHT_BONUS
-	if shop != null and shop.shopkeeper != null:
-		tag_weight_bonus = shop.shopkeeper.preferred_tag_weight_bonus
-	weight += matched_tag_count * tag_weight_bonus
-	return max(weight, 0.01)
+	return ShopRollRules.weight_for(relic, shop.shopkeeper if shop != null else null)
 
 
 func _get_preferred_tag_match_count(relic: Relic) -> int:

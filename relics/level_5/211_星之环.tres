@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="Relic" format=3 uid="uid://bi7cav87eb0fp"]
+
+[ext_resource type="Script" uid="uid://bjrnbadrmbkbg" path="res://relic_effect/relic_effect.gd" id="1_qvpxq"]
+[ext_resource type="Script" uid="uid://cddtxdxbmfw5r" path="res://custom_resource/relic.gd" id="2_3dcsx"]
+[ext_resource type="Texture2D" uid="uid://b5g81aaku6f26" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb532.png" id="2_fmbu2"]
+[ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="3_fmbu2"]
+[ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="5_3apc5"]
+[ext_resource type="Resource" uid="uid://b5pj0gwwux13c" path="res://relic_tags/聚众.tres" id="6_7jxyj"]
+[ext_resource type="Resource" uid="uid://dnruckbs5xhlj" path="res://relic_tags/饰品tag.tres" id="7_rrff8"]
+
+[resource]
+script = ExtResource("2_3dcsx")
+relic_name = "星之环"
+icon = ExtResource("2_fmbu2")
+tooltip = "智力+4，魅力+2，当周围存在友方单位时获得全属性提升+2"
+desc = "星星总是渴望与其它星星交流"
+price = 5
+level = 5
+tags = Array[ExtResource("3_fmbu2")]([ExtResource("5_3apc5"), ExtResource("6_7jxyj"), ExtResource("7_rrff8")])
+id = "211"
+metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

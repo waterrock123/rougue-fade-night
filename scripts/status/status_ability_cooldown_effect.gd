@@ -16,11 +16,11 @@ extends StatusEffect
 
 # 状态生效时，把冷却修正注册到 AbilityController。
 func on_apply(instance: StatusInstance) -> void:
-	var ability_controller := _get_ability_controller(instance)
+	var ability_controller: Node = _get_ability_controller(instance)
 	if ability_controller == null:
 		return
 
-	ability_controller.set_cooldown_modifier(_get_effect_key(instance), {
+	ability_controller.call("set_cooldown_modifier", _get_effect_key(instance), {
 		"target_ability_ids": target_ability_ids.duplicate(),
 		"target_slot_indices": target_slot_indices.duplicate(),
 		"excluded_slot_indices": excluded_slot_indices.duplicate(),
@@ -33,16 +33,19 @@ func on_apply(instance: StatusInstance) -> void:
 
 # 状态结束时，移除对应的冷却修正。
 func on_remove(instance: StatusInstance) -> void:
-	var ability_controller := _get_ability_controller(instance)
+	var ability_controller: Node = _get_ability_controller(instance)
 	if ability_controller == null:
 		return
 
-	ability_controller.clear_cooldown_modifier(_get_effect_key(instance))
+	ability_controller.call("clear_cooldown_modifier", _get_effect_key(instance))
 
 
-func _get_ability_controller(instance: StatusInstance) -> AbilityController:
+func _get_ability_controller(instance: StatusInstance) -> Node:
 	if instance == null or not is_instance_valid(instance.target):
 		return null
+	# 联机代理注入本人的端口；普通实体仍沿用原AbilityController。
+	if instance.target.has_method("get_ability_modifier_port"):
+		return instance.target.call("get_ability_modifier_port") as Node
 	return instance.target.get_node_or_null("AbilityController") as AbilityController
 
 

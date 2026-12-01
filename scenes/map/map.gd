@@ -2,6 +2,8 @@ class_name Map
 extends Node2D
 
 signal room_selected(room: Room)
+signal room_vote_requested(room: Room)
+var external_selection: bool = false
 
 const SCROLL_SPEED := 120.0
 const DRAG_BUTTON := MOUSE_BUTTON_MIDDLE
@@ -148,6 +150,7 @@ func _spawn_room(room: Room) -> void:
 	var new_map_room := MAP_ROOM.instantiate() as MapRoom
 	rooms.add_child(new_map_room)
 	new_map_room.room = room
+	new_map_room.external_selection = external_selection
 	new_map_room.clicked.connect(_on_map_room_clicked)
 	new_map_room.selected.connect(_on_map_room_selected)
 	_connect_lines(room)
@@ -168,6 +171,9 @@ func _connect_lines(room: Room) -> void:
 
 
 func _on_map_room_clicked(room: Room) -> void:
+	if external_selection:
+		room_vote_requested.emit(room)
+		return
 	for map_room: MapRoom in rooms.get_children():
 		if map_room.room.row == room.row:
 			map_room.available = false

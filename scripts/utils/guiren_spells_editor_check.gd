@@ -69,7 +69,7 @@ func _check_resources() -> void:
 
 
 func _check_formulas() -> void:
-	var script: GDScript = _fixture("@tool\nextends RefCounted\n" + _functions("res://scripts/stats/damage_scaling_rule.gd", ["_evaluate_formula"]))
+	var script: GDScript = _fixture("@tool\nextends RefCounted\n" + _functions("res://scripts/stats/damage_formula_spec.gd", ["_evaluate_formula"]))
 	if script == null:
 		return
 	var helper: RefCounted = script.new()
@@ -84,7 +84,7 @@ func _check_formulas() -> void:
 
 
 func _context_script() -> GDScript:
-	return _fixture("@tool\nextends RefCounted\nvar caster: Node\nvar valid: bool = true\nfunc is_caster_action_valid() -> bool:\n\treturn valid and is_instance_valid(caster)\n")
+	return _fixture("@tool\nextends RefCounted\nvar caster: Node\nvar execution: AbilityExecutionState\nvar valid: bool = true\nfunc is_caster_action_valid() -> bool:\n\treturn valid and is_instance_valid(caster)\n")
 
 
 func _actor_script() -> GDScript:
@@ -131,11 +131,12 @@ func _check_burst() -> void:
 
 
 func _channel_fixture() -> Node:
-	var body: String = _functions(CHANNEL, ["_activate", "_process", "_finish", "_exit_tree"])
+	var body: String = _functions(CHANNEL, ["_activate", "_process", "_finish", "_finish_context", "_exit_tree"])
 	body = body.replace("AbilityContext", "RefCounted").replace(": AbilityController", ": Node").replace(" as AbilityController", " as Node")
-	body = body.replace("EventBus.is_battle_active", "battle_active")
+	body = body.replace("active_context.is_battle_active()", "battle_active")
 	body = body.replace("child is AbilityComponent", "child.has_method(\"activate\")")
 	var header: String = "@tool\nextends Node\nvar active_context: RefCounted\nvar remaining: float = 0.0\nvar controller: Node\nvar lock_key: String\nvar channel_seconds: float = 2.0\nvar block_other_abilities: bool = true\nvar require_battle_active: bool = true\nvar battle_active: bool = true\n"
+	header += "var execution_task: AbilityExecutionState\n"
 	var script: GDScript = _fixture(header + body)
 	return script.new() if script != null else null
 

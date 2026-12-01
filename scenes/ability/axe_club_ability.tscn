@@ -1,0 +1,11 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ability/core/ability.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/ability/component/ability_animation_runner.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ability/component/ability_grant_team_stock.gd" id="3"]
+[node name="AxeClub" type="Node"]
+script = ExtResource("1")
+[node name="Animation" type="Node" parent="."]
+script = ExtResource("2")
+animation_name = "thrown"
+[node name="GrantStock" type="Node" parent="."]
+script = ExtResource("3")

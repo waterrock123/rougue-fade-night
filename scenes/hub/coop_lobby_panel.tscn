@@ -1,4 +1,4 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/coop_lobby_panel.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/hub/coop_lobby_world.gd" id="2"]
@@ -49,6 +49,15 @@ Button/styles/pressed = SubResource("Hover")
 PanelContainer/styles/panel = SubResource("Panel")
 VBoxContainer/constants/separation = 12
 HBoxContainer/constants/separation = 16
+
+[sub_resource type="StyleBoxFlat" id="QaBanner"]
+bg_color = Color(0.13, 0.10, 0.045, 0.96)
+border_width_bottom = 2
+border_color = Color(0.94, 0.76, 0.36, 1)
+content_margin_left = 12.0
+content_margin_right = 12.0
+content_margin_top = 4.0
+content_margin_bottom = 4.0
 
 [node name="CoopLobbyPanel" type="Control"]
 layout_mode = 3
@@ -227,7 +236,7 @@ layout_mode = 2
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.84, 0.48, 1)
-text = "队伍  0 / 2"
+text = "队伍  0 / 4"
 
 [node name="MemberOne" type="Label" parent="Margin/Layout/Body/SettingsPanel/Scroll/Form"]
 unique_name_in_owner = true
@@ -254,6 +263,18 @@ unique_name_in_owner = true
 layout_mode = 2
 autowrap_mode = 3
 
+[node name="StartButton" type="Button" parent="Margin/Layout/Body/SettingsPanel/Scroll/Form"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "开始 · 共同进入测试地图"
+disabled = true
+
+[node name="AcceptancePreset" type="OptionButton" parent="Margin/Layout/Body/SettingsPanel/Scroll/Form"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+fit_to_longest_item = false
+
 [node name="Notice" type="Label" parent="Margin/Layout/Body/SettingsPanel/Scroll/Form"]
 unique_name_in_owner = true
 layout_mode = 2
@@ -263,5 +284,20 @@ autowrap_mode = 3
 [node name="Footer" type="Label" parent="Margin/Layout"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.64, 0.73, 0.79, 1)
-text = "本机双窗口测试：加入 127.0.0.1；局域网：填写房主 IPv4，双方端口一致。当前仅测试等候室，不启动冒险。"
+text = "支持2至4人。本机多窗口填写127.0.0.1，局域网填写房主IPv4。全员准备后由房主出发；不影响单人存档。"
 autowrap_mode = 3
+
+[node name="AcceptanceBanner" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+z_index = 60
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_top = 7.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.87, 0.58, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("QaBanner")
+horizontal_alignment = 1

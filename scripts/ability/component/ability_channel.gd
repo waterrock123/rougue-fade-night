@@ -12,11 +12,17 @@ var active_context: AbilityContext
 var remaining: float = 0.0
 var controller: AbilityController
 var lock_key: String
+var execution_task: AbilityExecutionState
 
 
 func _activate(context: AbilityContext) -> void:
 	_finish(false)
 	active_context = context
+	# 由_process推进的任务也需保持权威执行器存活，结束/取消必须成对归还。
+	if context.execution != null:
+		execution_task = context.execution
+		execution_task.begin_task()
+		execution_task.cleanups.append(_finish.bind(false))
 	remaining = maxf(channel_seconds, 0.0)
 	lock_key = "channel_%d" % get_instance_id()
 	context.caster.add_movement_lock(lock_key)
@@ -30,7 +36,7 @@ func _activate(context: AbilityContext) -> void:
 func _process(delta: float) -> void:
 	if active_context == null:
 		return
-	if require_battle_active and not EventBus.is_battle_active:
+	if require_battle_active and not active_context.is_battle_active():
 		_finish(false)
 		return
 	if not active_context.is_caster_action_valid() or not active_context.caster.can_act():
@@ -42,6 +48,13 @@ func _process(delta: float) -> void:
 
 
 func _finish(completed: bool) -> void:
+	var task: AbilityExecutionState = execution_task
+	execution_task = null
+	_finish_context(completed)
+	if task != null: task.end_task()
+
+
+func _finish_context(completed: bool) -> void:
 	var context: AbilityContext = active_context
 	active_context = null
 	remaining = 0.0

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ActiveSkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skill/active_skill_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ability/scount_instant_injection_ability.tscn" id="2"]
+[ext_resource type="Texture2D" path="res://assets/GunsPack/Bullets/PistolAmmoBig.png" id="3"]
+
+[resource]
+script = ExtResource("1")
+id = &"128"
+skill_name = "即时注射"
+desc = "联机专属。向瞄准方向发射一枚不穿透的特殊子弹。命中敌人时回满其生命并施加10层中毒；命中其他存活队友时恢复20点生命，七项基础属性各+3，持续20秒。重复注射刷新时长，不叠加属性；自然到期时队友当前生命减半。"
+icon = ExtResource("3")
+coop_only = true
+allowed_character_ids = Array[StringName]([&"scount"])
+base_cooldown = 18.0
+base_energy_cost = 12.0
+ability_scene = ExtResource("2")

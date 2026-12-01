@@ -1,0 +1,118 @@
+{
+  "flamethrower": {"enabled": true, "frames": "res://sprite_frames/pixelfx_flamethrower.tres", "duration": 1.6, "offset": [-22, -60]},
+  "rune_circle": {"enabled": true, "frames": "res://sprite_frames/pixelfx_rune_circle.tres", "duration": 4.0, "offset": [-68, -100]},
+  "blink_out": {"enabled": true, "frames": "res://sprite_frames/pixelfx_blink_out.tres", "duration": 0.4, "offset": [-34, -40]},
+  "blink_in": {"enabled": true, "frames": "res://sprite_frames/pixelfx_blink_in.tres", "duration": 0.4, "offset": [-34, -40]},
+  "hit_spark": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_hit_spark.tres",
+    "duration": 0.35,
+    "offset": [
+      -22,
+      -32
+    ],
+    "directional": true
+  },
+  "fireball_explosion": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_fireball_explosion.tres",
+    "duration": 0.35,
+    "offset": [
+      -75,
+      -98
+    ]
+  },
+  "heal": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_heal.tres",
+    "duration": 0.6,
+    "offset": [
+      -32,
+      -26
+    ]
+  },
+  "parry": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_parry.tres",
+    "duration": 0.22,
+    "offset": [
+      -50,
+      -33
+    ],
+    "directional": false
+  },
+  "ground_slam": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_ground_slam.tres",
+    "duration": 0.3,
+    "offset": [
+      -144,
+      -164
+    ],
+    "directional": false
+  },
+  "muzzle": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_muzzle.tres",
+    "duration": 0.12,
+    "offset": [
+      -22,
+      -20
+    ],
+    "directional": false
+  },
+  "bullet_impact": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_bullet_impact.tres",
+    "duration": 0.18,
+    "offset": [
+      -58,
+      -30
+    ],
+    "directional": true
+  },
+  "zap_hit": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_zap_hit.tres",
+    "duration": 0.25,
+    "offset": [
+      -38,
+      -28
+    ],
+    "directional": true
+  },
+  "frost_nova": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_frost_nova.tres",
+    "duration": 0.28,
+    "offset": [
+      -144,
+      -150
+    ],
+    "directional": false,
+    "visual_scale": [
+      1.0,
+      2.0
+    ]
+  },
+  "root_snare": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_root_snare.tres",
+    "duration": 0.6,
+    "offset": [
+      -32,
+      -39
+    ],
+    "directional": false
+  },
+  "burning": {
+    "enabled": true,
+    "frames": "res://sprite_frames/pixelfx_burning.tres",
+    "duration": 1.2,
+    "offset": [
+      -18,
+      -35
+    ],
+    "directional": false
+  }
+}

@@ -16,6 +16,19 @@ var persist_after_action: bool = false
 var color: Color = Color(1.0, 0.12, 0.05, 0.22)
 
 
+static func show_warning(action: AbilityContext, component: Node, point: Vector2, size: float, lifetime: float, form: Shape, angle: float = 0.0, width: float = 110.0, inner: float = 0.0) -> void:
+	if action.present(&"encounter_warning", component, {
+		"position": point, "direction": Vector2.RIGHT.rotated(angle), "radius": size,
+		"lifetime": lifetime, "shape": int(form), "width": width, "inner": inner,
+	}): return
+	var warning: EncounterWarning = spawn(action, point, size, lifetime)
+	warning.shape = form
+	warning.angle_degrees = width
+	warning.gap_degrees = width
+	warning.inner_radius = inner
+	warning.global_rotation = angle
+
+
 static func spawn(action: AbilityContext, location: Vector2, size: float, lifetime: float) -> EncounterWarning:
 	var warning: EncounterWarning = EncounterWarning.new()
 	warning.context = action

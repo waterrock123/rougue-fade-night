@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" format=3]
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+skill_id = &"axe_club"
+display_name = "投斧俱乐部"
+input_action = &"ability_2"
+executor_key = &"shared_ability"
+source_data_path = "res://activate_skill/127_axe_club.tres"

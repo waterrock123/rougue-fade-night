@@ -19,7 +19,13 @@ func add_player(peer_id: int, display_name: String, character_id: String) -> boo
 		return false
 	if not CoopLobbyRules.valid_character(character_id):
 		return false
-	var spawn: Vector2 = Vector2(-48, 0) if peer_id == 1 else Vector2(48, 0)
+	var used: Array = []
+	for entry: Dictionary in players.values(): used.append(entry["position"])
+	var spawn: Vector2 = Vector2.ZERO
+	for candidate: Vector2 in [Vector2(-48, 0), Vector2(48, 0), Vector2(-48, 56), Vector2(48, 56)]:
+		if not used.has(candidate):
+			spawn = candidate
+			break
 	players[peer_id] = {"peer_id": peer_id, "name": CoopLobbyRules.clean_name(display_name), "character_id": character_id, "ready": false, "position": spawn, "movement": Vector2.ZERO, "facing": 1}
 	inputs[peer_id] = {"direction": Vector2.ZERO, "sequence": -1, "received_ms": 0}
 	revision += 1
@@ -59,7 +65,7 @@ func set_ready(peer_id: int, ready: bool) -> bool:
 
 
 func all_ready() -> bool:
-	if players.size() != CoopLobbyRules.MAX_PLAYERS:
+	if not CoopLobbyRules.valid_party_size(players.size()) or not players.has(1):
 		return false
 	for entry: Dictionary in players.values():
 		if not bool(entry["ready"]):

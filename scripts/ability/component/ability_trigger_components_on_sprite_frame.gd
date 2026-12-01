@@ -137,4 +137,5 @@ func _resolve_animated_sprite(caster: Entity) -> AnimatedSprite2D:
 		if sprite_from_caster != null:
 			return sprite_from_caster
 
-	return caster.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D
+	# 保留显式路径优先级；联机实体可把原动画绑定在字段上，不要求它挂在数据实体下。
+	return caster.animated_sprite if is_instance_valid(caster.animated_sprite) else caster.get_node_or_null("AnimatedSprite2D") as AnimatedSprite2D

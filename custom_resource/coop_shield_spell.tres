@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+skill_id = &"shield_spell"
+display_name = "护盾术"
+input_action = &"ability_3"
+executor_key = &"shared_ability"
+allowed_phases = Array[String](["", "cast"])
+source_data_path = "res://activate_skill/115_shield_spell.tres"

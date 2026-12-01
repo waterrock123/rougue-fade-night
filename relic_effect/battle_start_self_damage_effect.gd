@@ -63,6 +63,8 @@ func _apply_normal_self_damage(owner: Entity) -> void:
 
 
 func _apply_direct_health_loss(owner: Entity) -> void:
+	if owner.apply_health_loss(damage, &"battle_start_self_damage") <= 0.0:
+		return
 	var damage_data := DamageData.create(
 		damage,
 		damage_types,
@@ -72,11 +74,6 @@ func _apply_direct_health_loss(owner: Entity) -> void:
 		false
 	)
 	damage_data.final_damage = max(damage, 0.0)
-
-	owner.current_health = max(owner.current_health - damage_data.final_damage, 0.0)
-	if owner.stats_controller != null:
-		owner.stats_controller.current_health = owner.current_health
-		owner.stats_controller.sync_runtime_resources()
 
 	if damage_data.final_damage > 0.0:
 		owner._show_damage_taken_effect()

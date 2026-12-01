@@ -11,16 +11,16 @@
 [ext_resource type="Resource" uid="uid://dv8tumu8brwpy" path="res://relic_tags/加工品tag.tres" id="8_processed_tag"]
 [ext_resource type="Resource" uid="uid://dxale3ttna2jk" path="res://relic_tags/火炎tag.tres" id="9_fire_tag"]
 [ext_resource type="Resource" uid="uid://bpyxiv6nfwnu5" path="res://relic_tags/创生tag.tres" id="10_creation_tag"]
-[ext_resource type="Script" path="res://custom_resource/map_tag_runtime_modifier.gd" id="11_runtime"]
-[ext_resource type="Resource" path="res://relic_tags/佳肴tag.tres" id="12_cuisine"]
-[ext_resource type="Resource" path="res://relic_tags/疗愈tag.tres" id="13_heal"]
-[ext_resource type="Resource" path="res://relic_tags/凶器tag.tres" id="14_weapon"]
-[ext_resource type="Resource" path="res://relic_tags/历战tag.tres" id="15_veteran"]
-[ext_resource type="Resource" path="res://relic_tags/守御tag.tres" id="16_guard"]
-[ext_resource type="Resource" path="res://relic_tags/灵动敏锐.tres" id="17_agile"]
-[ext_resource type="Resource" path="res://relic_tags/饰品tag.tres" id="18_jewel"]
-[ext_resource type="Resource" path="res://relic_tags/智慧tag.tres" id="19_wisdom"]
-[ext_resource type="Resource" path="res://relic_tags/存量tag.tres" id="20_stock"]
+[ext_resource type="Script" uid="uid://dj6uf85oludui" path="res://custom_resource/map_tag_runtime_modifier.gd" id="11_runtime"]
+[ext_resource type="Resource" uid="uid://c550wl6lihytk" path="res://relic_tags/佳肴tag.tres" id="12_cuisine"]
+[ext_resource type="Resource" uid="uid://box5044uf2gqf" path="res://relic_tags/疗愈tag.tres" id="13_heal"]
+[ext_resource type="Resource" uid="uid://be4tc32a2kaqa" path="res://relic_tags/凶器tag.tres" id="14_weapon"]
+[ext_resource type="Resource" uid="uid://d1qaxn6s7eqj0" path="res://relic_tags/历战tag.tres" id="15_veteran"]
+[ext_resource type="Resource" uid="uid://cfe7h01goi5di" path="res://relic_tags/守御tag.tres" id="16_guard"]
+[ext_resource type="Resource" uid="uid://cjhagmgdk7yxr" path="res://relic_tags/灵动敏锐.tres" id="17_agile"]
+[ext_resource type="Resource" uid="uid://dnruckbs5xhlj" path="res://relic_tags/饰品tag.tres" id="18_jewel"]
+[ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="19_wisdom"]
+[ext_resource type="Resource" uid="uid://2185prj4wxix" path="res://relic_tags/存量tag.tres" id="20_stock"]
 
 [sub_resource type="Resource" id="MapTagObjectSpawnModifier_material_beneficial_plant"]
 script = ExtResource("3_object_modifier")
@@ -118,8 +118,6 @@ object_spawn_modifiers = Array[ExtResource("3_object_modifier")]([SubResource("M
 
 [sub_resource type="Resource" id="Runtime_heal"]
 script = ExtResource("11_runtime")
-effect_id = "heart_heal_bonus"
-amount = 1.0
 summary = "地图中的{temporary_heart}治疗效果提升{percent}。"
 
 [sub_resource type="Resource" id="Influence_heal"]
@@ -141,7 +139,6 @@ runtime_modifiers = Array[ExtResource("11_runtime")]([SubResource("Runtime_weapo
 [sub_resource type="Resource" id="Runtime_veteran"]
 script = ExtResource("11_runtime")
 effect_id = "bounty_gold_bonus"
-amount = 1.0
 stackable = false
 summary = "地图生成的{bounty_elite}赏金额外增加{value}金币（不叠加）。"
 
@@ -186,7 +183,6 @@ runtime_modifiers = Array[ExtResource("11_runtime")]([SubResource("Runtime_jewel
 [sub_resource type="Resource" id="Runtime_wisdom"]
 script = ExtResource("11_runtime")
 effect_id = "star_max_energy"
-amount = 1.0
 summary = "玩家拾取{temporary_star}时额外获得{value}点能量上限，持续至战斗结束。"
 
 [sub_resource type="Resource" id="Influence_wisdom"]

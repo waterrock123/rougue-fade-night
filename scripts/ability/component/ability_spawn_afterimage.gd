@@ -28,6 +28,8 @@ func _activate(context: AbilityContext) -> void:
 	var frame_texture := _get_current_frame_texture(animated_sprite)
 	if frame_texture == null:
 		return
+	if context.present(&"afterimage", self, {"position": animated_sprite.global_position, "direction": context.caster.get_facing_direction(),
+		"animation": String(animated_sprite.animation), "frame": animated_sprite.frame, "left": animated_sprite.flip_h}): return
 
 	var afterimage := _create_afterimage_sprite(context.caster, animated_sprite, frame_texture)
 	_add_afterimage_to_scene(afterimage)
@@ -35,7 +37,8 @@ func _activate(context: AbilityContext) -> void:
 
 
 func _get_animated_sprite(caster: Entity) -> AnimatedSprite2D:
-	return caster.get_node_or_null(animated_sprite_path) as AnimatedSprite2D
+	var sprite: AnimatedSprite2D = caster.get_node_or_null(animated_sprite_path) as AnimatedSprite2D
+	return sprite if sprite != null else caster.animated_sprite
 
 
 func _get_current_frame_texture(animated_sprite: AnimatedSprite2D) -> Texture2D:

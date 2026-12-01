@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CoopJourneyConfig" format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/coop_journey_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+reward_count = 5
+primary_reward_amount = 1.0
+base_rest_gold = 6
+rest_gold_growth = 1
+revive_health_fraction = 0.5
+clear_gold_on_departure = true

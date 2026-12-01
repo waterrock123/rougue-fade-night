@@ -7,7 +7,7 @@
 [ext_resource type="Script" path="res://scripts/ability/component/ability_deal_damage.gd" id="Damage"]
 [ext_resource type="Script" path="res://scripts/stats/damage_scaling_rule.gd" id="Rule"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_spawn_manifest.gd" id="Spawn"]
-[ext_resource type="PackedScene" path="res://scenes/ability/manifest/shock_wave_manifest.tscn" id="Visual"]
+[ext_resource type="PackedScene" path="res://scenes/ability/manifest/pixelfx_leap_slam_visual.tscn" id="Visual"]
 
 [sub_resource type="Resource" id="Scaling"]
 script = ExtResource("Rule")

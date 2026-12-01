@@ -57,62 +57,67 @@ func _activate(context: AbilityContext) -> void:
 
 
 func check_colliders_around_position(context: AbilityContext, search_radius: float) -> Array[Entity]:
-	if context == null or context.caster == null:
+	if context == null or not context.is_caster_action_valid():
 		return []
-
-	var caster := context.caster
-	var search_origin := _get_search_origin(context)
-	var shape := CircleShape2D.new()
-	shape.radius = search_radius
-
-	var query := PhysicsShapeQueryParameters2D.new()
-	query.shape = shape
-	query.transform.origin = search_origin
-	query.collide_with_areas = true
-
-	var space_state := caster.get_world_2d().direct_space_state
-	var results := space_state.intersect_shape(query)
+	var search_origin: Vector2 = _get_search_origin(context)
+	var candidates: Array[Dictionary] = []
+	for node: Variant in _get_candidate_entities(context, search_origin, search_radius):
+		if typeof(node) != TYPE_OBJECT or not is_instance_valid(node) or not node is Entity: continue
+		var target: Entity = node
+		if not _matches_target_mode(context.caster, target): continue
+		candidates.append({"id": target.get_instance_id(), "position": target.global_position,
+			"player": target.matches_target_group(&"player"), "enemy": target.is_enemy_side(),
+			"targetable": target.can_be_targeted(), "actor": target})
+	var query: SkillTargetQuery = _make_target_query(context, search_origin, search_radius)
 	var targets: Array[Entity] = []
-
-	for result in results:
-		var collider = result.collider
-		var parent = collider.get_parent()
-		if not (parent is Entity):
-			continue
-
-		var target := parent as Entity
-		if not include_self and target == caster:
-			continue
-		if target.has_method("can_be_targeted") and not target.can_be_targeted():
-			continue
-		if not _matches_target_mode(caster, target):
-			continue
-		if _should_filter_by_sector() and not _is_target_in_sector(context, target, search_origin):
-			continue
-		if targets.has(target):
-			continue
-
-		targets.push_back(target)
-
+	var per_target_direction: bool = _resolve_direction_mode(context.caster) == DirectionMode.LOCKED_CONTEXT and context.locked_direction == Vector2.ZERO
+	if not candidates.is_empty() and _should_filter_by_sector() and not per_target_direction:
+		query.direction = _get_reference_direction(context)
+	for row: Dictionary in candidates:
+		# LOCKED_CONTEXT未指定方向时，保留旧技能逐目标朝向的兼容行为。
+		if _should_filter_by_sector() and per_target_direction:
+			query.direction = _get_reference_direction(context, row["actor"])
+		if query.matches(row) and query.contains(row["position"]):
+			if not targets.has(row["actor"]): targets.append(row["actor"])
 	return targets
 
 
+## 保留子类扩展点，战斗专用查询可额外排除地图物件。
 func _matches_target_mode(caster: Entity, target: Entity) -> bool:
-	match target_mode:
-		TargetMode.PLAYER:
-			return target.matches_target_group(&"player")
-		TargetMode.ENEMY:
-			return target.is_enemy_side()
-		TargetMode.ENTITY:
-			return true
-		TargetMode.AUTO_OPPONENT:
-			if caster.is_player_side():
-				return target.is_enemy_side()
-			if caster.is_enemy_side():
-				return target.matches_target_group(&"player")
-			return target != caster
+	return SkillTargetQuery.matches_faction(target_mode as SkillTargetQuery.Mode, caster.is_player_side(), caster.is_enemy_side(), target.matches_target_group(&"player"), target.is_enemy_side(), caster == target)
 
-	return false
+
+func _make_target_query(context: AbilityContext, point: Vector2, search_radius: float) -> SkillTargetQuery:
+	var query: SkillTargetQuery = SkillTargetQuery.new()
+	query.mode = target_mode as SkillTargetQuery.Mode
+	query.source_id = context.caster.get_instance_id()
+	query.source_player = context.caster.is_player_side()
+	query.source_enemy = context.caster.is_enemy_side()
+	query.include_self = include_self
+	query.origin = point
+	query.radius = search_radius
+	query.check_distance = not context.target_candidates_provider.is_null()
+	query.sector_angle = (sector_angle if search_shape == SearchShape.SECTOR else front_angle) if _should_filter_by_sector() else 360.0
+	return query
+
+
+func _get_candidate_entities(context: AbilityContext, point: Vector2, search_radius: float) -> Array:
+	if not context.target_candidates_provider.is_null():
+		if not context.target_candidates_provider.is_valid(): return []
+		var provided: Variant = context.target_candidates_provider.call()
+		return provided if provided is Array else []
+	if not context.caster.is_inside_tree() or search_radius <= 0.0: return []
+	var shape: CircleShape2D = CircleShape2D.new()
+	shape.radius = search_radius
+	var query: PhysicsShapeQueryParameters2D = PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform.origin = point
+	query.collide_with_areas = true
+	var candidates: Array = []
+	for result: Dictionary in context.caster.get_world_2d().direct_space_state.intersect_shape(query):
+		var collider: Variant = result.get("collider")
+		if is_instance_valid(collider): candidates.append(collider.get_parent())
+	return candidates
 
 
 func _should_filter_by_sector() -> bool:
@@ -120,32 +125,18 @@ func _should_filter_by_sector() -> bool:
 
 
 func _is_target_in_sector(context: AbilityContext, target: Entity, search_origin: Vector2) -> bool:
-	var reference_dir := _get_reference_direction(context, target)
-	if reference_dir == Vector2.ZERO:
-		return true
-
-	var to_target := (target.global_position - search_origin).normalized()
-	if to_target == Vector2.ZERO:
-		return true
-
-	var angle := sector_angle if search_shape == SearchShape.SECTOR else front_angle
-	var dot := reference_dir.dot(to_target)
-	return dot >= cos(deg_to_rad(angle * 0.5))
+	return SkillTargetQuery.in_sector(target.global_position - search_origin, _get_reference_direction(context, target), sector_angle if search_shape == SearchShape.SECTOR else front_angle)
 
 
 func _get_reference_direction(context: AbilityContext, current_target: Entity = null) -> Vector2:
 	var caster := context.caster
 	match _resolve_direction_mode(caster):
 		DirectionMode.CURSOR:
-			var camera := get_viewport().get_camera_2d()
-			if camera == null:
-				return caster.get_facing_direction()
-			var mouse_pos := camera.get_global_mouse_position()
-			return (mouse_pos - caster.global_position).normalized()
+			return (context.get_aim_position() - caster.global_position).normalized()
 		DirectionMode.FACING:
 			return caster.get_facing_direction()
 		DirectionMode.PLAYER:
-			return _get_direction_to_player(caster)
+			return _get_direction_to_player(caster, context)
 		DirectionMode.LOCKED_CONTEXT:
 			if context.locked_direction != Vector2.ZERO:
 				return context.locked_direction.normalized()
@@ -166,8 +157,8 @@ func _resolve_direction_mode(caster: Entity) -> DirectionMode:
 
 
 ## 给敌人/Boss 技能使用：扇形搜索方向朝向玩家，而不是只按左右朝向判断。
-func _get_direction_to_player(caster: Entity) -> Vector2:
-	var player_side_target := _find_nearest_player_side_target(caster)
+func _get_direction_to_player(caster: Entity, context: AbilityContext) -> Vector2:
+	var player_side_target: Entity = _find_nearest_player_side_target(caster, context)
 	if player_side_target == null:
 		return caster.get_facing_direction()
 
@@ -175,35 +166,34 @@ func _get_direction_to_player(caster: Entity) -> Vector2:
 	return direction if direction != Vector2.ZERO else caster.get_facing_direction()
 
 
-func _find_nearest_player_side_target(caster: Entity) -> Entity:
+func _find_nearest_player_side_target(caster: Entity, context: AbilityContext) -> Entity:
 	var nearest: Entity
-	var nearest_distance := INF
-
-	for group_name in [&"player", &"player_ally", &"summon_pet"]:
-		for node in get_tree().get_nodes_in_group(String(group_name)):
-			if not (node is Entity):
-				continue
-
-			var candidate := node as Entity
-			if not candidate.is_player_side():
-				continue
-			if candidate.has_method("can_be_targeted") and not candidate.can_be_targeted():
-				continue
-
-			var distance := caster.global_position.distance_to(candidate.global_position)
-			if distance < nearest_distance:
-				nearest_distance = distance
-				nearest = candidate
-
+	var nearest_distance: float = INF
+	var nodes: Array = []
+	if not context.target_candidates_provider.is_null():
+		if not context.target_candidates_provider.is_valid(): return null
+		var provided: Variant = context.target_candidates_provider.call()
+		if provided is Array: nodes = provided
+	elif is_inside_tree():
+		for group_name: StringName in [&"player", &"player_ally", &"summon_pet"]:
+			nodes.append_array(get_tree().get_nodes_in_group(group_name))
+	for node: Variant in nodes:
+		if typeof(node) != TYPE_OBJECT or not is_instance_valid(node) or not node is Entity: continue
+		var candidate: Entity = node
+		if candidate == caster or not candidate.is_player_side() or not candidate.can_be_targeted(): continue
+		var distance: float = caster.global_position.distance_squared_to(candidate.global_position)
+		if distance < nearest_distance:
+			nearest_distance = distance
+			nearest = candidate
 	return nearest
 
 
 func _get_search_origin(context: AbilityContext) -> Vector2:
 	if origin_mode == OriginMode.FIRST_TARGET and not context.targets.is_empty():
 		var target = context.targets[0]
-		if target is Node2D:
-			return (target as Node2D).global_position
 		if target is Vector2:
 			return target
+		if typeof(target) == TYPE_OBJECT and is_instance_valid(target) and target is Node2D:
+			return (target as Node2D).global_position
 
 	return context.caster.global_position

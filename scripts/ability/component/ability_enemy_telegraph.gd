@@ -62,7 +62,10 @@ func _activate(context: AbilityContext) -> void:
 	if context == null or context.caster == null or not context.is_caster_action_valid():
 		return
 
-	_spawn_warning(context)
+	var direction: Vector2 = _get_warning_direction(context)
+	if write_direction_to_context: context.locked_direction = direction
+	var injected: bool = context.present(&"telegraph", self, {"position": _get_warning_position(context, direction), "direction": direction})
+	if not injected: _spawn_warning(context)
 	if warning_duration > 0.0:
 		await get_tree().create_timer(warning_duration, false).timeout
 	if context == null or not context.is_caster_action_valid():
@@ -162,6 +165,8 @@ func _get_warning_direction(context: AbilityContext) -> Vector2:
 			if context.locked_direction != Vector2.ZERO:
 				return context.locked_direction.normalized()
 		DirectionMode.PLAYER:
+			if not context.target_candidates_provider.is_null():
+				return context.locked_direction.normalized() if context.locked_direction != Vector2.ZERO else context.caster.get_facing_direction()
 			var player := get_tree().get_first_node_in_group("player") as Node2D
 			if player != null:
 				return context.caster.global_position.direction_to(player.global_position)

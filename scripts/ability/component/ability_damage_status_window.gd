@@ -40,6 +40,9 @@ func _on_damage(data: DamageData) -> void:
 	if hit_ids.has(id) or not is_instance_valid(data.target.status_controller):
 		return
 	hit_ids[id] = true
+	if not active_context.status_receiver.is_null():
+		if active_context.status_receiver.is_valid(): active_context.status_receiver.call(data.target, status_data, 1, status_duration, active_context.ability.id)
+		return
 	data.target.status_controller.add_status(status_data, active_context.caster, active_context.ability.id, 1, status_duration)
 
 

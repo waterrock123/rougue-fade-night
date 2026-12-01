@@ -8,7 +8,4 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext) -> void:
-	var warning: EncounterWarning = EncounterWarning.spawn(context, context.caster.global_position, radius, duration)
-	warning.shape = EncounterWarning.Shape.SECTOR
-	warning.angle_degrees = angle_degrees
-	warning.global_rotation = context.locked_direction.angle()
+	EncounterWarning.show_warning(context, self, context.caster.global_position, radius, duration, EncounterWarning.Shape.SECTOR, context.locked_direction.angle(), angle_degrees)

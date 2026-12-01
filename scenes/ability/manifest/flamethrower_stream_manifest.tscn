@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/ability/manifest/sustained_directional_area_manifest.gd" id="1_stream"]
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_stream_visual.gd" id="Pixelfx"]
 [ext_resource type="Resource" path="res://status/burn.tres" id="2_burn"]
 [ext_resource type="Resource" path="res://status/flame_channel.tres" id="3_channel"]
 [ext_resource type="Texture2D" path="res://assets/特效/Effect and Bullet 16x16/Effect and Bullet 16x16/Fire Effect and Bullet 16x16.png" id="4_fire"]
@@ -39,3 +40,6 @@ initial_velocity_max = 205.0
 scale_amount_min = 0.55
 scale_amount_max = 0.9
 color_ramp = SubResource("FlameFade")
+
+[node name="PixelfxVisual" type="Node2D" parent="."]
+script = ExtResource("Pixelfx")

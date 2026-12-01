@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+skill_id = &"scount_sidestep_shot"
+display_name = "侧身快枪"
+input_action = &"ability_2"
+executor_key = &"sidestep_shot"
+cooldown = 9.0
+energy_cost = 12.0
+allowed_phases = Array[String](["", "slide", "shoot"])
+source_data_path = "res://activate_skill/122_sidestep_shot.tres"

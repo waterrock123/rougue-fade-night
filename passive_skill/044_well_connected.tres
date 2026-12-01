@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PassiveSkillData" format=3]
+
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_data.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/skill/passive_skill_effect.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/skill/passive_team_rest_refresh_effect.gd" id="3"]
+[ext_resource type="Texture2D" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1080.png" id="4"]
+
+[sub_resource type="Resource" id="TeamRefresh"]
+script = ExtResource("3")
+free_refreshes = 1
+
+[resource]
+script = ExtResource("1")
+id = &"044"
+skill_name = "发达人脉"
+desc = "联机专属。每个休整期，你和所有队友各获得1次免费刷新。多名玩家拥有此被动时，按拥有者人数叠加。"
+icon = ExtResource("4")
+coop_only = true
+allowed_character_ids = Array[StringName]([&"scount"])
+effects = Array[ExtResource("2")]([SubResource("TeamRefresh")])

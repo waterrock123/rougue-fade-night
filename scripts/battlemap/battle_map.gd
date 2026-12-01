@@ -109,6 +109,9 @@ var runtime_navigation_cells_by_blocker: Dictionary = {}
 var runtime_navigation_previous_solid_by_cell: Dictionary = {}
 var custom_data_layer_exists_cache: Dictionary = {}
 var authored_playable_cells: Dictionary = {}
+## 动态障碍变化后让各代理错峰失效自己的路径，而不是每帧重新跑AStar。
+var navigation_revision: int = 0
+var agent_navigation_cache: NavigationClearanceCache = NavigationClearanceCache.new()
 
 
 func _ready() -> void:
@@ -608,7 +611,7 @@ func get_runtime_effect_container() -> Node:
 
 ## 注册运行时生成的导航阻挡物，例如石头、宝箱、临时墙体。
 ## 它只影响 AStarGrid2D 和逻辑可行走判断；真正的物理阻挡仍然由物件自己的 CollisionShape2D 负责。
-func register_runtime_navigation_blocker(blocker: Node, world_position: Vector2, radius_cells: int = 0) -> void:
+func register_runtime_navigation_blocker(blocker: Node, world_position: Vector2, radius_cells: int = 0, world_bounds: Rect2 = Rect2()) -> void:
 	if blocker == null:
 		return
 
@@ -616,6 +619,8 @@ func register_runtime_navigation_blocker(blocker: Node, world_position: Vector2,
 	var blocker_id: int = blocker.get_instance_id()
 	var center_cell: Vector2i = world_to_cell(world_position)
 	var cells: Array[Vector2i] = _collect_runtime_navigation_block_cells(center_cell, radius_cells)
+	if world_bounds.has_area():
+		cells = _collect_navigation_bounds_cells(world_bounds, radius_cells)
 	if cells.is_empty():
 		return
 
@@ -625,6 +630,7 @@ func register_runtime_navigation_blocker(blocker: Node, world_position: Vector2,
 		blockers[blocker_id] = true
 		runtime_navigation_blockers_by_cell[cell] = blockers
 		_set_runtime_navigation_cell_blocked(cell, true)
+	_invalidate_agent_navigation()
 
 
 ## 解除某个运行时阻挡物占用的格子。多个物件占同一格时，会等最后一个物件移除后才真正放开。
@@ -648,11 +654,38 @@ func unregister_runtime_navigation_blocker(blocker: Node) -> void:
 			_restore_runtime_navigation_cell(cell)
 		else:
 			runtime_navigation_blockers_by_cell[cell] = blockers
+	_invalidate_agent_navigation()
+
+
+func _invalidate_agent_navigation() -> void:
+	navigation_revision += 1
+	agent_navigation_cache.clear()
+
+
+## 将物理形状实际覆盖的格子全部登记，额外格数仍沿用物件原来的配置。
+func _collect_navigation_bounds_cells(bounds: Rect2, padding: int) -> Array[Vector2i]:
+	var inner: Rect2 = bounds.grow(-minf(0.01, minf(bounds.size.x, bounds.size.y) * 0.1))
+	var corners: Array[Vector2] = [inner.position, Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]
+	var begin: Vector2i = world_to_cell(corners[0])
+	var end: Vector2i = begin
+	for corner: Vector2 in corners:
+		var cell: Vector2i = world_to_cell(corner)
+		begin = begin.min(cell)
+		end = end.max(cell)
+	var extra: Vector2i = Vector2i.ONE * maxi(padding, 0)
+	begin -= extra
+	end += extra
+	var result: Array[Vector2i] = []
+	for y: int in range(begin.y, end.y + 1):
+		for x: int in range(begin.x, end.x + 1):
+			result.append(Vector2i(x, y))
+	return result
 
 
 ## 根据当前 TileMapLayer 的 custom data 重建 AStarGrid2D。
 ## 之后如果运行时生成/移除障碍物，可以在改完瓦片后主动调用这个函数。
 func rebuild_navigation_grid() -> void:
+	_invalidate_agent_navigation()
 	navigation_ready = false
 	navigation_grid = null
 	playable_reachable_cells.clear()
@@ -729,6 +762,26 @@ func get_navigation_direction(start_world: Vector2, target_world: Vector2, arriv
 		return start_world.direction_to(next_point_value)
 
 	return Vector2.ZERO
+
+
+## 身体中心专用路线：按体型共享细网格，旧的出生/召唤查询仍使用原始网格规则。
+func get_agent_navigation_path(start_world: Vector2, target_world: Vector2, world_half_extents: Vector2) -> PackedVector2Array:
+	if not has_navigation_grid() and build_navigation_on_ready:
+		rebuild_navigation_grid()
+	if not has_navigation_grid():
+		return PackedVector2Array()
+	var center: Vector2 = cell_to_world_center(Vector2i.ZERO)
+	var axis_x: Vector2 = cell_to_world_center(Vector2i.RIGHT) - center
+	var axis_y: Vector2 = cell_to_world_center(Vector2i.DOWN) - center
+	var transform: Transform2D = Transform2D(axis_x, axis_y, center - (axis_x + axis_y) * 0.5)
+	var inverse: Transform2D = transform.affine_inverse()
+	var local_bounds: Rect2 = inverse * Rect2(-world_half_extents, world_half_extents * 2.0)
+	var half_extents: Vector2 = local_bounds.size * 0.5 * navigation_grid.cell_size
+	var cells: PackedVector2Array = agent_navigation_cache.get_path(navigation_grid, inverse * start_world, inverse * target_world, half_extents, nearest_walkable_cell_search_radius, navigation_allow_partial_path)
+	var result: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in cells:
+		result.append(transform * point)
+	return result
 
 
 ## 返回下一路径点的世界坐标。需要把寻路向量和避让力混合时，用这个比单位方向更稳定。

@@ -1,10 +1,11 @@
-## 双人等候室的协议与白名单。网络只传稳定ID及基础数据，不接收资源路径或Object。
+## 多人等候室的协议与白名单。网络只传稳定ID及基础数据，不接收资源路径或Object。
 @tool
 class_name CoopLobbyRules
 extends RefCounted
 
-const PROTOCOL: int = 1
-const MAX_PLAYERS: int = 2
+const PROTOCOL: int = 51
+const MIN_PLAYERS: int = 2
+const MAX_PLAYERS: int = 4
 const DEFAULT_PORT: int = 28080
 const MOVE_SPEED: float = 150.0
 const INPUT_TIMEOUT_MS: int = 350
@@ -15,6 +16,11 @@ const CHARACTER_PATHS: Dictionary = {
 	"scount": "res://character_resource/scount/scount.tres",
 	"wizard": "res://character_resource/wizard/wizard.tres",
 }
+
+
+## 上限与开局人数是两件事，未满四人也可以共同出发。
+static func valid_party_size(count: int) -> bool:
+	return count >= MIN_PLAYERS and count <= MAX_PLAYERS
 
 
 static func valid_character(id: String) -> bool:

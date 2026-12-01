@@ -2,7 +2,7 @@
 [ext_resource type="Script" path="res://scripts/ability/core/ability.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_area_indicator.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_animation_runner.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/ability/component/ability_teleport_to_cursor.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ability/component/pixelfx_teleport_to_cursor.gd" id="4"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_apply_status_to_caster.gd" id="5"]
 [ext_resource type="Resource" path="res://status/arcane_step_guard.tres" id="6"]
 

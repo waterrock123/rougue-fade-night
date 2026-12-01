@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" load_steps=2 format=3]
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+[resource]
+script = ExtResource("1")
+skill_id = &"scount_basic_shot"
+display_name = "基础射击"
+input_action = &"ability_1"
+executor_key = &"basic_shot"
+is_basic = true
+cooldown_character_id = "scount"
+input_buffer = 0.1

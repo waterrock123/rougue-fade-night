@@ -18,19 +18,23 @@ var active_action: AbilityContext
 
 
 func _activate(context: AbilityContext) -> void:
-	if not context.caster.has_method("get_relocation_candidates"):
-		return
-	var candidates: Array = context.caster.call("get_relocation_candidates")
-	candidates.shuffle()
+	var candidates: Array
+	if not context.anchor_candidates_provider.is_null():
+		if not context.anchor_candidates_provider.is_valid(): return
+		candidates = context.anchor_candidates_provider.call()
+	elif context.caster.has_method("get_relocation_candidates"):
+		candidates = context.caster.call("get_relocation_candidates")
+		candidates.shuffle()
+	else: return
 	var destination: Variant = null
 	for value: Variant in candidates:
-		if value is Vector2 and is_candidate_safe(context.caster, value):
+		if value is Vector2 and _safe_for_action(context, value):
 			destination = value
 			break
 	if not destination is Vector2:
 		return
 	active_action = context
-	EncounterWarning.spawn(context, destination, footprint_radius + 20.0, warning_duration)
+	EncounterWarning.show_warning(context, self, destination, footprint_radius + 20.0, warning_duration, EncounterWarning.Shape.CIRCLE)
 	visual = context.caster.get_node_or_null(visual_path) as CanvasItem
 	if visual != null:
 		visual_color = visual.modulate
@@ -41,11 +45,14 @@ func _activate(context: AbilityContext) -> void:
 		_restore_visual()
 		return
 	# 移动前再次检查玩家/动态障碍，避免预警期间玩家跑到落点而被压住。
-	if is_candidate_safe(context.caster, destination):
-		context.caster.global_position = destination
-		if context.caster.has_method("set_anchor_position"):
-			context.caster.call("set_anchor_position", destination)
-		context.caster.clear_terrain_motion_velocity()
+	if _safe_for_action(context, destination):
+		if not context.anchor_move_receiver.is_null():
+			if context.anchor_move_receiver.is_valid(): context.anchor_move_receiver.call(destination)
+		else:
+			context.caster.global_position = destination
+			if context.caster.has_method("set_anchor_position"):
+				context.caster.call("set_anchor_position", destination)
+			context.caster.clear_terrain_motion_velocity()
 	_reappear()
 
 
@@ -61,6 +68,16 @@ func _reappear() -> void:
 		visual_tween.tween_callback(_restore_visual)
 	else:
 		active_action = null
+
+
+func _safe_for_action(context: AbilityContext, point: Vector2) -> bool:
+	if context.anchor_move_receiver.is_null(): return is_candidate_safe(context.caster, point)
+	if context.encounter_map == null or not context.encounter_map.is_world_position_in_playable_region(point, clearance_cells): return false
+	if context.caster.global_position.distance_to(point) < minimum_relocation_distance: return false
+	if not context.target_candidates_provider.is_valid(): return false
+	for target: Entity in context.target_candidates_provider.call():
+		if is_instance_valid(target) and not target.is_dead and target.global_position.distance_to(point) < minimum_player_distance: return false
+	return is_footprint_clear(context.caster, point)
 
 
 func is_candidate_safe(caster: Entity, point: Vector2) -> bool:

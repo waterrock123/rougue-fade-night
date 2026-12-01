@@ -1,7 +1,6 @@
 [gd_resource type="Resource" script_class="Character" format=3 uid="uid://bmpv48d3dp6o6"]
 
 [ext_resource type="Script" uid="uid://dx5w85r6ff3q4" path="res://custom_resource/chararcter.gd" id="1_jpjxe"]
-[ext_resource type="Texture2D" uid="uid://bt2smb81ra5yc" path="res://assets/ai art/战狂背景.png" id="1_k6upo"]
 [ext_resource type="Script" uid="uid://copgj7rv7yvot" path="res://scripts/rest_period/shop_keeper.gd" id="3_j1g56"]
 [ext_resource type="Resource" uid="uid://wlgt6wqudvrs" path="res://shopkeeper/甲画家.tres" id="4_pld4q"]
 [ext_resource type="Resource" uid="uid://cwuyyy0m65xgi" path="res://shopkeeper/环.tres" id="5_0w04y"]
@@ -19,6 +18,9 @@
 [ext_resource type="Resource" uid="uid://bl6wlsl5tqqc4" path="res://activate_skill/107_snake_big_gun.tres" id="16_0w04y"]
 [ext_resource type="Script" uid="uid://j54mhasc2y6r" path="res://scripts/skill/skill_data.gd" id="16_sfcnn"]
 [ext_resource type="Resource" uid="uid://dhmanyngfgu54" path="res://character_resource/warrior/warrior_visual_data.tres" id="17_visual"]
+
+[sub_resource type="Resource" id="Resource_sfcnn"]
+metadata/__load_path__ = "res://assets/ai art/战狂背景.png"
 
 [sub_resource type="Resource" id="Resource_ee1wb"]
 script = ExtResource("12_5lh6f")
@@ -47,7 +49,7 @@ script = ExtResource("1_jpjxe")
 id = &"warrior"
 character_name = "战狂"
 description = "武器大师，狂战士，嗜血狂魔，不管用什么称呼他都掩盖不了其享受战斗的本质。接下来，他要挑战最强者。"
-background = ExtResource("1_k6upo")
+background = SubResource("Resource_sfcnn")
 visual_data = ExtResource("17_visual")
 start_stats = ExtResource("6_8vju8")
 start_skill = SubResource("Resource_t2vtr")

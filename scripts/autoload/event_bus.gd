@@ -2,6 +2,12 @@
 extends Node
 
 
+func _ready() -> void:
+	if Engine.is_editor_hint(): return
+	# 只读监听既有单人战斗事件，不影响事件发送或结算顺序。
+	add_child((load("res://scripts/vfx/pixelfx_combat_observer.gd") as GDScript).new())
+
+
 
 ## 当前是否处于战斗正式开始后的阶段。
 ## 进场触发类效果会用它兜底，避免因为节点 ready / 遗物刷新顺序稍晚而错过 battle_started 信号。
@@ -33,6 +39,12 @@ signal boss_battle_won()
 signal game_victory()
 # 战斗正式开始信号。PlayScene 初始化完玩家、装备和 UI 后发出，供“进场触发”的遗物/被动使用。
 signal battle_started()
+## 统一扣血后发出真实生命损失，用于只读统计；不含闪避、无敌和过量伤害。
+signal combat_damage_resolved(damage_data: DamageData, health_lost: float)
+## 不经过伤害结算的生命代价，与承伤分开记录，不改变原效果的触发规则。
+signal direct_health_lost(entity: Entity, amount: float, reason: StringName)
+## 敌人完成基础初始化后发出；包括Boss增援，不包含玩家召唤物和地图物件。
+signal enemy_spawned(enemy: Entity)
 # 敌人死亡归属信号。用于击杀奖励类效果，不让具体遗物去扫描敌人节点。
 signal enemy_killed(enemy: Entity, killer: Entity)
 # 敌人韧性归零时发出。breaker 是直接造成破韧的实体，damage_data 保留本次攻击的完整上下文。

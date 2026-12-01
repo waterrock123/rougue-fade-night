@@ -10,18 +10,23 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext) -> void:
-	if manifest_scene == null or not context.caster is Enemy:
-		return
-	var target: Entity = (context.caster as Enemy).current_target
+	if manifest_scene == null: return
+	var target: Entity
+	if not context.landing_manifest_receiver.is_null():
+		if not context.targets.is_empty() and is_instance_valid(context.targets[0]): target = context.targets[0] as Entity
+	elif context.caster is Enemy:
+		target = (context.caster as Enemy).current_target
 	if not is_instance_valid(target):
 		return
 	var center: Vector2 = target.global_position
 	var total: int = count
 	if context.caster.has_method("get_encounter_phase") and context.caster.call("get_encounter_phase") == 2:
 		total += phase_two_extra_count
-	var map: BattleMap = get_tree().get_first_node_in_group("battle_map") as BattleMap
+	var map: BattleMap = context.encounter_map
+	if context.landing_manifest_receiver.is_null():
+		map = get_tree().get_first_node_in_group("battle_map") as BattleMap
 	var reserved: Array[Vector2] = []
-	var angle: float = randf() * TAU
+	var angle: float = (context.summon_random.randf() if context.summon_random != null else randf()) * TAU
 	for index: int in range(total):
 		var offset: Vector2 = Vector2.ZERO if index == 0 else Vector2.RIGHT.rotated(angle + TAU * float(index - 1) / float(maxi(total - 1, 1))) * scatter_radius
 		var point: Variant = center + offset
@@ -34,6 +39,9 @@ func _activate(context: AbilityContext) -> void:
 
 
 func _spawn(context: AbilityContext, point: Vector2) -> void:
+	if not context.landing_manifest_receiver.is_null():
+		if context.landing_manifest_receiver.is_valid(): context.landing_manifest_receiver.call(manifest_scene, point)
+		return
 	var node: AbilityManifest = manifest_scene.instantiate() as AbilityManifest
 	if node == null:
 		return

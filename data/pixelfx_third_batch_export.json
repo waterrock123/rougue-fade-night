@@ -1,0 +1,6 @@
+[
+  {"key":"flamethrower","id":"fire/flamethrower","count":32,"end":1.6,"duration":1.6,"divisor":1,"loop":true,"fade":1.0,"options":{"reach":90}},
+  {"key":"rune_circle","id":"arcane/rune-circle","count":40,"end":4.0,"duration":4.0,"divisor":1,"loop":true,"fade":1.0},
+  {"key":"blink_out","id":"arcane/blink-out","count":16,"start":0.52,"end":1.6,"duration":0.4,"divisor":2,"fade":0.8},
+  {"key":"blink_in","id":"arcane/blink-in","count":16,"start":0.2,"end":1.4,"duration":0.4,"divisor":2,"fade":0.8}
+]

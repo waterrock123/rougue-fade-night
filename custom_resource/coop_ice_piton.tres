@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CoopSkillDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/hub/coop_skill_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+skill_id = &"ice_piton"
+display_name = "冰锥齐射"
+input_action = &"ability_2"
+executor_key = &"shared_ability"
+source_data_path = "res://activate_skill/106_ice_piton.tres"
+aim_preview = true

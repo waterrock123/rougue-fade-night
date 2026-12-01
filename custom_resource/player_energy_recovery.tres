@@ -1,0 +1,7 @@
+[gd_resource type="Resource" script_class="EnergyRecoveryRules" format=3]
+
+[ext_resource type="Script" path="res://scripts/stats/energy_recovery_rules.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+interval = 5.0

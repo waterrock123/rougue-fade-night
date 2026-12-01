@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="BattleStats" format=3 uid="uid://mr601j0e05sq"]
+
+[ext_resource type="Script" uid="uid://bbp1b6impnqv1" path="res://custom_resource/battle_stats.gd" id="1_battle"]
+[ext_resource type="Script" uid="uid://df3feoy7vmvbw" path="res://custom_resource/battle_wave_data.gd" id="2_wave"]
+[ext_resource type="Script" uid="uid://cexev0ncxqe1h" path="res://custom_resource/enemy_spawn_entry.gd" id="3_entry"]
+[ext_resource type="PackedScene" path="res://entity/enemy/frost_fang_hound.tscn" id="enemy_0"]
+[ext_resource type="PackedScene" path="res://entity/enemy/frost_crystal_sentinel.tscn" id="enemy_1"]
+
+[sub_resource type="Resource" id="Entry_0_0"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("enemy_1")
+count = 2
+spawn_batch_size = 2
+
+[sub_resource type="Resource" id="Entry_0_1"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("enemy_0")
+count = 2
+spawn_batch_size = 2
+
+[sub_resource type="Resource" id="Wave_0"]
+resource_name = "掩体交锋 · 第1波"
+script = ExtResource("2_wave")
+fixed_spawns = Array[ExtResource("3_entry")]([SubResource("Entry_0_0"), SubResource("Entry_0_1")])
+
+[resource]
+resource_name = "掩体交锋"
+script = ExtResource("1_battle")
+battle_tier = 1
+weight = 1.0
+battle_map_template_path = "res://scenes/battlemap/templates/frost_cover_01.tscn"
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_0")])

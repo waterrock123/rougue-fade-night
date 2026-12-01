@@ -48,6 +48,7 @@ delay = 0.18
 [node name="SpawnShockWaveManifest" type="Node" parent="ShockWaveEffectGroup" unique_id=548276163]
 script = ExtResource("13_a8yxr")
 manifest_scene = ExtResource("14_h6teu")
+presentation_only = true
 scale_multiplier = 0.8
 use_directional_offset = true
 forward_offset = 20.0

@@ -1,0 +1,107 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"count": 11,
+			"divisor": 2,
+			"duration": 0.35,
+			"end": 0.5,
+			"export_ms": 212,
+			"fade": 0.7,
+			"frame_size": [
+				68,
+				40
+			],
+			"id": "impacts/hit-spark",
+			"key": "hit_spark",
+			"palette": [
+				"#4a1712",
+				"#c9281f",
+				"#f2561d",
+				"#ff8a2a",
+				"#ffe26b",
+				"#fff3a6",
+				"#ffffff"
+			],
+			"pivot": [
+				22.0,
+				32.0
+			],
+			"seed": 4,
+			"sheet_sha256": "5b1ea370fd196c5aa0235a49ff6b0aa356e3b7376325aa27cca708e36ea59b78"
+		},
+		{
+			"count": 11,
+			"divisor": 2,
+			"duration": 0.35,
+			"end": 0.8,
+			"export_ms": 3276,
+			"fade": 0.6,
+			"frame_size": [
+				150,
+				120
+			],
+			"id": "explosions/small-explosion",
+			"key": "fireball_explosion",
+			"palette": [
+				"#4a1712",
+				"#c9281f",
+				"#f2561d",
+				"#ff8a2a",
+				"#ffc23d",
+				"#ffe26b",
+				"#fff3a6",
+				"#ffffff"
+			],
+			"pivot": [
+				75.0,
+				98.0
+			],
+			"seed": 7,
+			"sheet_sha256": "e5294bed45a2c98786e6019c60eddbb34c4e3db1f5802e596083d0639ca3bee5"
+		},
+		{
+			"count": 18,
+			"divisor": 4,
+			"duration": 0.6,
+			"end": 2.9,
+			"export_ms": 7054,
+			"fade": 0.85,
+			"frame_size": [
+				64,
+				34
+			],
+			"id": "holy/heal-aoe",
+			"key": "heal",
+			"palette": [
+				"#0e2a24",
+				"#14472f",
+				"#1d6e3a",
+				"#2f9a45",
+				"#5cc654",
+				"#a0e46c",
+				"#dcffb4",
+				"#ffffff"
+			],
+			"pivot": [
+				32.0,
+				26.0
+			],
+			"seed": 6,
+			"sheet_sha256": "597a6157b22c5d582415465f937a48a41ce85111794d277eff474d50eeb98e20"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

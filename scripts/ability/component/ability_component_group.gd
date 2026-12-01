@@ -16,8 +16,9 @@ func _ready():
 
 func _activate(context: AbilityContext):
 	if delay>0:
-		await  get_tree().create_timer(delay).timeout
-	if context == null or not context.is_caster_action_valid():
+		if not is_inside_tree(): return
+		await get_tree().create_timer(delay, false).timeout
+	if not is_inside_tree() or context == null or not context.is_caster_action_valid():
 		return
 		
 	for sub_component in sub_components:

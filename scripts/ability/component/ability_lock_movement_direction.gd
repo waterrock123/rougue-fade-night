@@ -9,9 +9,5 @@ extends AbilityComponent
 
 
 func _activate(context: AbilityContext) -> void:
-	var direction: Vector2 = Input.get_vector(left_action, right_action, up_action, down_action)
-	if direction.is_zero_approx():
-		direction = context.caster.get_global_mouse_position() - context.caster.global_position
-	if direction.is_zero_approx():
-		direction = context.caster.get_facing_direction()
-	context.locked_direction = direction.normalized()
+	if context == null or not is_instance_valid(context.caster): return
+	context.locked_direction = context.resolve_movement_direction(left_action, right_action, up_action, down_action)
