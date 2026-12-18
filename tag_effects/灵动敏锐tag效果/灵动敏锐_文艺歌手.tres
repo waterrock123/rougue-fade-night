@@ -10,5 +10,5 @@ id = &"文艺歌手"
 tag = ExtResource("3_28h5h")
 effect_name = "文艺歌手"
 icon = ExtResource("1_tgrk0")
-desc = "达到3件后激活，使用"
+desc = "达到3件后激活，使用主动技能时会在自己周围释放一个领域，领域内的友方单位速度+2，敏捷+2，持续5秒"
 metadata/_custom_type_script = "uid://bkm4mygm81buv"

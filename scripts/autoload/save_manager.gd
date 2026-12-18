@@ -2,20 +2,27 @@
 extends Node
 
 const SAVE_PATH := "user://savegame.json"
+const BOSS_REWARD_TEST_SAVE_PATH := "user://boss_reward_test.json"
 const SAVE_VERSION := 1
 
 var _cached_save_data: Dictionary = {}
 var _relic_tags_by_name: Dictionary = {}
 
 
-func has_continue_save() -> bool:
-	return FileAccess.file_exists(SAVE_PATH)
+func _run_save_path(boss_reward_test: bool) -> String:
+	return BOSS_REWARD_TEST_SAVE_PATH if boss_reward_test else SAVE_PATH
 
 
-func delete_save() -> void:
-	if FileAccess.file_exists(SAVE_PATH):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(SAVE_PATH))
-	_cached_save_data.clear()
+func has_continue_save(boss_reward_test: bool = false) -> bool:
+	return FileAccess.file_exists(_run_save_path(boss_reward_test))
+
+
+func delete_save(boss_reward_test: bool = false) -> void:
+	var path: String = _run_save_path(boss_reward_test)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	if not boss_reward_test:
+		_cached_save_data.clear()
 
 
 # 把 Run 当前持有的核心运行数据写入 JSON。
@@ -28,7 +35,7 @@ func save_run(run: Run) -> bool:
 	if save_data.is_empty():
 		push_warning("缺少当前房间的入房检查点，取消保存以免写入事件后的数据。")
 		return false
-	return _write_save_data(save_data)
+	return _write_save_data(save_data, run.boss_reward_test)
 
 
 func _get_run_save_data(run: Run) -> Dictionary:
@@ -41,6 +48,7 @@ func _get_run_save_data(run: Run) -> Dictionary:
 func build_run_snapshot(run: Run) -> Dictionary:
 	var save_data: Dictionary = {
 		"version": SAVE_VERSION,
+		"boss_reward_test": run.boss_reward_test,
 		"flow_state": run.current_flow_state,
 		"rng": _serialize_rng_state(),
 		"run_stats": _serialize_run_stats(run.run_stats),
@@ -60,41 +68,46 @@ func _serialize_rng_state() -> Dictionary:
 
 
 ## 设置测试地图时只补写独立调试字段，绝不从运行时重建事件/升级奖励检查点。
-func save_debug_battle_map_override(path: String) -> bool:
-	var saved: Dictionary = load_save_data()
+func save_debug_battle_map_override(path: String, boss_reward_test: bool = false) -> bool:
+	var saved: Dictionary = load_save_data(boss_reward_test)
 	if saved.is_empty():
 		return false
 	saved["debug_next_battle_map_template_path"] = path
-	return _write_save_data(saved)
+	return _write_save_data(saved, boss_reward_test)
 
 
-func _write_save_data(save_data: Dictionary) -> bool:
-	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+func _write_save_data(save_data: Dictionary, boss_reward_test: bool = false) -> bool:
+	if bool(save_data.get("boss_reward_test", false)) != boss_reward_test:
+		return false
+	var path: String = _run_save_path(boss_reward_test)
+	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file == null:
-		push_warning("无法写入存档：%s" % SAVE_PATH)
+		push_warning("无法写入存档：%s" % path)
 		return false
 
 	file.store_string(JSON.stringify(save_data, "\t"))
 	file.close()
-	_cached_save_data = save_data.duplicate(true)
+	if not boss_reward_test:
+		_cached_save_data = save_data.duplicate(true)
 	return true
 
 
-func load_save_data() -> Dictionary:
-	if not FileAccess.file_exists(SAVE_PATH):
+func load_save_data(boss_reward_test: bool = false) -> Dictionary:
+	if not has_continue_save(boss_reward_test):
 		return {}
 
-	var file := FileAccess.open(SAVE_PATH, FileAccess.READ)
+	var file := FileAccess.open(_run_save_path(boss_reward_test), FileAccess.READ)
 	if file == null:
 		return {}
 
 	var text := file.get_as_text()
 	file.close()
 	var parsed = JSON.parse_string(text)
-	if not (parsed is Dictionary):
+	if not (parsed is Dictionary) or bool(parsed.get("boss_reward_test", false)) != boss_reward_test:
 		return {}
 
-	_cached_save_data = parsed.duplicate(true)
+	if not boss_reward_test:
+		_cached_save_data = parsed.duplicate(true)
 	return parsed
 
 
@@ -129,6 +142,7 @@ func build_run_stats_from_save(save_data: Dictionary) -> RunStats:
 	result.rest_period_count = int(run_stats_data.get("rest_period_count", result.rest_period_count))
 	result.pending_free_relic_choice_levels = _to_int_array(run_stats_data.get("pending_free_relic_choice_levels", []))
 	result.level_up_reward_refresh_count = int(run_stats_data.get("level_up_reward_refresh_count", 0))
+	result.boss_rewards.restore(run_stats_data.get("boss_rewards", {}) as Dictionary)
 	result.level_up_reward_phase = int(run_stats_data.get("level_up_reward_phase", 0))
 	result.shop_free_refresh_count = int(run_stats_data.get("shop_free_refresh_count", 0))
 	result.shop_refresh_count_this_rest_period = int(run_stats_data.get("shop_refresh_count_this_rest_period", 0))
@@ -148,6 +162,7 @@ func build_run_stats_from_save(save_data: Dictionary) -> RunStats:
 	result.active_environment_id = StringName(str(run_stats_data.get("active_environment_id", "normal")))
 	result.environment_remaining_rooms = max(int(run_stats_data.get("environment_remaining_rooms", 0)), 0)
 	result.selected_tag_effects = _deserialize_tag_effects(run_stats_data.get("selected_tag_effects", []))
+	result.adventure_record.restore(run_stats_data.get("adventure_record", {}))
 	result.completed_once_tag_effect_ids = _to_string_name_array(run_stats_data.get("completed_once_tag_effect_ids", []))
 	result.map_tag_enable_limit = int(run_stats_data.get("map_tag_enable_limit", result.map_tag_enable_limit))
 	result.enabled_map_tag_keys = _to_string_array(run_stats_data.get("enabled_map_tag_keys", []))
@@ -175,6 +190,7 @@ func get_saved_level_up_rewards(save_data: Dictionary) -> Array[LevelUpReward]:
 func _serialize_run_stats(run_stats: RunStats) -> Dictionary:
 	return {
 		"gold": run_stats.gold,
+		"adventure_record": run_stats.adventure_record.save_data(),
 		"player_build": _serialize_player_build(run_stats.player_build),
 		"shop": _serialize_shop(run_stats.shop),
 		"shop_config_path": _get_resource_path(run_stats.shop_config),
@@ -187,6 +203,7 @@ func _serialize_run_stats(run_stats: RunStats) -> Dictionary:
 		"rest_period_count": run_stats.rest_period_count,
 		"pending_free_relic_choice_levels": run_stats.pending_free_relic_choice_levels,
 		"level_up_reward_refresh_count": run_stats.level_up_reward_refresh_count,
+		"boss_rewards": run_stats.boss_rewards.get_save_data(),
 		"level_up_reward_phase": run_stats.level_up_reward_phase,
 		"shop_free_refresh_count": run_stats.shop_free_refresh_count,
 		"shop_refresh_count_this_rest_period": run_stats.shop_refresh_count_this_rest_period,

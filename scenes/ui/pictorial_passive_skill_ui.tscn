@@ -1,111 +1,106 @@
 [gd_scene format=3 uid="uid://d122ww3q0ahwf"]
 
-[ext_resource type="Texture2D" uid="uid://b4wauhy8p6q34" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc728.png" id="1_v4hfu"]
-[ext_resource type="Script" path="res://scripts/ui/pictorial_skill_ui.gd" id="2_script"]
+[ext_resource type="Script" path="res://scripts/ui/pictorial_skill_ui.gd" id="1_script"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_n62xx"]
-bg_color = Color(0.8466836, 0.4788676, 0.4754299, 0.75500005)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.9640774, 0.7165334, 0.83684134, 1)
-border_blend = true
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_size = 2
-shadow_offset = Vector2(2, 0)
+[sub_resource type="StyleBoxEmpty" id="Empty"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_74g7d"]
-bg_color = Color(0.53083444, 0.23182884, 0.2363556, 0.75686276)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.9640774, 0.7165334, 0.83684134, 1)
-border_blend = true
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_size = 2
-shadow_offset = Vector2(2, 0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eu3ln"]
-bg_color = Color(0.25541362, 0.0941469, 0.09702889, 0.75686276)
-border_width_left = 5
-border_width_top = 5
-border_width_right = 5
-border_width_bottom = 5
-border_color = Color(0.9640774, 0.7165334, 0.83684134, 1)
-border_blend = true
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-shadow_size = 2
-shadow_offset = Vector2(5, 0)
 
-[sub_resource type="LabelSettings" id="LabelSettings_6nqnp"]
-font_size = 36
+[sub_resource type="StyleBoxFlat" id="Tile"]
+bg_color = Color(0.8706, 0.8745, 0.8078, 1)
+border_color = Color(0.7059, 0.7255, 0.6431, 1)
+border_width_left = 2
+content_margin_left = 0.0
+border_width_top = 2
+content_margin_top = 0.0
+border_width_right = 2
+content_margin_right = 0.0
+border_width_bottom = 2
+content_margin_bottom = 0.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
-[sub_resource type="LabelSettings" id="LabelSettings_kht1o"]
-font_size = 32
 
-[node name="PictorialActiveSkillUI" type="CenterContainer" unique_id=140165893]
-custom_minimum_size = Vector2(256, 256)
-script = ExtResource("2_script")
+[node name="PictorialPassiveSkillUI" type="PanelContainer"]
+custom_minimum_size = Vector2(0, 92)
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("Empty")
+script = ExtResource("1_script")
 
-[node name="Button" type="Button" parent="." unique_id=1385785031]
-custom_minimum_size = Vector2(256, 256)
+
+[node name="Button" type="Button" parent="."]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_n62xx")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_74g7d")
-theme_override_styles/hover = SubResource("StyleBoxFlat_eu3ln")
+mouse_filter = 1
+theme_type_variation = &"ArchiveRow"
 toggle_mode = true
 
-[node name="Icon" type="TextureRect" parent="Button" unique_id=1837831244]
+
+[node name="Insets" type="MarginContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_bottom = 10
+
+
+[node name="Row" type="HBoxContainer" parent="Insets"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 16
+
+
+[node name="IconTile" type="Panel" parent="Insets/Row"]
+layout_mode = 2
+mouse_filter = 2
+custom_minimum_size = Vector2(64, 64)
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("Tile")
+
+
+[node name="Icon" type="TextureRect" parent="Insets/Row/IconTile"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(128, 128)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
+anchor_right = 1.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("1_v4hfu")
-
-[node name="Namelabel" type="Label" parent="Button" unique_id=601347145]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -20.0
-offset_top = -23.0
-offset_right = 20.0
-grow_horizontal = 2
-grow_vertical = 0
-text = "名字"
-label_settings = SubResource("LabelSettings_6nqnp")
-horizontal_alignment = 1
-
-[node name="CharacterLabel" type="Label" parent="Button" unique_id=888896419]
-unique_name_in_owner = true
-layout_mode = 1
-offset_left = 12.0
+mouse_filter = 2
+offset_left = 6.0
 offset_top = 6.0
-offset_right = 76.0
-offset_bottom = 51.0
-text = "战狂"
-label_settings = SubResource("LabelSettings_kht1o")
+offset_right = -6.0
+offset_bottom = -6.0
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
+
+
+[node name="Text" type="VBoxContainer" parent="Insets/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 3
+
+
+[node name="NameLine" type="HBoxContainer" parent="Insets/Row/Text"]
+layout_mode = 2
+mouse_filter = 2
+
+
+[node name="Namelabel" type="Label" parent="Insets/Row/Text/NameLine"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 25
+text_overrun_behavior = 3
+
+
+[node name="CharacterLabel" type="Label" parent="Insets/Row/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)

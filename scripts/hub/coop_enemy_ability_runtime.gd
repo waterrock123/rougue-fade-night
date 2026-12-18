@@ -2,6 +2,11 @@
 class_name CoopEnemyAbilityRuntime
 extends Node
 
+const RELOCATION_DAMAGE_RATIO: float = 0.22
+const RELOCATION_PLAYER_GAP: float = 100.0
+## 共斗摄像机为 5 倍，画面世界范围为 384×216；给树冠预留上下边距。
+const RELOCATION_VIEW_HALF: Vector2 = Vector2(145.0, 65.0)
+
 var runtime: CoopSharedAbilityRuntime
 var actor: CoopAuthorityEntity
 var body: CoopCombatEnemy
@@ -33,7 +38,10 @@ var cast_target: Entity
 var encounter_map: BattleMap
 var anchors: Array[Vector2] = []
 var relocation_index: int = -1
-var attacks_before_relocation: int = 0
+var relocation_health: float = 0.0
+var relocation_retry: float = 0.0
+var relocation_point: Vector2
+var relocation_moved: bool = false
 var completed_attacks: int = 0
 var phase_two_ratio: float = 0.0
 var rest_remaining: float = 0.0
@@ -71,8 +79,8 @@ func configure(environment: CoopSharedAbilityRuntime, enemy_id: int, original: N
 	if original is AnchoredEncounterBoss:
 		if relocation_index < 0 or templates.size() < 2: return false
 		actor.anchored = true
-		actor.popup_height_override = original.visual_popup_height
-		attacks_before_relocation = maxi(original.attacks_before_relocation, 1)
+		actor.popup_height_override = original.visual_popup_height * CoopCombatEnemy.TREE_VISUAL_SCALE
+		relocation_health = actor.current_health
 		phase_two_ratio = original.phase_two_health_ratio
 		rest_remaining = original.opening_delay
 		interrupted_recovery = original.interrupted_recovery
@@ -91,6 +99,7 @@ func tick(delta: float) -> void:
 	if not cooldown_times.is_empty(): cooldown = cooldown_times[current_index]
 	actor.movement_lock_timer = maxf(actor.movement_lock_timer - delta, 0.0)
 	if actor.anchored and actor.can_act():
+		relocation_retry = maxf(relocation_retry - delta, 0.0)
 		rest_remaining = maxf(rest_remaining - delta, 0.0)
 		if actor.current_health <= actor.get_runtime_max_health() * phase_two_ratio:
 			actor.encounter_phase = 2
@@ -110,6 +119,7 @@ func try_cast(target: Entity, has_line: bool = true) -> bool:
 	if index < 0: return false
 	_select(index)
 	cast_target = target
+	relocation_moved = false
 	sequence_completed = false
 	if not actor.combat_facing_enabled: actor.facing = actor.global_position.direction_to(target.global_position)
 	cue_action_version = actor.get_action_version()
@@ -131,14 +141,20 @@ func try_cast(target: Entity, has_line: bool = true) -> bool:
 
 ## 各技能分别检查距离、能量和冷却；顺序模式跳过暂不可用项，不被首技能卡住。
 func _choose(target: Entity, has_line: bool = true) -> int:
+	if actor.anchored and relocation_retry <= 0.0 and cooldown_times[relocation_index] <= 0.0:
+		if relocation_health - actor.current_health >= actor.get_runtime_max_health() * RELOCATION_DAMAGE_RATIO:
+			var point: Variant = _find_relocation(target)
+			if point is Vector2:
+				relocation_point = point
+				return relocation_index
+			relocation_retry = 1.5
 	var available: Array[int] = []
 	var distance: float = actor.global_position.distance_to(target.global_position)
 	for offset: int in range(templates.size()):
 		var index: int = (next_index + offset) % templates.size() if selection_mode == 1 else offset
 		var ability: Ability = templates[index]
 		if cooldown_times[index] > 0.0 or actor.current_energy < ability.energy_cost: continue
-		if actor.anchored and (index == relocation_index) != (completed_attacks >= attacks_before_relocation): continue
-		if index != relocation_index and not ability.can_ai_cast_at_distance(distance, fallback_range): continue
+		if index == relocation_index or not ability.can_ai_cast_at_distance(distance, fallback_range): continue
 		if not has_line and ability.ai_requires_line_of_sight: continue
 		available.append(index)
 	return available[random.randi_range(0, available.size() - 1)] if selection_mode == 2 and not available.is_empty() else (available[0] if not available.is_empty() else -1)
@@ -171,31 +187,49 @@ func _setup(context: AbilityContext) -> void:
 		context.encounter_map = encounter_map
 		context.radial_manifest_receiver = _radial
 		context.landing_manifest_receiver = _landing
-		context.anchor_candidates_provider = _shuffled_anchors
+		context.anchor_candidates_provider = _planned_anchor
 		context.anchor_move_receiver = _move_to_anchor
+		if current_index == relocation_index:
+			var move: AbilityRelocateToAnchor = context.ability.get_node("Sequence/Move") as AbilityRelocateToAnchor
+			move.minimum_player_distance = RELOCATION_PLAYER_GAP
 		var sequence: AbilityTimedSequence = context.ability.get_node_or_null("Sequence") as AbilityTimedSequence
 		if sequence != null: sequence.sequence_finished.connect(_on_encounter_done)
 	for key: String in ["id", "cooldown", "energy_cost", "ai_min_cast_distance", "ai_max_cast_distance"]:
 		context.ability.set(key, template.get(key))
 
 
-func _shuffled_anchors() -> Array[Vector2]:
-	var result: Array[Vector2] = anchors.duplicate()
-	for index: int in range(result.size() - 1, 0, -1):
-		var other: int = summon_random.randi_range(0, index)
-		var point: Vector2 = result[index]
-		result[index] = result[other]
-		result[other] = point
-	return result
+func _find_relocation(target: Entity) -> Variant:
+	var move: AbilityRelocateToAnchor = templates[relocation_index].get_node("Sequence/Move") as AbilityRelocateToAnchor
+	var teammates: Array = _candidates()
+	var candidates: Array[Vector2] = anchors.duplicate()
+	var start: float = summon_random.randf() * TAU
+	for index: int in 20:
+		candidates.append(target.global_position + Vector2.RIGHT.rotated(start + TAU * index / 20.0) * 124.0)
+	for point: Vector2 in candidates:
+		if _anchor_on_screen(point, target) and move.is_authority_candidate_safe(actor, encounter_map, teammates, point, RELOCATION_PLAYER_GAP):
+			return point
+	return null
+
+
+func _anchor_on_screen(point: Vector2, target: Entity) -> bool:
+	if not is_instance_valid(target) or not target.can_be_targeted(): return false
+	var offset: Vector2 = (point - target.global_position).abs()
+	return offset.x <= RELOCATION_VIEW_HALF.x and offset.y <= RELOCATION_VIEW_HALF.y
+
+
+func _planned_anchor() -> Array[Vector2]:
+	return [relocation_point]
 
 
 func _move_to_anchor(point: Vector2) -> void:
-	if not runtime.model.result.is_empty() or not actor.can_act(): return
+	if not runtime.model.result.is_empty() or not actor.can_act() or not _anchor_on_screen(point, cast_target): return
 	body.global_position = point
 	body.velocity = Vector2.ZERO
 	body.target_position = body.position
 	actor.global_position = point
 	teleport_sequence += 1
+	relocation_health = actor.current_health
+	relocation_moved = true
 
 
 func _landing(scene: PackedScene, point: Vector2) -> void:
@@ -212,7 +246,9 @@ func _radial(scene: PackedScene, radius: float, directions: Array[Vector2]) -> v
 func _on_encounter_done(_context: AbilityContext, completed: bool) -> void:
 	sequence_completed = completed
 	if not completed or actor.is_dead: return
-	if current_index == relocation_index: completed_attacks = 0
+	if current_index == relocation_index:
+		relocation_retry = 4.0 if relocation_moved else 2.0
+		if relocation_moved: completed_attacks = 0
 	else: completed_attacks += 1
 
 
@@ -305,6 +341,7 @@ func _finished(task: AuthorityAbilityRunner) -> void:
 		runner = null
 		if is_instance_valid(actor) and actor.anchored:
 			if not sequence_completed: rest_remaining = interrupted_recovery
+			if current_index == relocation_index and not relocation_moved: relocation_retry = maxf(relocation_retry, 2.0)
 			if is_instance_valid(body):
 				body.cancel_committed_attack()
 				body.remove_meta("native_attack_animation")

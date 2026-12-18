@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/dialogue_ui.gd" id="1_dialogue"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.9725, 0.9373, 0.8510, 1)
+border_color = Color(0.6745, 0.6275, 0.5137, 1)
+border_width_left = 1
+content_margin_left = 13.0
+border_width_top = 1
+content_margin_top = 8.0
+border_width_right = 1
+content_margin_right = 13.0
+border_width_bottom = 1
+content_margin_bottom = 8.0
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+shadow_color = Color(0.4000, 0.3529, 0.2588, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
+
+[node name="HubNpcBubble" type="VBoxContainer"]
+mouse_filter = 2
+theme_override_constants/separation = 0
+script = ExtResource("1_dialogue")
+speaker_label_path = NodePath("Card/Lines/Speaker")
+content_label_path = NodePath("Card/Lines/Content")
+tail_anchor_path = NodePath("TailRow/TailAnchor")
+adaptive_text_width = 380.0
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Lines" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Speaker" type="RichTextLabel" parent="Card/Lines"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+theme_override_colors/default_color = Color(0.4627, 0.3216, 0.1882, 1)
+theme_override_font_sizes/normal_font_size = 18
+
+[node name="Content" type="RichTextLabel" parent="Card/Lines"]
+layout_mode = 2
+mouse_filter = 2
+horizontal_alignment = 1
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+theme_override_colors/default_color = Color(0.1882, 0.2392, 0.1647, 1)
+theme_override_font_sizes/normal_font_size = 22
+
+[node name="TailRow" type="Control" parent="."]
+layout_mode = 2
+mouse_filter = 2
+custom_minimum_size = Vector2(0, 10)
+
+[node name="TailAnchor" type="Node2D" parent="TailRow"]
+
+
+[node name="Border" type="Polygon2D" parent="TailRow/TailAnchor"]
+color = Color(0.6745, 0.6275, 0.5137, 1)
+polygon = PackedVector2Array(-9, -1, 9, -1, 0, 9)
+
+[node name="Paper" type="Polygon2D" parent="TailRow/TailAnchor"]
+color = Color(0.9725, 0.9373, 0.8510, 1)
+polygon = PackedVector2Array(-7, -2, 7, -2, 0, 7)

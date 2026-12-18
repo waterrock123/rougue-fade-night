@@ -335,6 +335,33 @@ theme_override_font_sizes/font_size = 16
 autowrap_mode = 3
 text = "待测试：跟随正常规则 ｜ 本房已锁定：尚未选择"
 
+[node name="BossRewardTestRow" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/BossRewardTestRow"]
+layout_mode = 2
+text = "Boss 结算测试"
+
+[node name="RewardOption" type="OptionButton" parent="Panel/MarginContainer/VBoxContainer/BossRewardTestRow"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+
+[node name="StartTestButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/BossRewardTestRow"]
+layout_mode = 2
+text = "新建测试局"
+tooltip_text = "以当前角色新建测试局，覆盖旧的测试存档；不改正式进度。"
+
+[node name="ReloadTestButton" type="Button" parent="Panel/MarginContainer/VBoxContainer/BossRewardTestRow"]
+layout_mode = 2
+text = "重读测试存档"
+tooltip_text = "从最近一次测试检查点继续，不读取正式存档。"
+
+[node name="StatusLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/BossRewardTestRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
 [node name="StatsDebugRow" type="HBoxContainer" parent="Panel/MarginContainer/VBoxContainer"]
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2

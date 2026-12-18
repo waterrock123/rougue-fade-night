@@ -5,6 +5,8 @@ const DEFAULT_RELIC_POOL: RelicPool = preload("res://relic_pools/all_relic_pool.
 
 @export var name: String
 @export var texture: Texture2D
+@export var shop_portrait: Texture2D
+@export var shop_portrait_backdrop := Color("#493321")
 @export var havetag:Array[RelicTag]
 @export_multiline() var shop_desc:String
 

@@ -44,7 +44,6 @@ func mark(target: Entity, status: StatusData, seconds: float, bonus: float, gold
 		target.status_controller.add_status(status, caster, source_key, 1, remaining)
 	mark_visual = BountyMarkVisual.new()
 	target.add_child(mark_visual)
-	mark_visual.position = Vector2(0, -28)
 
 
 func _process(delta: float) -> void:

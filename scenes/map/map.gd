@@ -16,6 +16,10 @@ const MAP_LINE = preload("res://scenes/map/map_line.tscn")
 @onready var visuals: Node2D = $Visuals
 @onready var camera_2d: Camera2D = $Camera2D
 @onready var map_background: CanvasLayer = $MapBackground
+@onready var route_background_rect: TextureRect = $MapBackground/TextureRect
+@onready var default_route_background: Texture2D = route_background_rect.texture
+@onready var default_route_stretch_mode: TextureRect.StretchMode = route_background_rect.stretch_mode
+@onready var meadow_animations: Array[AnimatedSprite2D] = [$MapBackground/AnimatedSprite2D, $MapBackground/AnimatedSprite2D2]
 @onready var condition_ui_layer: CanvasLayer = $ConditionUILayer
 @onready var world_condition_display: WorldConditionDisplay = %WorldConditionDisplay
 
@@ -65,10 +69,23 @@ func _unhandled_input(event: InputEvent) -> void:
 ## 楼层进度由 RunStats 持有，地图只应用生成配置与展示名称。
 func configure_floor(config: RunFloorConfig) -> void:
 	map_generator.configure_floor(config)
+	apply_route_background(config)
 	var floor_label: Label = get_node_or_null("%FloorLabel") as Label
 	if floor_label != null and run_stats != null:
 		var floor_name: String = config.display_name if config != null else "草原"
 		floor_label.text = "第 %d 层 · %s" % [run_stats.current_floor_index + 1, floor_name]
+
+
+func apply_route_background(config: RunFloorConfig) -> void:
+	var custom_background: Texture2D = config.route_background if config != null else null
+	route_background_rect.texture = custom_background if custom_background != null else default_route_background
+	route_background_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED if custom_background != null else default_route_stretch_mode
+	for decoration: AnimatedSprite2D in meadow_animations:
+		decoration.visible = custom_background == null
+		if decoration.visible:
+			decoration.play()
+		else:
+			decoration.pause()
 
 
 func generate_new_map() -> void:
@@ -126,9 +143,10 @@ func unlock_next_rooms() -> void:
 		unlock_floor(0)
 		return
 
+	var all_next_column: bool = not external_selection and run_stats != null and run_stats.boss_rewards.ignore_route_connections
 	for map_room: MapRoom in rooms.get_children():
-		if last_room.next_rooms.has(map_room.room):
-			map_room.available = true
+		var room: Room = map_room.room
+		map_room.available = room.row == last_room.row + 1 if all_next_column else last_room.next_rooms.has(room)
 
 
 func show_map() -> void:

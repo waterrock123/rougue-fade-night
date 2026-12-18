@@ -2,8 +2,90 @@
 
 [ext_resource type="PackedScene" path="res://scenes/battlemap/templates/sample_03_中央竞技场.tscn" id="1_base"]
 
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_snow.tres" id="snow"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_path.tres" id="path"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_detail.tres" id="detail"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_cliff.tres" id="cliff"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_lake_material.tres" id="lake_material"]
+[ext_resource type="TileSet" path="res://scenes/battlemap/frost/frost_lake_tiles.tres" id="lake_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/battlemap/frost/frost_pine.tscn" id="pine"]
+[ext_resource type="PackedScene" path="res://scenes/battlemap/frost/frost_snag.tscn" id="snag"]
+
 [node name="BattleMap" instance=ExtResource("1_base")]
-editor_description = "霜境守关竞技场；首领与护卫使用独立Marker，场内不设置结束点。暂用已有草原美术。"
+editor_description = "白霜斗场：两侧冻地和松林围合，中央与首领、护卫出生点留空，无结束点。"
+ground_layer_paths = Array[NodePath]([NodePath("GroundLayer"), NodePath("RoadLayer"), NodePath("FrostIceLayer")])
+
+[node name="GroundLayer" parent="."]
+material = ExtResource("snow")
+
+[node name="RoadLayer" parent="."]
+material = ExtResource("path")
+
+[node name="DecorationLayer" parent="."]
+material = ExtResource("detail")
+
+[node name="ObstacleLayer" parent="."]
+material = ExtResource("cliff")
+
+[node name="FrostIceLayer" type="TileMapLayer" parent="."]
+z_index = -2
+texture_filter = 1
+material = ExtResource("lake_material")
+tile_map_data = PackedByteArray("AAD3//b/AAAJAAAAAAD4//b/AAABAAAAAAD5//b/AAADAAAAAADz//f/AAAJAAAAAAD0//f/AAADAAAAAAD2//f/AAAJAAAAAAD3//f/AAAAAAAAAAD4//f/AAAAAAAAAAD5//f/AAAGAAAAAADz//j/AAAMAAAAAAD0//j/AAAAAAAAAAD1//j/AAABAAAAAAD2//j/AAAAAAAAAAD3//j/AAAEAAAAAAD4//j/AAAGAAAAAAD0//n/AAAMAAAAAAD1//n/AAAEAAAAAAD2//n/AAAGAAAAAAAKAAkAAAAJAAAAAAALAAkAAAABAAAAAAAMAAkAAAABAAAAAAANAAkAAAADAAAAAAAKAAoAAAAMAAAAAAALAAoAAAAAAAAAAAAMAAoAAAAAAAAAAAANAAoAAAAAAAAAAAAOAAoAAAADAAAAAAALAAsAAAAMAAAAAAAMAAsAAAAEAAAAAAANAAsAAAAEAAAAAAAOAAsAAAAGAAAAAAA=")
+tile_set = ExtResource("lake_tiles")
+collision_enabled = false
+navigation_enabled = false
+
+[node name="FrostScenery" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Tree01" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-184, -168)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree02" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-152, -184)
+scale = Vector2(-0.875, 0.875)
+
+[node name="Tree03" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(168, -184)
+scale = Vector2(0.625, 0.625)
+
+[node name="Tree04" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(200, -184)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree05" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-216, 168)
+scale = Vector2(-0.75, 0.75)
+
+[node name="Tree06" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-200, 168)
+scale = Vector2(0.875, 0.875)
+
+[node name="Tree07" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(168, 184)
+scale = Vector2(0.625, 0.625)
+
+[node name="Tree08" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(184, 184)
+scale = Vector2(-0.75, 0.75)
+
+[node name="Tree09" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-120, -264)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree10" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(120, -264)
+scale = Vector2(0.875, 0.875)
+
+[node name="Tree11" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(-104, 264)
+scale = Vector2(-0.625, 0.625)
+
+[node name="Tree12" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(136, 264)
+scale = Vector2(0.75, 0.75)
 
 [node name="GuardSpawn1" type="Marker2D" parent="SpawnPoints"]
 position = Vector2(8, -104)

@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/battle_vitals_card.gd" id="1_card"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pack_vitals.tscn" id="2_vitals"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.98, 0.95, 0.87, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.59, 0.55, 0.42, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.19, 0.22, 0.13, 0.27)
+shadow_size = 3
+shadow_offset = Vector2(0, 3)
+
+[sub_resource type="StyleBoxFlat" id="Badge"]
+bg_color = Color(0.96, 0.92, 0.81, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.59, 0.55, 0.42, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_right = 7
+corner_radius_bottom_left = 7
+
+[sub_resource type="StyleBoxFlat" id="Rim"]
+bg_color = Color(0.89, 0.85, 0.74, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.59, 0.47, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.65, 0.61, 0.49, 1)
+
+[node name="BattleVitalsCard" type="Panel"]
+offset_right = 470.0
+offset_bottom = 140.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
+script = ExtResource("1_card")
+
+[node name="Badge" type="Panel" parent="."]
+offset_left = 12.0
+offset_top = 12.0
+offset_right = 128.0
+offset_bottom = 128.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Badge")
+
+[node name="Rim" type="Panel" parent="Badge"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = -6.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Rim")
+
+[node name="Portrait" type="TextureRect" parent="Badge/Rim"]
+texture_filter = 1
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 3.0
+offset_right = -3.0
+offset_bottom = -3.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CharacterName" type="Label" parent="."]
+offset_left = 144.0
+offset_top = 11.0
+offset_right = 458.0
+offset_bottom = 43.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.22, 0.17, 1)
+theme_override_font_sizes/font_size = 24
+text = "旅人"
+text_overrun_behavior = 3
+
+[node name="Divider" type="HSeparator" parent="."]
+offset_left = 144.0
+offset_top = 49.0
+offset_right = 398.0
+offset_bottom = 51.0
+mouse_filter = 2
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="PackVitals" parent="." instance=ExtResource("2_vitals")]
+offset_left = 144.0
+offset_top = 61.0
+offset_right = 398.0
+offset_bottom = 116.0

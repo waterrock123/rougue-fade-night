@@ -973,7 +973,9 @@ region = Rect2(57, 133, 32, 5)
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7eru0"]
 radius = 8.0
 
-[node name="SkeletonBoss" type="CharacterBody2D" unique_id=153655557 node_paths=PackedStringArray("hit_particles")]
+[node name="SkeletonBoss" type="CharacterBody2D" unique_id=153655557 node_paths=PackedStringArray("hit_particles") groups=["boss"]]
+metadata/boss_title = "骷髅将军"
+metadata/boss_epithet = "早已遗忘死亡的守望者"
 z_index = 100
 collision_layer = 2
 script = ExtResource("1_afsl3")

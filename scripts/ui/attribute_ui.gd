@@ -24,10 +24,19 @@ var stats_controller: StatsController
 ## 绑定属性控制器并初始化图标、名称和当前值。
 func setup(new_stats_controller: StatsController) -> void:
 	stats_controller = new_stats_controller
+	_update_identity()
+	update_value()
+
+
+func show_base_stats(stats: StatsData) -> void:
+	_update_identity()
+	value_label.text = _format_value(float(stats.get(attribute))) if stats != null else "--"
+
+
+func _update_identity() -> void:
 	icon_rect.texture = icon
 	icon_rect.visible = icon != null
 	name_label.text = display_name
-	update_value()
 
 
 ## 属性变化时刷新显示；百分比属性统一转换为玩家容易理解的百分数。

@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://drg6issto55bk"]
 
+[ext_resource type="Script" path="res://scripts/ability/component/ability_spawn_manifest.gd" id="BladeSpawn"]
+[ext_resource type="PackedScene" path="res://scenes/ability/manifest/skeleton_flash_blade_visual.tscn" id="BladeVisual"]
+
 [ext_resource type="Script" uid="uid://bd4gnnre2dfj7" path="res://scripts/ability/core/ability.gd" id="1_bkgq4"]
 [ext_resource type="Script" uid="uid://bm3se2ase8cin" path="res://scripts/ability/component/ability_lock_movement.gd" id="2_77m76"]
 [ext_resource type="Script" uid="uid://cx36jbtv3sk6r" path="res://scripts/ability/component/ability_animation_runner.gd" id="4_sev8y"]
@@ -103,3 +106,10 @@ damage = 34.0
 tags = Array[String](["skill", "flash_slash", "melee"])
 scaling_rule = SubResource("Resource_flash_damage_scaling")
 metadata/_custom_type_script = "uid://f7xudf47t0wm"
+
+[node name="BladeVisual" type="Node" parent="FlashSlashDamageGroup"]
+script = ExtResource("BladeSpawn")
+manifest_scene = ExtResource("BladeVisual")
+presentation_only = true
+use_directional_offset = true
+forward_offset = 28.0

@@ -115,10 +115,22 @@ func _check_original_summon() -> void:
 	_check(model.wave_info["total"] == 6 and model.wave_info["pending"] == 0, "后续波次保留召唤计数")
 	_check(CoopCombatState.valid_snapshot(controller.call("_snapshot"), model.players.keys(), model.expected_loadouts), "中途召唤与后续波次的完整生产快照可被客户端接收")
 	_check_queue_boundaries(controller)
+	_check_vault_spawn(controller, model)
 	model.close_execution()
 	fixture["viewport"].free()
 	anchor.free()
 	session.free()
+
+
+func _check_vault_spawn(controller: Node, model: CoopCombatState) -> void:
+	model.result = ""
+	controller.set("vault_bounties_pending", 2)
+	controller.call("_spawn_vault_bounties", 0.05)
+	_check(model.bounty_enemies.size() == 2 and controller.get("vault_bounties_pending") == 0, "宝库预约实际生成两只悬赏骑士")
+	for id: int in model.bounty_enemies:
+		var body: Node = controller.get("enemies")[id]
+		_check(body.has_node("BountyMarker") and not body.has_meta("bounty_active"), "悬赏骑士生成时中立，且有悬赏标识")
+	_check(CoopCombatState.valid_snapshot(controller.call("_snapshot"), model.players.keys(), model.expected_loadouts), "悬赏骑士快照可被客户端接收")
 
 
 func _check_queue_boundaries(controller: Node) -> void:

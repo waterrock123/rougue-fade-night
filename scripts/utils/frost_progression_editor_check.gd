@@ -37,6 +37,7 @@ func _run() -> void:
 	_check_selection()
 	_check_reproducibility()
 	_check_first_floor_compatibility()
+	_check_route_background()
 	_check_shared_pool_weights()
 	_check_maps()
 	_check_wave_progression()
@@ -113,10 +114,50 @@ func _generator(floor: Resource) -> Node:
 	return generator
 
 
+func _check_route_background() -> void:
+	var grass_floor: Resource = load("res://custom_resource/run_floor_01.tres")
+	var frost_floor: Resource = CoopCampaignRules.floor_config(1)
+	var frost_texture: Texture2D = frost_floor.get("route_background") as Texture2D
+	_check(grass_floor.get("route_background") == null, "草原沿用原路线背景")
+	_check(frost_texture != null and frost_texture.resource_path.ends_with("frost_route_background.png"), "联机与单人共用第二层冰原路线背景资源")
+	if frost_texture == null:
+		return
+	var packed: PackedScene = load("res://scenes/map/map.tscn") as PackedScene
+	_check(packed != null, "路线场景可加载")
+	if packed == null:
+		return
+	var view: Node2D = packed.instantiate()
+	var rect: TextureRect = view.get_node("MapBackground/TextureRect")
+	var original: Texture2D = rect.texture
+	var sprite: AnimatedSprite2D = view.get_node("MapBackground/AnimatedSprite2D")
+	var source: String = "@tool\nextends Node2D\nvar route_background_rect: TextureRect\nvar default_route_background: Texture2D\nvar default_route_stretch_mode: TextureRect.StretchMode\nvar meadow_animations: Array[AnimatedSprite2D]\n"
+	source += _function_source("res://scenes/map/map.gd", "apply_route_background")
+	view.set_script(_fixture(source))
+	view.set("route_background_rect", rect)
+	view.set("default_route_background", original)
+	view.set("default_route_stretch_mode", rect.stretch_mode)
+	var meadow: Array[AnimatedSprite2D] = [sprite]
+	view.set("meadow_animations", meadow)
+	view.call("apply_route_background", frost_floor)
+	_check(rect.texture == frost_texture and rect.stretch_mode == TextureRect.STRETCH_KEEP_ASPECT_COVERED, "第二层显示铺满画面的冰原背景")
+	_check(not sprite.visible and not sprite.is_playing(), "草原装饰不会显示在冰原")
+	view.call("apply_route_background", grass_floor)
+	_check(rect.texture == original and sprite.visible, "切回草原恢复原背景和装饰")
+	view.free()
+
+
 func _check_resources() -> void:
 	var floor: Resource = _live_floor(FLOOR_PATH)
 	_check(floor.column_count == 7 and floor.column_battle_pools.size() == 7, "七列均配置战斗池")
-	var expected: Array = [[[2, 1, 0]], [[2, 2, 0]], [[2, 2, 1]], [[3, 0, 0], [0, 2, 1]], [[2, 2, 0], [2, 0, 1]], [[0, 2, 1], [3, 0, 1]], [[0, 2, 0]]]
+	var expected: Array = [
+		[[2, 1, 0], [3, 1, 0]],
+		[[2, 2, 0], [1, 3, 0]],
+		[[2, 2, 0], [2, 1, 1]],
+		[[4, 0, 0], [1, 2, 1]],
+		[[3, 2, 0], [2, 1, 1]],
+		[[0, 2, 1], [3, 0, 1], [2, 1, 1]],
+		[[0, 2, 0]],
+	]
 	for column: int in range(7):
 		var battles: Array = floor.column_battle_pools[column].pool
 		_check(battles.size() == 1, "首版每列有一套独立基线")
@@ -132,6 +173,8 @@ func _check_resources() -> void:
 				var entries: Array = waves[wave_index].get("fixed_spawns")
 				_check(entries.size() == 3 and entries[0].get("spawn_role") == &"boss", "Boss一只、独立护卫两只")
 				_check(entries[0].get("enemy_scene").resource_path.ends_with("skeleton_boss.tscn"), "沿用现有Boss，不改属性")
+		if column < 6:
+			_check_coop_wave_timing(battle, expected[column])
 	var legacy: Resource = load("res://first_battle_pool/frost_battle_pool.tres")
 	_check(legacy.get("pool").size() == 5, "旧战斗池保留原子资源，兼容旧存档")
 	var first: Resource = _live_floor("res://custom_resource/run_floor_01.tres")
@@ -276,15 +319,55 @@ func _check_maps() -> void:
 		else:
 			_check(not _has_end_point(map_root), "Boss场无跳过战斗的结束点")
 		_check_map_navigation(map_root, name == "frost_boss_arena_01")
+		_check_frost_layers(map_root, name)
 		map_root.free()
+		_check_coop_frost_layers(packed)
+
+
+func _check_frost_layers(map_root: Node2D, map_id: String) -> void:
+	for layer_name: String in ["GroundLayer", "RoadLayer", "ObstacleLayer", "DecorationLayer"]:
+		_check(map_root.get_node(layer_name).material is ShaderMaterial, "冰原独立材质：" + layer_name)
+	var ice: TileMapLayer = map_root.get_node("FrostIceLayer") as TileMapLayer
+	var counts: Dictionary = {"frost_open_01": 282, "frost_cover_01": 40, "frost_boss_arena_01": 31}
+	_check(ice != null and ice.get_used_cells().size() == int(counts[map_id]), "模板有预铺冻地：" + map_id)
+	if ice == null:
+		return
+	var valid: bool = ice.material is ShaderMaterial and not ice.collision_enabled
+	for cell: Vector2i in ice.get_used_cells():
+		var position: Vector2 = ice.to_global(ice.map_to_local(cell))
+		var profile: Dictionary = map_root.call("get_terrain_motion_profile", position)
+		valid = valid and profile.get("motion_id") == &"ice"
+		valid = valid and map_root.call("is_world_position_walkable", position)
+		valid = valid and not map_root.call("blocks_projectile", position)
+	_check(valid, "预铺冻地可滑行、不挡路、不挡弹")
+	for marker: Node2D in map_root.get_node("SpawnPoints").get_children():
+		var cell: Vector2i = ice.local_to_map(ice.to_local(marker.position))
+		_check(ice.get_cell_source_id(cell) == -1, "出生点没有被冻地覆盖：" + marker.name)
+
+
+func _check_coop_frost_layers(packed: PackedScene) -> void:
+	var source: String = FileAccess.get_file_as_string("res://scripts/hub/coop_departure_world.gd")
+	# The detached fixture only extracts tiles; the real combat setup requires a CoopDepartureWorld.
+	source = source.replace("\tcombat.setup(self)", "")
+	var world: Node2D = Node2D.new()
+	world.set_script(_fixture(source.replace("class_name CoopDepartureWorld", "@tool")))
+	_check(world.call("build_map", packed, [], 1), "联机提取可显示的地图")
+	var ice: TileMapLayer = world.get_node_or_null("FrostIceLayer") as TileMapLayer
+	_check(ice != null and ice.material is ShaderMaterial and not ice.collision_enabled, "联机保留冰面材质与无碰撞配置")
+	if ice != null and not ice.get_used_cells().is_empty():
+		_check(world.call("is_on_frost_ice", ice.map_to_local(ice.get_used_cells().front())), "联机房主可识别预铺冰面")
+	_check(world.get_node_or_null("FrostScenery") != null, "联机保留松树与冰封树")
+	world.free()
 
 
 func _check_map_navigation(map_root: Node2D, is_boss: bool) -> void:
 	var saved_mask: Variant = map_root.get("playable_area_cells")
 	var mask: PackedVector2Array = saved_mask if saved_mask is PackedVector2Array else PackedVector2Array()
+	var ground_paths: Array[NodePath] = map_root.get("ground_layer_paths")
 	var source: String = FileAccess.get_file_as_string(MAP_PATH).replace("class_name BattleMap", "@tool")
 	map_root.set_script(_fixture(source))
 	map_root.set("playable_area_cells", mask)
+	map_root.set("ground_layer_paths", ground_paths)
 	map_root.call("refresh_layer_cache")
 	map_root.call("rebuild_navigation_grid")
 	var spawn: Vector2 = map_root.get_node("SpawnPoints/PlayerSpawn").position
@@ -313,12 +396,12 @@ func _check_wave_progression() -> void:
 	var source: String = "@tool\nextends EnemySpawner\nvar started: int = -1\n"
 	for method: String in ["_get_current_wave_data", "_process_next_wave", "_try_finish_battle"]:
 		source += _function_source("res://scripts/entity/enemy_spawner.gd", method) + "\n"
-	source += "func _start_wave(index: int) -> void:\n\tstarted = index\n\tcurrent_wave_index = index\n"
+	source += "func _start_wave(index: int) -> void:\n\tstarted = index\n\tcurrent_wave_index = index\n\tnext_wave_timer = 0.0\n"
 	var stats_source: String = "@tool\nextends BattleStats\n"
 	for method: String in ["get_wave_count", "get_wave_data"]:
 		stats_source += _function_source("res://custom_resource/battle_stats.gd", method) + "\n"
 	var stats_script: GDScript = _fixture(stats_source)
-	for id: String in ["04_alternating_hunt", "05_mixed_flank", "06_final_trial"]:
+	for id: String in ["01_first_contact", "02_cover_crossfire", "03_shell_front", "04_alternating_hunt", "05_mixed_flank", "06_final_trial"]:
 		var resource: Resource = load("res://first_battle_pool/frost_" + id + ".tres")
 		var stats: Resource = stats_script.new()
 		stats.waves.assign(resource.get("waves"))
@@ -332,16 +415,18 @@ func _check_wave_timing(script: GDScript, stats: Resource) -> void:
 	spawner.current_wave_spawned = 3
 	spawner.current_wave_total_to_spawn = 3
 	var enemy: Node = (load("res://scripts/entity/enemy.gd") as GDScript).new()
-	spawner.active_enemies.append(enemy)
-	spawner.call("_process_next_wave", 10.0)
-	_check(spawner.get("started") == -1, "前波未清完不生成增援")
-	spawner.active_enemies.clear()
-	spawner.call("_try_finish_battle")
-	_check(not spawner.battle_finished, "第一波清完不会提前胜利")
-	spawner.call("_process_next_wave", 1.9)
-	_check(spawner.get("started") == -1, "清完后仍等待2秒")
-	spawner.call("_process_next_wave", 0.2)
-	_check(spawner.get("started") == 1, "2秒后进入第二波")
+	for index: int in range(stats.waves.size() - 1):
+		var started: int = -1 if index == 0 else index
+		spawner.active_enemies.append(enemy)
+		spawner.call("_process_next_wave", 10.0)
+		_check(spawner.get("started") == started, "前波未清完不生成增援")
+		spawner.active_enemies.clear()
+		spawner.call("_try_finish_battle")
+		_check(not spawner.battle_finished, "非末波清完不会提前胜利")
+		spawner.call("_process_next_wave", 1.9)
+		_check(spawner.get("started") == started, "清完后仍等待2秒")
+		spawner.call("_process_next_wave", 0.2)
+		_check(spawner.get("started") == index + 1, "2秒后进入下一波")
 	spawner.current_wave_spawned = 0
 	spawner.call("_try_finish_battle")
 	_check(not spawner.battle_finished, "末波未生成完成不能胜利")
@@ -354,6 +439,28 @@ func _check_wave_timing(script: GDScript, stats: Resource) -> void:
 	_check(spawner.battle_finished, "末波生成完并清空后胜利")
 	enemy.free()
 	spawner.free()
+
+
+func _check_coop_wave_timing(battle: Resource, expected_waves: Array) -> void:
+	var schedule: RefCounted = (load("res://scripts/hub/coop_wave_schedule.gd") as GDScript).new()
+	if not schedule.call("configure", battle, 654321):
+		_check(false, "联机可以加载相同的编排")
+		return
+	_check(schedule.waves.size() == expected_waves.size(), "联机波次数与单人一致")
+	var total := 0
+	for index: int in range(expected_waves.size()):
+		var counts: Array = expected_waves[index]
+		var expected_count: int = int(counts[0]) + int(counts[1]) + int(counts[2])
+		total += expected_count
+		_check(schedule.call("advance", 0.016, 0).size() == expected_count, "联机每波完整生成")
+		if index == expected_waves.size() - 1:
+			break
+		_check(schedule.call("advance", 10.0, 1).is_empty() and schedule.wave_index == index, "联机前波有敌时不会推进")
+		_check(schedule.call("advance", 1.9, 0).is_empty() and schedule.wave_index == index, "联机也有清怪后的缓冲时间")
+		schedule.call("advance", 0.2, 0)
+		_check(schedule.wave_index == index + 1, "联机等待后开始下一波")
+	schedule.call("advance", 0.016, 0)
+	_check(schedule.finished and schedule.emitted == total, "联机完整生成全部敌人后结束计划")
 
 
 func _function_source(path: String, method: String) -> String:

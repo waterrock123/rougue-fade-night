@@ -1,0 +1,79 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"count": 57.0,
+			"divisor": 1.0,
+			"duration": 2.8,
+			"end": 2.8,
+			"export_ms": 6395,
+			"fade": 0.95,
+			"frame_size": [
+				224,
+				176
+			],
+			"id": "holy/smite",
+			"key": "solar_smite",
+			"palette": [
+				"#3b1d2a",
+				"#7a3a2c",
+				"#c4652e",
+				"#f0a040",
+				"#ffd25e",
+				"#fff0a0",
+				"#fffbe0",
+				"#ffffff"
+			],
+			"pivot": [
+				112.0,
+				148.0
+			],
+			"seed": 9,
+			"sheet_sha256": "fc512e837143f69554ddf6fe979dfceb11c715fa3508127212240b66c1a606ed"
+		},
+		{
+			"count": 40.0,
+			"divisor": 1.0,
+			"duration": 4.0,
+			"end": 4.0,
+			"export_ms": 9457,
+			"fade": 1.0,
+			"frame_size": [
+				128,
+				128
+			],
+			"id": "holy/sunburst",
+			"key": "solar_crown",
+			"loop": true,
+			"palette": [
+				"#3b1d2a",
+				"#7a3a2c",
+				"#c4652e",
+				"#f0a040",
+				"#ffd25e",
+				"#fff0a0",
+				"#fffbe0",
+				"#ffffff"
+			],
+			"pivot": [
+				64.0,
+				64.0
+			],
+			"seed": 3,
+			"sheet_sha256": "4b04eb9e9d7fbdbd3ef250c5b54f0f2a3a2e6e651009a9fee2c5f8a7d491407d"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

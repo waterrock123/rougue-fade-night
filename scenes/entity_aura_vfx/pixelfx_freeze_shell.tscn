@@ -1,0 +1,11 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_freeze_visual.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://sprite_frames/pixelfx_freeze_shell.tres" id="2"]
+[node name="PixelfxFreezeShell" type="Node2D"]
+script = ExtResource("1")
+z_index = 2
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2")
+texture_filter = 1
+centered = false
+position = Vector2(-44, -54)

@@ -3,6 +3,8 @@ class_name RunFloorConfig
 extends Resource
 
 @export var display_name: String = "草原"
+## 留空时沿用大地图场景自带的背景和装饰。
+@export var route_background: Texture2D
 @export_range(2, 20) var column_count: int = 6
 ## 留空时沿用 MapGenerator 上配置的战斗池。
 @export var battle_pool: BattleStatsPool

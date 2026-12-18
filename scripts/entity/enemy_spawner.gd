@@ -7,6 +7,7 @@ signal wave_started(wave_index: int)
 signal wave_spawn_finished(wave_index: int)
 signal wave_cleared(wave_index: int)
 signal battle_completed
+signal boss_spawned(enemy: Enemy)
 signal bounty_enemy_presence_changed(has_bounty_enemy: bool)
 
 @export var battle_stats: BattleStats
@@ -229,6 +230,8 @@ func _spawn_enemy_scene(enemy_scene: PackedScene, spawn_pos: Vector2) -> Enemy:
 	enemy.global_position = spawn_pos
 	get_parent().add_child(enemy)
 	total_spawned += 1
+	if enemy.is_in_group("boss"):
+		boss_spawned.emit(enemy)
 	return enemy
 
 

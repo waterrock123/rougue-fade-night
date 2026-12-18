@@ -1,0 +1,4 @@
+[
+  {"key":"solar_smite","id":"holy/smite","count":57,"end":2.8,"duration":2.8,"divisor":1,"fade":0.95},
+  {"key":"solar_crown","id":"holy/sunburst","count":40,"end":4.0,"duration":4.0,"divisor":1,"fade":1.0,"loop":true}
+]

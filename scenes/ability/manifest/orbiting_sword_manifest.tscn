@@ -17,7 +17,7 @@ follow_smoothing = 30.0
 rotation_offset = 1.081
 dash_cooldown = 3.0
 dash_tip_extra_angle = 180.0
-damage = 5.0
+damage = 2.0
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1042924535]
 texture_filter = 1

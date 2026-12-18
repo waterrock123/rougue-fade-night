@@ -17,6 +17,9 @@ const CUSTOM_STATUS_ID: StringName = &"status_id"
 const CUSTOM_SPAWN_TYPE: StringName = &"spawn_type"
 const CUSTOM_SPAWN_WEIGHT: StringName = &"spawn_weight"
 const CUSTOM_OBJECT_ID: StringName = &"object_id"
+const ICE_ACCELERATION: float = 0.18
+const ICE_FRICTION: float = 0.04
+const ICE_TURN_CONTROL: float = 0.24
 
 const SPAWN_PLAYER: StringName = &"player"
 const SPAWN_ENEMY: StringName = &"enemy"
@@ -1232,7 +1235,7 @@ func _get_default_motion_id_for_terrain(terrain_type: StringName) -> StringName:
 func _get_default_acceleration_multiplier(motion_id: StringName) -> float:
 	match motion_id:
 		&"ice":
-			return 0.18
+			return ICE_ACCELERATION
 		_:
 			return 1.0
 
@@ -1240,7 +1243,7 @@ func _get_default_acceleration_multiplier(motion_id: StringName) -> float:
 func _get_default_friction_multiplier(motion_id: StringName) -> float:
 	match motion_id:
 		&"ice":
-			return 0.04
+			return ICE_FRICTION
 		_:
 			return 1.0
 
@@ -1248,7 +1251,7 @@ func _get_default_friction_multiplier(motion_id: StringName) -> float:
 func _get_default_turn_control_multiplier(motion_id: StringName) -> float:
 	match motion_id:
 		&"ice":
-			return 0.24
+			return ICE_TURN_CONTROL
 		_:
 			return 1.0
 

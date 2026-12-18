@@ -1,5 +1,5 @@
 class_name PictorialSkillUI
-extends CenterContainer
+extends PanelContainer
 
 signal selected(ui: PictorialSkillUI, skill_data: SkillData)
 
@@ -29,6 +29,8 @@ func setup(new_skill_data: SkillData) -> void:
 		icon_rect.texture = skill_data.icon
 	if name_label != null:
 		name_label.text = skill_data.skill_name
+	if button != null:
+		button.tooltip_text = skill_data.skill_name
 	if character_label != null:
 		character_label.text = _get_character_text(skill_data)
 
@@ -36,7 +38,7 @@ func setup(new_skill_data: SkillData) -> void:
 func set_selected(value: bool) -> void:
 	_resolve_nodes()
 	if button != null:
-		button.button_pressed = value
+		button.set_pressed_no_signal(value)
 
 
 func _on_button_pressed() -> void:

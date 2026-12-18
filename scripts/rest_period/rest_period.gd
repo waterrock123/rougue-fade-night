@@ -3,12 +3,14 @@ extends Control
 
 @export var run_stats: RunStats
 
+@onready var shop_layer: CanvasLayer = $UILayer
 @onready var shop_controller: ShopController = $UILayer/Shop
 @onready var leave_button: Button = $UILayer/Button
 @onready var fade_rect: ColorRect = $FadeLayer/FadeRect
 
 
 func _ready() -> void:
+	ShopButtonSkin.apply(leave_button, ShopButtonSkin.Icon.LEAVE)
 	# 正在进行的旧局也可能缺少商店；先修复数据，再绑定UI和播放开场对白。
 	if run_stats != null:
 		run_stats.ensure_shop_runtime()
@@ -25,6 +27,12 @@ func _ready() -> void:
 		EventBus.relic_sold.connect(_on_relic_sold)
 	AudioController.play_bg_music("home")
 	_play_enter_dialogue()
+
+
+## Keep the shop in front of the inventory (layer 2), below Run's modal windows.
+func use_run_overlay_layout() -> void:
+	shop_layer.layer = 3
+	leave_button.position = Vector2(1252.0, 114.0)
 
 
 func _on_leave_button_pressed() -> void:

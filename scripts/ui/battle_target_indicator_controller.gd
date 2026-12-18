@@ -11,6 +11,7 @@ extends Control
 
 var enemy_spawner: EnemySpawner
 var battle_camera: Camera2D
+var boss_view: CanvasLayer
 var refresh_timer: float = 0.0
 var ordinary_indicators: Array[BattleTargetIndicator] = []
 var bounty_indicators: Array[BattleTargetIndicator] = []
@@ -60,7 +61,7 @@ func _refresh_indicators() -> void:
 
 func _refresh_remaining_label() -> void:
 	var remaining: int = enemy_spawner.get_remaining_victory_enemy_count()
-	remaining_label.visible = remaining > 0
+	remaining_label.visible = remaining > 0 and not (is_instance_valid(boss_view) and boss_view.visible)
 	remaining_label.text = "剩余敌人：%d" % remaining
 
 

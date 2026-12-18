@@ -2,24 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cv34c1k4vht73" path="res://scripts/rest_period/shop_equip_button.gd" id="1_b02xn"]
 [ext_resource type="Texture2D" uid="uid://kd6fvrsfrcyi" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc131.png" id="2_htygr"]
-[ext_resource type="PackedScene" uid="uid://cixsw8rjlprgx" path="res://scenes/relic/relic_ui.tscn" id="3_htygr"]
-[ext_resource type="PackedScene" uid="uid://drnrxy5n678gs" path="res://scenes/tooltip/tag_ui.tscn" id="4_odgb3"]
-[ext_resource type="FontFile" uid="uid://ehcx8jaw4rmu" path="res://assets/字体/Minecraft.ttf" id="5_lghvm"]
+[ext_resource type="Texture2D" uid="uid://p6cwc7j4irry" path="res://assets/rarity.png" id="3_rarity"]
+[ext_resource type="Texture2D" uid="uid://bm3fe6k0bb606" path="res://assets/Free - Raven Fantasy Icons/Separated Files/16x16/fa1810.png" id="4_unique"]
 
-[sub_resource type="LabelSettings" id="LabelSettings_htygr"]
-font_size = 36
-font_color = Color(0.8991099, 0.97366613, 0.99999994, 1)
-
-[sub_resource type="LabelSettings" id="LabelSettings_efdnk"]
-font = ExtResource("5_lghvm")
-font_size = 21
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card"]
 
 [node name="ShopEquipButton" type="Button" unique_id=590682203]
 custom_minimum_size = Vector2(230, 230)
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 1
-text = "."
+offset_right = 230.0
+offset_bottom = 230.0
+mouse_filter = 0
+flat = true
+theme_override_styles/focus = SubResource("StyleBoxEmpty_card")
 script = ExtResource("1_b02xn")
 
 [node name="SlotBackground" type="ColorRect" parent="." unique_id=1564013944]
@@ -29,84 +23,164 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 1
-color = Color(0.31764707, 0.4509804, 0.8235294, 0.36078432)
+mouse_filter = 2
+color = Color(0.21, 0.13, 0.08, 1)
 
-[node name="Glod" type="TextureRect" parent="SlotBackground" unique_id=146746769]
+[node name="Coin" type="TextureRect" parent="SlotBackground"]
 texture_filter = 1
-layout_mode = 0
-offset_left = 59.0
-offset_top = -32.0
-offset_right = 123.0
-offset_bottom = 32.0
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -64.0
+offset_top = 11.0
+offset_right = -37.0
+offset_bottom = 38.0
 mouse_filter = 2
 texture = ExtResource("2_htygr")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="NumberLabel" type="Label" parent="SlotBackground" unique_id=1789331719]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 125.0
-offset_top = -25.0
-offset_right = 166.0
-offset_bottom = 25.0
-text = "5"
-label_settings = SubResource("LabelSettings_htygr")
-
-[node name="CenterContainer" type="CenterContainer" parent="SlotBackground" unique_id=594037744]
-custom_minimum_size = Vector2(215, 215)
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -48.0
-offset_top = -48.0
-offset_right = 48.0
-offset_bottom = 48.0
-grow_horizontal = 2
-grow_vertical = 2
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -39.0
+offset_top = 10.0
+offset_right = -12.0
+offset_bottom = 39.0
 mouse_filter = 2
-
-[node name="ClearLabel" type="Label" parent="SlotBackground/CenterContainer" unique_id=1228621198]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "等待补货"
-
-[node name="RelicUI" parent="SlotBackground/CenterContainer" unique_id=1285776878 instance=ExtResource("3_htygr")]
-layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="SlotBackground" unique_id=715755561]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 46.0
-offset_top = 30.0
-offset_right = 190.0
-offset_bottom = 53.0
-text = "遗物名称"
+theme_override_colors/font_color = Color(1, 0.89, 0.65, 1)
+theme_override_font_sizes/font_size = 18
+text = "3"
 horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="SlotBackground" unique_id=1759720386]
-custom_minimum_size = Vector2(70, 80)
-layout_mode = 0
-offset_left = 3.0
-offset_top = 142.0
-offset_right = 73.0
-offset_bottom = 222.0
-alignment = 2
-
-[node name="TagUI" parent="SlotBackground/VBoxContainer" unique_id=1396676509 instance=ExtResource("4_odgb3")]
-layout_mode = 2
+vertical_alignment = 1
 
 [node name="LevelLabel" type="Label" parent="SlotBackground" unique_id=445385897]
-unique_name_in_owner = true
 layout_mode = 0
-offset_left = 78.0
-offset_top = 169.0
-offset_right = 140.0
-offset_bottom = 192.0
-text = "LV {0}"
-label_settings = SubResource("LabelSettings_efdnk")
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 65.0
+offset_bottom = 38.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.82, 0.61, 1)
+theme_override_font_sizes/font_size = 14
+text = "LV 1"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NameLabel" type="Label" parent="SlotBackground" unique_id=715755561]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 10.0
+offset_top = 37.0
+offset_right = -10.0
+offset_bottom = 79.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.91, 0.78, 1)
+theme_override_font_sizes/font_size = 19
+text = "遗物名称"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 2
+
+[node name="Icon" type="TextureRect" parent="SlotBackground"]
+texture_filter = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -46.0
+offset_top = 73.0
+offset_right = 46.0
+offset_bottom = 165.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UpgradeIcon" type="TextureRect" parent="SlotBackground"]
+visible = false
+modulate = Color(1, 0.84, 0, 1)
+texture_filter = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -58.0
+offset_top = 77.0
+offset_right = -34.0
+offset_bottom = 101.0
+mouse_filter = 2
+texture = ExtResource("3_rarity")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="UniqueIcon" type="TextureRect" parent="SlotBackground"]
+visible = false
+texture_filter = 1
+layout_mode = 1
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 35.0
+offset_top = 137.0
+offset_right = 58.0
+offset_bottom = 160.0
+mouse_filter = 2
+texture = ExtResource("4_unique")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Tags" type="HFlowContainer" parent="SlotBackground"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = -66.0
+offset_right = -10.0
+offset_bottom = -28.0
+mouse_filter = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 1
+
+[node name="Status" type="Label" parent="SlotBackground"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 6.0
+offset_top = -27.0
+offset_right = -6.0
+offset_bottom = -6.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.95, 0.83, 0.72, 1)
+theme_override_font_sizes/font_size = 14
+text = "点击选中"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FrozenMark" type="Label" parent="SlotBackground"]
+visible = false
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 78.0
+offset_right = -10.0
+offset_bottom = 101.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.66, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "冻结"
+horizontal_alignment = 2
+
+[node name="ClearLabel" type="Label" parent="SlotBackground" unique_id=1228621198]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.72, 0.58, 0.46, 1)
+theme_override_font_sizes/font_size = 20
+text = "等待补货"
+horizontal_alignment = 1
+vertical_alignment = 1

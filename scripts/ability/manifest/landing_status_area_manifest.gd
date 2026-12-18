@@ -1,7 +1,10 @@
 ## 抛射落地领域：飞行过程中不伤害；落地只伤害一次，随后只定时施加状态。
-## VisualPivot/Sprite2D 留空给美术，支持拋物线和领域渐隐，不使用碰撞回调生成节点。
+## 支持抛物线和领域渐隐，不使用碰撞回调生成节点。
 class_name LandingStatusAreaManifest
 extends AbilityManifest
+
+const HAZARD_FILL: Color = Color(0.3, 0.47, 0.09, 0.36)
+const HAZARD_OUTLINE: Color = Color(0.12, 0.10, 0.16, 0.94)
 
 @export var flight_time: float = 0.8
 @export var arc_height: float = 65.0
@@ -63,10 +66,11 @@ func _land() -> void:
 	elapsed = 0.0
 	visual_pivot.visible = false
 	area_visual.visible = true
-	# 淡色圆仅表示危险规则范围；领域的正式动画由 AreaVisual/Sprite2D 补充。
 	var marker: EncounterWarning = EncounterWarning.spawn(action, global_position, radius, area_duration)
 	marker.persist_after_action = true
-	marker.color = Color(0.65, 0.8, 0.3, 0.12)
+	marker.color = HAZARD_FILL
+	marker.outline_color = HAZARD_OUTLINE
+	marker.outline_width = 1.5
 	marker.reparent(area_visual)
 	_apply_to_targets(true)
 

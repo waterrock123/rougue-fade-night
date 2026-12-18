@@ -1,175 +1,298 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scripts/hub/relic_warehouse_panel.gd" id="1"]
+[ext_resource type="Theme" path="res://scenes/hub/hub_paper_theme.tres" id="2_paper"]
+[ext_resource type="PackedScene" path="res://scenes/ui/equipment_book_detail_ui.tscn" id="3_detail"]
+
+[sub_resource type="StyleBoxFlat" id="Window"]
+bg_color = Color(0.9725, 0.9373, 0.8510, 1)
+border_color = Color(0.6745, 0.6275, 0.5137, 1)
+border_width_left = 2
+content_margin_left = 23.0
+border_width_top = 2
+content_margin_top = 20.0
+border_width_right = 2
+content_margin_right = 23.0
+border_width_bottom = 2
+content_margin_bottom = 20.0
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+shadow_color = Color(0.3294, 0.2784, 0.1686, 0.35)
+shadow_size = 4
+shadow_offset = Vector2(0, 4)
+
+[sub_resource type="StyleBoxFlat" id="Catalog"]
+bg_color = Color(0.9529, 0.9137, 0.8157, 1)
+border_color = Color(0.6745, 0.6275, 0.5137, 1)
+border_width_left = 2
+content_margin_left = 14.0
+border_width_top = 2
+content_margin_top = 12.0
+border_width_right = 2
+content_margin_right = 14.0
+border_width_bottom = 2
+content_margin_bottom = 12.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Detail"]
+bg_color = Color(0.9882, 0.9647, 0.9059, 1)
+border_color = Color(0.6745, 0.6275, 0.5137, 1)
+border_width_left = 2
+content_margin_left = 17.0
+border_width_top = 2
+content_margin_top = 15.0
+border_width_right = 2
+content_margin_right = 17.0
+border_width_bottom = 2
+content_margin_bottom = 15.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Risk"]
+bg_color = Color(0.9412, 0.8706, 0.7333, 1)
+border_color = Color(0.7176, 0.5647, 0.3882, 1)
+border_width_left = 5
+content_margin_left = 13.0
+border_width_top = 1
+content_margin_top = 9.0
+border_width_right = 1
+content_margin_right = 13.0
+border_width_bottom = 1
+content_margin_bottom = 9.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [node name="RelicWarehousePanel" type="Control"]
 layout_mode = 3
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
+theme = ExtResource("2_paper")
 script = ExtResource("1")
 
 [node name="Shade" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.03, 0.05, 0.78)
+color = Color(0.1412, 0.1569, 0.1216, 0.6)
 
-[node name="Center" type="CenterContainer" parent="."]
+[node name="Window" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+offset_left = 85.0
+offset_right = -85.0
+offset_top = 64.0
+offset_bottom = -64.0
+theme_override_styles/panel = SubResource("Window")
 
-[node name="Panel" type="PanelContainer" parent="Center"]
-custom_minimum_size = Vector2(1500, 790)
+[node name="Margin" type="VBoxContainer" parent="Window"]
 layout_mode = 2
+theme_override_constants/separation = 17
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
-layout_mode = 2
-theme_override_constants/margin_left = 28
-theme_override_constants/margin_top = 24
-theme_override_constants/margin_right = 28
-theme_override_constants/margin_bottom = 24
-
-[node name="Root" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="Header" type="HBoxContainer" parent="Window/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Header" type="HBoxContainer" parent="Center/Panel/Margin/Root"]
-layout_mode = 2
-
-[node name="Title" type="Label" parent="Center/Panel/Margin/Root/Header"]
+[node name="Heading" type="VBoxContainer" parent="Window/Margin/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 32
+theme_override_constants/separation = 3
+
+[node name="Kicker" type="Label" parent="Window/Margin/Header/Heading"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.4627, 0.3216, 0.1882, 1)
+text = "勘探档案馆 · 浅纸货柜"
+
+[node name="Title" type="Label" parent="Window/Margin/Header/Heading"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
 text = "拾荒装备仓库"
 
-[node name="CapacityLabel" type="Label" parent="Center/Panel/Margin/Root/Header"]
+[node name="CapacityLabel" type="Label" parent="Window/Margin/Header"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(0.76, 0.86, 0.96, 1)
-theme_override_font_sizes/font_size = 20
-text = "容量：0 / 8"
+theme_override_font_sizes/font_size = 24
+theme_override_colors/font_color = Color(0.3686, 0.3961, 0.2941, 1)
+size_flags_vertical = 4
 vertical_alignment = 1
 
-[node name="CloseButton" type="Button" parent="Center/Panel/Margin/Root/Header"]
+[node name="CloseButton" type="Button" parent="Window/Margin/Header"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(110, 48)
 layout_mode = 2
+custom_minimum_size = Vector2(100, 50)
+size_flags_vertical = 4
 text = "关闭"
 
-[node name="Separator" type="HSeparator" parent="Center/Panel/Margin/Root"]
+[node name="HeaderRule" type="ColorRect" parent="Window/Margin"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.7725, 0.7294, 0.6275, 1)
 
-[node name="OrganizeBar" type="HBoxContainer" parent="Center/Panel/Margin/Root"]
+[node name="Body" type="HBoxContainer" parent="Window/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+size_flags_vertical = 3
+theme_override_constants/separation = 18
 
-[node name="SortLabel" type="Label" parent="Center/Panel/Margin/Root/OrganizeBar"]
+[node name="Catalog" type="PanelContainer" parent="Window/Margin/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.05
+theme_override_styles/panel = SubResource("Catalog")
+
+[node name="CatalogContent" type="VBoxContainer" parent="Window/Margin/Body/Catalog"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="Toolbar" type="HBoxContainer" parent="Window/Margin/Body/Catalog/CatalogContent"]
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="CatalogTitle" type="Label" parent="Window/Margin/Body/Catalog/CatalogContent/Toolbar"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "仓库装备"
+size_flags_horizontal = 3
+
+[node name="SortLabel" type="Label" parent="Window/Margin/Body/Catalog/CatalogContent/Toolbar"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 19
+theme_override_colors/font_color = Color(0.3686, 0.3961, 0.2941, 1)
 text = "整理方式"
 vertical_alignment = 1
 
-[node name="SortOption" type="OptionButton" parent="Center/Panel/Margin/Root/OrganizeBar"]
+[node name="SortOption" type="OptionButton" parent="Window/Margin/Body/Catalog/CatalogContent/Toolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 44)
 layout_mode = 2
-
-[node name="OrganizeSpacer" type="Control" parent="Center/Panel/Margin/Root/OrganizeBar"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="LockButton" type="Button" parent="Center/Panel/Margin/Root/OrganizeBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 44)
-layout_mode = 2
-text = "锁定装备"
-
-[node name="Columns" type="HBoxContainer" parent="Center/Panel/Margin/Root"]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 22
-
-[node name="RelicList" type="ItemList" parent="Center/Panel/Margin/Root/Columns"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(440, 0)
-layout_mode = 2
-size_flags_vertical = 3
+custom_minimum_size = Vector2(175, 42)
 theme_override_font_sizes/font_size = 20
-icon_mode = 1
-fixed_icon_size = Vector2i(48, 48)
 
-[node name="VSeparator" type="VSeparator" parent="Center/Panel/Margin/Root/Columns"]
-layout_mode = 2
-
-[node name="Detail" type="VBoxContainer" parent="Center/Panel/Margin/Root/Columns"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 14
-
-[node name="TooltipScroll" type="ScrollContainer" parent="Center/Panel/Margin/Root/Columns/Detail"]
+[node name="GridScroll" type="ScrollContainer" parent="Window/Margin/Body/Catalog/CatalogContent"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="TooltipHost" type="VBoxContainer" parent="Center/Panel/Margin/Root/Columns/Detail/TooltipScroll"]
+[node name="SlotGrid" type="GridContainer" parent="Window/Margin/Body/Catalog/CatalogContent/GridScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
+columns = 4
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 9
 
-[node name="EmptyDetailLabel" type="Label" parent="Center/Panel/Margin/Root/Columns/Detail/TooltipScroll/TooltipHost"]
+[node name="Detail" type="PanelContainer" parent="Window/Margin/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("Detail")
+
+[node name="DetailContent" type="VBoxContainer" parent="Window/Margin/Body/Detail"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DetailsToolbar" type="HBoxContainer" parent="Window/Margin/Body/Detail/DetailContent"]
+layout_mode = 2
+theme_override_constants/separation = 15
+
+[node name="SalePrice" type="Label" parent="Window/Margin/Body/Detail/DetailContent/DetailsToolbar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 180)
 layout_mode = 2
 theme_override_font_sizes/font_size = 21
-text = "仓库暂无装备。"
+theme_override_colors/font_color = Color(0.4627, 0.3216, 0.1882, 1)
+text = "装备详情"
+size_flags_horizontal = 3
+vertical_alignment = 1
+
+[node name="LockButton" type="Button" parent="Window/Margin/Body/Detail/DetailContent/DetailsToolbar"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(145, 42)
+theme_override_font_sizes/font_size = 20
+text = "锁定装备"
+
+[node name="EquipmentDetail" parent="Window/Margin/Body/Detail/DetailContent" instance=ExtResource("3_detail")]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+show_keyword_explanations = true
+
+[node name="EmptyDetailLabel" type="Label" parent="Window/Margin/Body/Detail/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+theme_override_colors/font_color = Color(0.3686, 0.3961, 0.2941, 1)
+text = "仓库暂无装备。\n\n在一局冒险中死亡后，拾荒者会随机带回背包或装备栏中的一件非临时装备。"
+size_flags_vertical = 3
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="RiskPanel" type="PanelContainer" parent="Center/Panel/Margin/Root/Columns/Detail"]
-custom_minimum_size = Vector2(0, 120)
-layout_mode = 2
-
-[node name="RiskLabel" type="RichTextLabel" parent="Center/Panel/Margin/Root/Columns/Detail/RiskPanel"]
+[node name="RiskPanel" type="PanelContainer" parent="Window/Margin/Body/Detail/DetailContent"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 19
+theme_override_styles/panel = SubResource("Risk")
+
+[node name="RiskLabel" type="RichTextLabel" parent="Window/Margin/Body/Detail/DetailContent/RiskPanel"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+theme_override_colors/default_color = Color(0.4431, 0.2431, 0.1608, 1)
+theme_override_font_sizes/normal_font_size = 20
 bbcode_enabled = true
 fit_content = true
 scroll_active = false
 autowrap_mode = 3
 
-[node name="Actions" type="HBoxContainer" parent="Center/Panel/Margin/Root"]
+[node name="ActionsRule" type="ColorRect" parent="Window/Margin/Body/Detail/DetailContent"]
 layout_mode = 2
-alignment = 2
-theme_override_constants/separation = 12
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.7725, 0.7294, 0.6275, 1)
 
-[node name="ClearButton" type="Button" parent="Center/Panel/Margin/Root/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 52)
+[node name="Actions" type="HBoxContainer" parent="Window/Margin/Body/Detail/DetailContent"]
 layout_mode = 2
-text = "取消携带"
+theme_override_constants/separation = 9
 
-[node name="DiscardButton" type="Button" parent="Center/Panel/Margin/Root/Actions"]
+[node name="DiscardButton" type="Button" parent="Window/Margin/Body/Detail/DetailContent/Actions"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(180, 52)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.7, 0.65, 1)
+custom_minimum_size = Vector2(116, 50)
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5922, 0.2667, 0.2157, 1)
 text = "丢弃装备"
 
-[node name="CarryButton" type="Button" parent="Center/Panel/Margin/Root/Actions"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(240, 52)
+[node name="Spacer" type="Control" parent="Window/Margin/Body/Detail/DetailContent/Actions"]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="ClearButton" type="Button" parent="Window/Margin/Body/Detail/DetailContent/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(116, 50)
+theme_override_font_sizes/font_size = 20
+text = "取消携带"
+
+[node name="CarryButton" type="Button" parent="Window/Margin/Body/Detail/DetailContent/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(158, 50)
+theme_override_font_sizes/font_size = 20
+theme_type_variation = &"HubPaperPrimary"
 text = "放入大厅背包"

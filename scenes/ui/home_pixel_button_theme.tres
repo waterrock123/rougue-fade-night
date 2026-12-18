@@ -1,0 +1,155 @@
+[gd_resource type="Theme" format=3 uid="uid://06thyhnmrrj4"]
+
+[ext_resource type="Texture2D" uid="uid://bkl7tcbejrfyf" path="res://assets/UI/home_button_pixel_frames.svg" id="1_atlas"]
+
+[sub_resource type="StyleBoxTexture" id="Style_disabled"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(216, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_focus"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(576, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(72, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_pressed"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(144, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_normal"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(0, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_exit"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(504, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_start_hover"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(360, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_start_pressed"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(432, 0, 72, 32)
+
+[sub_resource type="StyleBoxTexture" id="Style_start"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_atlas")
+texture_margin_left = 12.0
+texture_margin_top = 10.0
+texture_margin_right = 12.0
+texture_margin_bottom = 10.0
+region_rect = Rect2(288, 0, 72, 32)
+
+[resource]
+Button/colors/font_color = Color(0.96, 0.93, 0.83, 1)
+Button/colors/font_disabled_color = Color(0.76, 0.8, 0.77, 1)
+Button/colors/font_focus_color = Color(0.96, 0.93, 0.83, 1)
+Button/colors/font_hover_color = Color(0.96, 0.93, 0.83, 1)
+Button/colors/font_hover_pressed_color = Color(0.96, 0.93, 0.83, 1)
+Button/colors/font_pressed_color = Color(0.96, 0.93, 0.83, 1)
+Button/colors/icon_disabled_color = Color(0.68, 0.73, 0.7, 1)
+Button/colors/icon_focus_color = Color(0.69, 0.88, 0.83, 1)
+Button/colors/icon_hover_color = Color(0.69, 0.88, 0.83, 1)
+Button/colors/icon_hover_pressed_color = Color(0.69, 0.88, 0.83, 1)
+Button/colors/icon_normal_color = Color(0.69, 0.88, 0.83, 1)
+Button/colors/icon_pressed_color = Color(0.69, 0.88, 0.83, 1)
+Button/constants/h_separation = 11
+Button/constants/icon_max_width = 33
+Button/styles/disabled = SubResource("Style_disabled")
+Button/styles/focus = SubResource("Style_focus")
+Button/styles/hover = SubResource("Style_hover")
+Button/styles/hover_pressed = SubResource("Style_pressed")
+Button/styles/normal = SubResource("Style_normal")
+Button/styles/pressed = SubResource("Style_pressed")
+HomeExitButton/base_type = &"Button"
+HomeExitButton/styles/normal = SubResource("Style_exit")
+HomePrimaryButton/base_type = &"Button"
+HomePrimaryButton/colors/font_color = Color(0.13, 0.2, 0.16, 1)
+HomePrimaryButton/colors/font_disabled_color = Color(0.76, 0.8, 0.77, 1)
+HomePrimaryButton/colors/font_focus_color = Color(0.13, 0.2, 0.16, 1)
+HomePrimaryButton/colors/font_hover_color = Color(0.13, 0.2, 0.16, 1)
+HomePrimaryButton/colors/font_hover_pressed_color = Color(0.13, 0.2, 0.16, 1)
+HomePrimaryButton/colors/font_pressed_color = Color(0.13, 0.2, 0.16, 1)
+HomePrimaryButton/colors/icon_disabled_color = Color(0.68, 0.73, 0.7, 1)
+HomePrimaryButton/colors/icon_focus_color = Color(0.22, 0.33, 0.27, 1)
+HomePrimaryButton/colors/icon_hover_color = Color(0.22, 0.33, 0.27, 1)
+HomePrimaryButton/colors/icon_hover_pressed_color = Color(0.22, 0.33, 0.27, 1)
+HomePrimaryButton/colors/icon_normal_color = Color(0.22, 0.33, 0.27, 1)
+HomePrimaryButton/colors/icon_pressed_color = Color(0.22, 0.33, 0.27, 1)
+HomePrimaryButton/styles/hover = SubResource("Style_start_hover")
+HomePrimaryButton/styles/hover_pressed = SubResource("Style_start_pressed")
+HomePrimaryButton/styles/normal = SubResource("Style_start")
+HomePrimaryButton/styles/pressed = SubResource("Style_start_pressed")
+HomeSettingsButton/base_type = &"Button"
+HomeSettingsButton/constants/h_separation = 6
+HomeSettingsButton/constants/icon_max_width = 24

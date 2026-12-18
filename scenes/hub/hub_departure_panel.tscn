@@ -1,143 +1,266 @@
 [gd_scene format=3 uid="uid://i5s85hcqrjj5"]
 
 [ext_resource type="Script" uid="uid://cg1jslhtcsswr" path="res://scripts/hub/hub_departure_panel.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/ui/primary_attribute_grid.tscn" id="2_stats"]
+[ext_resource type="Theme" path="res://scenes/ui/parchment_command_theme.tres" id="3_commands"]
 
-[node name="DeparturePanel" type="ConfirmationDialog" unique_id=677531755]
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.973, 0.941, 0.855, 1)
+
+[sub_resource type="StyleBoxFlat" id="Masthead"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.302, 0.38, 0.251, 1)
+border_width_bottom = 2
+border_color = Color(0.66, 0.64, 0.44, 1)
+
+[sub_resource type="StyleBoxFlat" id="Footer"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 14.0
+bg_color = Color(0.933, 0.894, 0.788, 1)
+border_width_top = 1
+border_color = Color(0.79, 0.74, 0.62, 1)
+
+[sub_resource type="StyleBoxFlat" id="SavePaper"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 12.0
+content_margin_bottom = 7.0
+bg_color = Color(0.969, 0.894, 0.745, 1)
+border_width_left = 3
+border_color = Color(0.667, 0.412, 0.184, 1)
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.79, 0.74, 0.62, 1)
+
+[sub_resource type="StyleBoxLine" id="ColumnRule"]
+color = Color(0.79, 0.74, 0.62, 1)
+vertical = true
+
+[sub_resource type="Theme" id="JournalText"]
+default_font_size = 16
+Label/colors/font_color = Color(0.153, 0.208, 0.157, 1)
+RichTextLabel/colors/default_color = Color(0.286, 0.337, 0.271, 1)
+HSeparator/styles/separator = SubResource("Rule")
+VSeparator/styles/separator = SubResource("ColumnRule")
+
+[node name="DeparturePanel" type="Window" unique_id=677531755]
 oversampling_override = 1.0
 title = "单人出发"
 initial_position = 1
-size = Vector2i(920, 650)
-visible = true
-ok_button_text = "开始冒险"
-dialog_autowrap = true
-cancel_button_text = "取消"
+size = Vector2i(940, 680)
+visible = false
+transient = true
+exclusive = true
+unresizable = true
+borderless = true
 script = ExtResource("1")
 
-[node name="ContentBounds" type="Control" parent="." unique_id=427232940]
-custom_minimum_size = Vector2(860, 550)
-layout_mode = 3
-anchors_preset = 0
-offset_left = 8.0
-offset_top = 8.0
-offset_right = 912.0
-offset_bottom = 601.0
-mouse_filter = 2
-
-[node name="TokenSection" type="MarginContainer" parent="ContentBounds" unique_id=112986135]
-layout_mode = 1
+[node name="Journal" type="PanelContainer" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 24
-theme_override_constants/margin_top = 20
-theme_override_constants/margin_right = 24
-theme_override_constants/margin_bottom = 20
+theme = SubResource("JournalText")
+theme_override_styles/panel = SubResource("Paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ContentBounds/TokenSection" unique_id=2121771096]
+[node name="Page" type="VBoxContainer" parent="Journal"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Masthead" type="PanelContainer" parent="Journal/Page"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Masthead")
+
+[node name="Header" type="HBoxContainer" parent="Journal/Page/Masthead"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Heading" type="Label" parent="ContentBounds/TokenSection/VBoxContainer" unique_id=334152509]
+[node name="Titles" type="VBoxContainer" parent="Journal/Page/Masthead/Header"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
+size_flags_horizontal = 3
+theme_override_constants/separation = 1
+
+[node name="Path" type="Label" parent="Journal/Page/Masthead/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.90, 0.77, 1)
+text = "大厅 / 单人冒险"
+
+[node name="Heading" type="Label" parent="Journal/Page/Masthead/Header/Titles"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.859, 1)
+theme_override_font_sizes/font_size = 32
 text = "准备出发"
 
-[node name="Columns" type="HBoxContainer" parent="ContentBounds/TokenSection/VBoxContainer" unique_id=1553749849]
+[node name="Close" type="Button" parent="Journal/Page/Masthead/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("3_commands")
+theme_override_font_sizes/font_size = 23
+text = "×"
+tooltip_text = "取消出发"
+
+[node name="Body" type="MarginContainer" parent="Journal/Page"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_bottom = 14
 
-[node name="CharacterScroll" type="ScrollContainer" parent="ContentBounds/TokenSection/VBoxContainer/Columns" unique_id=1641708890]
-custom_minimum_size = Vector2(0, 410)
+[node name="Columns" type="HBoxContainer" parent="Journal/Page/Body"]
 layout_mode = 2
-size_flags_horizontal = 3
-horizontal_scroll_mode = 0
-
-[node name="CharacterColumn" type="VBoxContainer" parent="ContentBounds/TokenSection/VBoxContainer/Columns/CharacterScroll" unique_id=1828806025]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 18
 
-[node name="CharacterName" type="Label" parent="ContentBounds/TokenSection/VBoxContainer/Columns/CharacterScroll/CharacterColumn" unique_id=1566771461]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.87, 0.42, 1)
-theme_override_font_sizes/font_size = 26
-autowrap_mode = 3
-
-[node name="CharacterDescription" type="Label" parent="ContentBounds/TokenSection/VBoxContainer/Columns/CharacterScroll/CharacterColumn" unique_id=684854595]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 18
-autowrap_mode = 3
-
-[node name="Separator" type="HSeparator" parent="ContentBounds/TokenSection/VBoxContainer/Columns/CharacterScroll/CharacterColumn" unique_id=596605923]
-layout_mode = 2
-
-[node name="CharacterStats" type="Label" parent="ContentBounds/TokenSection/VBoxContainer/Columns/CharacterScroll/CharacterColumn" unique_id=732631401]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/line_spacing = 8
-theme_override_font_sizes/font_size = 20
-autowrap_mode = 3
-
-[node name="ColumnSeparator" type="VSeparator" parent="ContentBounds/TokenSection/VBoxContainer/Columns" unique_id=606315160]
-layout_mode = 2
-
-[node name="Tokens" type="VBoxContainer" parent="ContentBounds/TokenSection/VBoxContainer/Columns" unique_id=105788271]
+[node name="CharacterScroll" type="ScrollContainer" parent="Journal/Page/Body/Columns"]
+custom_minimum_size = Vector2(0, 220)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+horizontal_scroll_mode = 0
 
-[node name="TitleLabel" type="Label" parent="ContentBounds/TokenSection/VBoxContainer/Columns/Tokens" unique_id=1183804876]
+[node name="Character" type="VBoxContainer" parent="Journal/Page/Body/Columns/CharacterScroll"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "携带信物"
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
 
-[node name="CountLabel" type="Label" parent="ContentBounds/TokenSection/VBoxContainer/Columns/Tokens" unique_id=556299437]
+[node name="RoleLabel" type="Label" parent="Journal/Page/Body/Columns/CharacterScroll/Character"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.337, 0.396, 0.31, 1)
+text = "当前角色"
+
+[node name="CharacterName" type="Label" parent="Journal/Page/Body/Columns/CharacterScroll/Character"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.87, 0.42, 1)
-theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.216, 0.333, 0.235, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="CharacterDescription" type="Label" parent="Journal/Page/Body/Columns/CharacterScroll/Character"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.286, 0.337, 0.271, 1)
+autowrap_mode = 3
+
+[node name="Rule" type="HSeparator" parent="Journal/Page/Body/Columns/CharacterScroll/Character"]
+layout_mode = 2
+
+[node name="Stats" type="VBoxContainer" parent="Journal/Page/Body/Columns/CharacterScroll/Character"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Journal/Page/Body/Columns/CharacterScroll/Character/Stats"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.329, 0.443, 0.286, 1)
+theme_override_font_sizes/font_size = 19
+text = "初始属性"
+
+[node name="PrimaryGrid" parent="Journal/Page/Body/Columns/CharacterScroll/Character/Stats" instance=ExtResource("2_stats")]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="ColumnSeparator" type="VSeparator" parent="Journal/Page/Body/Columns"]
+layout_mode = 2
+
+[node name="Tokens" type="VBoxContainer" parent="Journal/Page/Body/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.12
+theme_override_constants/separation = 10
+
+[node name="TokenHeader" type="HBoxContainer" parent="Journal/Page/Body/Columns/Tokens"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="Journal/Page/Body/Columns/Tokens/TokenHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 21
+text = "携带信物"
+
+[node name="CountLabel" type="Label" parent="Journal/Page/Body/Columns/Tokens/TokenHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.329, 0.443, 0.286, 1)
 text = "已携带：0 / 3"
 
-[node name="TokenScroll" type="ScrollContainer" parent="ContentBounds/TokenSection/VBoxContainer/Columns/Tokens" unique_id=631311561]
+[node name="TokenScroll" type="ScrollContainer" parent="Journal/Page/Body/Columns/Tokens"]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="TokenList" type="VBoxContainer" parent="ContentBounds/TokenSection/VBoxContainer/Columns/Tokens/TokenScroll" unique_id=1398247198]
+[node name="TokenList" type="VBoxContainer" parent="Journal/Page/Body/Columns/Tokens/TokenScroll"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 
-[node name="FooterSeparator" type="HSeparator" parent="ContentBounds/TokenSection/VBoxContainer" unique_id=1525380557]
+[node name="Footer" type="PanelContainer" parent="Journal/Page"]
 layout_mode = 2
+theme_override_styles/panel = SubResource("Footer")
 
-[node name="CarriedRelicLabel" type="RichTextLabel" parent="ContentBounds/TokenSection/VBoxContainer"]
+[node name="Content" type="VBoxContainer" parent="Journal/Page/Footer"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="CarriedRelicLabel" type="RichTextLabel" parent="Journal/Page/Footer/Content"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 66)
 layout_mode = 2
-theme_override_font_sizes/normal_font_size = 17
 bbcode_enabled = true
-text = "[color=#b9c8d8][b]大厅背包[/b]：未携带仓库装备[/color]"
+text = "[b]大厅背包[/b]：未携带仓库装备"
 fit_content = true
 scroll_active = false
 autowrap_mode = 3
 
-[node name="Hint" type="Label" parent="ContentBounds/TokenSection/VBoxContainer" unique_id=1325857761]
+[node name="SaveBanner" type="PanelContainer" parent="Journal/Page/Footer/Content"]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
-theme_override_font_sizes/font_size = 16
-text = "可携带 0–3 件信物；确认后进入开局技能选择。"
+theme_override_styles/panel = SubResource("SavePaper")
+
+[node name="SaveWarning" type="Label" parent="Journal/Page/Footer/Content/SaveBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.38, 0.243, 0.133, 1)
+text = "已有单局存档：开始新冒险将覆盖存档；继续冒险会沿用存档中的加成。"
 autowrap_mode = 3
 
-[node name="SaveWarning" type="Label" parent="ContentBounds/TokenSection/VBoxContainer" unique_id=985854911]
-unique_name_in_owner = true
+[node name="Hint" type="Label" parent="Journal/Page/Footer/Content"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.77, 0.48, 1)
-theme_override_font_sizes/font_size = 16
-text = "开始新冒险将覆盖已有的单局存档。继续冒险会沿用存档中的加成。"
+theme_override_colors/font_color = Color(0.337, 0.396, 0.31, 1)
+text = "新冒险将在确认后进入开局技能选择。"
 autowrap_mode = 3
+
+[node name="Actions" type="HBoxContainer" parent="Journal/Page/Footer/Content"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="Cancel" type="Button" parent="Journal/Page/Footer/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 44)
+layout_mode = 2
+theme = ExtResource("3_commands")
+theme_override_font_sizes/font_size = 18
+text = "取消"
+
+[node name="Continue" type="Button" parent="Journal/Page/Footer/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(128, 44)
+layout_mode = 2
+theme = ExtResource("3_commands")
+theme_override_font_sizes/font_size = 18
+text = "继续冒险"
+
+[node name="Start" type="Button" parent="Journal/Page/Footer/Content/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(148, 44)
+layout_mode = 2
+theme = ExtResource("3_commands")
+theme_type_variation = &"ParchmentPrimary"
+theme_override_font_sizes/font_size = 18
+text = "开始新冒险"

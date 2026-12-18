@@ -7,15 +7,61 @@
 [ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="5_3apc5"]
 [ext_resource type="Resource" uid="uid://b5pj0gwwux13c" path="res://relic_tags/聚众.tres" id="6_7jxyj"]
 [ext_resource type="Resource" uid="uid://dnruckbs5xhlj" path="res://relic_tags/饰品tag.tres" id="7_rrff8"]
+[ext_resource type="Script" uid="uid://neet2irr2m2g" path="res://relic_effect/add_stats_effect.gd" id="8_stats"]
+[ext_resource type="Script" path="res://relic_effect/nearby_ally_stats_effect.gd" id="9_ally"]
+[ext_resource type="Script" path="res://relic_effect/battle_start_equipment_status_effect.gd" id="10_set"]
+[ext_resource type="Script" uid="uid://halm05nhwnoo" path="res://scripts/status/status_data.gd" id="11_buff"]
+[ext_resource type="Script" uid="uid://yh7sv1vgbj4x" path="res://scripts/status/status_effect.gd" id="12_status_effect"]
+[ext_resource type="Script" uid="uid://n4jh0iy0kh4g" path="res://scripts/status/status_add_stats_effect.gd" id="13_buff_stats"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("8_stats")
+add_stats = {
+"charm": 2,
+"intelligence": 4
+}
+
+[sub_resource type="Resource" id="AllyStats"]
+script = ExtResource("9_ally")
+
+[sub_resource type="Resource" id="CelestialSetStats"]
+script = ExtResource("13_buff_stats")
+stat_values = {
+"charm": 5,
+"constitution": 5,
+"dexterity": 5,
+"intelligence": 5,
+"luck": 5,
+"speed": 5,
+"strength": 5
+}
+
+[sub_resource type="Resource" id="CelestialSetStatus"]
+script = ExtResource("11_buff")
+id = &"star_ring_celestial_set"
+status_name = "日月星辉"
+desc = "全部一级属性+5，持续至战斗结束。"
+icon = ExtResource("2_fmbu2")
+polarity = 1
+dispellable = false
+effects = Array[ExtResource("12_status_effect")]([SubResource("CelestialSetStats")])
+
+[sub_resource type="Resource" id="CelestialSetBonus"]
+script = ExtResource("10_set")
+required_relic_ids = Array[String](["212", "213"])
+status_data = SubResource("CelestialSetStatus")
 
 [resource]
 script = ExtResource("2_3dcsx")
 relic_name = "星之环"
 icon = ExtResource("2_fmbu2")
-tooltip = "智力+4，魅力+2，当周围存在友方单位时获得全属性提升+2"
+tooltip = "{intelligence}+4，{charm}+2。战斗中，当周围 160 范围内有其他存活的友方单位时，{all_primary_stats}+2；多名友方不叠加。
+升级：进入战斗时，若同时装备月之珥与日之冕，立即获得{all_primary_stats}+5，持续至战斗结束"
 desc = "星星总是渴望与其它星星交流"
 price = 5
 level = 5
 tags = Array[ExtResource("3_fmbu2")]([ExtResource("5_3apc5"), ExtResource("6_7jxyj"), ExtResource("7_rrff8")])
 id = "211"
+effects = Array[ExtResource("1_qvpxq")]([SubResource("BaseStats"), SubResource("AllyStats")])
+great_effects = Array[ExtResource("1_qvpxq")]([SubResource("CelestialSetBonus")])
 metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

@@ -1,10 +1,9 @@
 class_name PictorialEquipmentUI
-extends CenterContainer
+extends PanelContainer
 
 signal selected(ui: PictorialEquipmentUI, relic: Relic)
 
 const TAG_UI_SCENE := preload("res://scenes/tooltip/tag_ui.tscn")
-const LEVEL_COLORS: Array[Color] = [Color.ANTIQUE_WHITE, Color.GREEN_YELLOW, Color.CYAN, Color.DEEP_PINK, Color.CHOCOLATE, Color.RED]
 
 var relic: Relic
 
@@ -30,8 +29,12 @@ func setup(new_relic: Relic) -> void:
 		return
 
 	show()
-	icon_rect.texture = relic.icon if icon_rect != null else null
-	name_label.text = relic.relic_name if name_label != null else ""
+	if icon_rect != null:
+		icon_rect.texture = relic.icon
+	if name_label != null:
+		name_label.text = relic.relic_name
+	if button != null:
+		button.tooltip_text = relic.relic_name
 	_refresh_level()
 	_refresh_tags()
 	if unique_icon != null:
@@ -41,7 +44,7 @@ func setup(new_relic: Relic) -> void:
 func set_selected(value: bool) -> void:
 	_resolve_nodes()
 	if button != null:
-		button.button_pressed = value
+		button.set_pressed_no_signal(value)
 
 
 func _on_button_pressed() -> void:
@@ -53,19 +56,6 @@ func _refresh_level() -> void:
 		return
 
 	level_label.text = "Lv.%s" % str(relic.level)
-	_apply_level_color(level_label, relic.level)
-
-
-func _apply_level_color(label: Label, relic_level: int) -> void:
-	var level_color := LEVEL_COLORS[clamp(relic_level - 1, 0, LEVEL_COLORS.size() - 1)]
-
-	# 每个格子复制一份 LabelSettings，避免多个等阶 Label 共用资源时互相覆盖颜色。
-	if label.label_settings == null:
-		label.label_settings = LabelSettings.new()
-	else:
-		label.label_settings = label.label_settings.duplicate()
-	label.label_settings.font_color = level_color
-	label.add_theme_color_override("font_color", level_color)
 
 
 func _refresh_tags() -> void:
@@ -81,7 +71,7 @@ func _refresh_tags() -> void:
 			continue
 		var tag_ui := TAG_UI_SCENE.instantiate() as TagUI
 		tag_list.add_child(tag_ui)
-		tag_ui.setup(tag)
+		tag_ui.setup_compact(tag, 17, true)
 
 
 func _resolve_nodes() -> void:

@@ -1,0 +1,121 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/run_floor_feedback.gd" id="1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_panel"]
+content_margin_left = 20.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 16.0
+bg_color = Color(0.066, 0.086, 0.12, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.64, 0.55, 0.36, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_left = 10
+corner_radius_bottom_right = 10
+shadow_color = Color(0, 0, 0, 0.34)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_banner"]
+content_margin_left = 24.0
+content_margin_top = 8.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.11, 0.19, 0.94)
+border_width_top = 2
+border_width_bottom = 2
+border_color = Color(0.48, 0.77, 0.91, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[node name="FloorFeedback" type="Control"]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="FloorBanner" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 142.0
+offset_right = 320.0
+offset_bottom = 254.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_banner")
+
+[node name="Stack" type="VBoxContainer" parent="FloorBanner"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="FloorIndexLabel" type="Label" parent="FloorBanner/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.64, 0.84, 0.96, 1)
+theme_override_font_sizes/font_size = 21
+horizontal_alignment = 1
+
+[node name="FloorNameLabel" type="Label" parent="FloorBanner/Stack"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 36
+horizontal_alignment = 1
+
+[node name="RewardHistory" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -1126.0
+offset_top = 128.0
+offset_right = -554.0
+offset_bottom = 484.0
+theme_override_styles/panel = SubResource("StyleBox_panel")
+
+[node name="Column" type="VBoxContainer" parent="RewardHistory"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="RewardHistory/Column"]
+layout_mode = 2
+
+[node name="Heading" type="Label" parent="RewardHistory/Column/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 27
+text = "本局 Boss 奖励"
+
+[node name="CloseHistory" type="Button" parent="RewardHistory/Column/Header"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "关闭"
+
+[node name="Separator" type="HSeparator" parent="RewardHistory/Column"]
+layout_mode = 2
+
+[node name="HistoryScroll" type="ScrollContainer" parent="RewardHistory/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="HistoryList" type="VBoxContainer" parent="RewardHistory/Column/HistoryScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10

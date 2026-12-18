@@ -1,12 +1,90 @@
 [gd_scene format=3 uid="uid://c84ugt0cixq4v"]
 
 [ext_resource type="Texture2D" uid="uid://kccdp6dnujw7" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc606.png" id="1_l0rjd"]
-[ext_resource type="Texture2D" uid="uid://chmcdx77nujjh" path="res://assets/UI/Button_Simple.png" id="2_qkx7o"]
 [ext_resource type="Script" uid="uid://dh3cr3wncdg85" path="res://scripts/level_up/reward_chose_button.gd" id="3_15pu7"]
 
+[sub_resource type="StyleBoxFlat" id="Style_card"]
+bg_color = Color(0.95, 0.93, 0.86, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.60, 0.55, 0.43, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="Style_hover"]
+bg_color = Color(1, 0.98, 0.90, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.40, 0.46, 0.34, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="Style_pressed"]
+bg_color = Color(0.90, 0.91, 0.82, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.32, 0.41, 0.29, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="Style_disabled"]
+bg_color = Color(0.89, 0.87, 0.81, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.66, 0.63, 0.53, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="Style_focus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.48, 0.32, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
 [node name="RewardChoseButton" type="Button" unique_id=39256168]
-custom_minimum_size = Vector2(320, 360)
+custom_minimum_size = Vector2(320, 248)
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("Style_card")
+theme_override_styles/hover = SubResource("Style_hover")
+theme_override_styles/pressed = SubResource("Style_pressed")
+theme_override_styles/disabled = SubResource("Style_disabled")
+theme_override_styles/focus = SubResource("Style_focus")
 script = ExtResource("3_15pu7")
+
+[node name="IndexLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -45.0
+offset_top = 9.0
+offset_right = -13.0
+offset_bottom = 29.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.31, 0.35, 0.28, 1)
+theme_override_font_sizes/font_size = 15
+horizontal_alignment = 2
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1923296556]
 layout_mode = 1
@@ -15,47 +93,55 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_top = 10
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 12
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer" unique_id=1381500080]
 layout_mode = 2
-
-[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1975366820]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 46)
-layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "死亡螺旋"
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
+theme_override_constants/separation = 3
 
 [node name="Texture" type="TextureRect" parent="MarginContainer/VBoxContainer" unique_id=1642130252]
 unique_name_in_owner = true
 texture_filter = 1
-custom_minimum_size = Vector2(140, 140)
+custom_minimum_size = Vector2(68, 64)
 layout_mode = 2
 size_flags_horizontal = 4
-size_flags_vertical = 4
+mouse_filter = 2
 texture = ExtResource("1_l0rjd")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KindLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+
+[node name="NameLabel" type="Label" parent="MarginContainer/VBoxContainer" unique_id=1975366820]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+max_lines_visible = 2
 
 [node name="DescLabel" type="RichTextLabel" parent="MarginContainer/VBoxContainer" unique_id=324211282]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 145)
 layout_mode = 2
 size_flags_vertical = 3
-text = "总之这里是奖励描述"
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.31, 0.35, 0.28, 1)
+theme_override_font_sizes/normal_font_size = 17
+bbcode_enabled = true
 scroll_active = false
-autowrap_mode = 2
+autowrap_mode = 3
 horizontal_alignment = 1
-
-[node name="TextureRect" type="TextureRect" parent="." unique_id=155858741]
-modulate = Color(0.8784314, 0.8784314, 0.92156863, 0.4627451)
-z_index = -1
-texture_filter = 1
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-texture = ExtResource("2_qkx7o")

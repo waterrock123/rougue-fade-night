@@ -83,7 +83,7 @@ func _build_relic_list() -> void:
 		var lock_text: String = " [已锁定]" if is_locked else ""
 		var index: int = relic_list.item_count
 		relic_list.add_item("%s Lv.%d  %s%s%s" % [source_text, relic.level, relic.relic_name, upgrade_text, lock_text], relic.icon)
-		relic_list.set_item_tooltip(index, "%s\n%s" % [relic.relic_name, relic.tooltip])
+		relic_list.set_item_tooltip(index, "%s\n%s" % [relic.relic_name, KeywordTextFormatter.format_text_plain(relic.tooltip)])
 		if is_warehouse_item:
 			relic_list.select(index, false)
 		if is_locked:

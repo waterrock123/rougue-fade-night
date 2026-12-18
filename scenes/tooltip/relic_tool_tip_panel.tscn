@@ -1,170 +1,274 @@
 [gd_scene format=3 uid="uid://didhck8fl8akb"]
 
 [ext_resource type="Script" uid="uid://7ue22vy5xt8p" path="res://scripts/package_system/relic_tool_tip_panel.gd" id="1_ob8el"]
-[ext_resource type="FontFile" uid="uid://ehcx8jaw4rmu" path="res://assets/字体/Minecraft.ttf" id="2_j2wa7"]
 [ext_resource type="Texture2D" uid="uid://kd6fvrsfrcyi" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc131.png" id="2_t45gq"]
-[ext_resource type="PackedScene" uid="uid://drnrxy5n678gs" path="res://scenes/tooltip/tag_ui.tscn" id="4_b160e"]
 [ext_resource type="PackedScene" uid="uid://bngqstk1ov5vy" path="res://scenes/tooltip/keyword_explain_panel.tscn" id="5_keyword"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_nquxf"]
-bg_color = Color(0.43544763, 0.64404696, 0.8186585, 0.4)
-border_blend = true
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+[sub_resource type="StyleBoxEmpty" id="Shell"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t2wmv"]
-bg_color = Color(0.5529412, 0.627451, 0.7254902, 0.4)
+[sub_resource type="StyleBoxFlat" id="Paper"]
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 12.0
+bg_color = Color(0.984, 0.949, 0.859, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.608, 0.557, 0.396, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_t45gq"]
-bg_color = Color(0.5529412, 0.627451, 0.7254902, 0.4)
+[sub_resource type="StyleBoxFlat" id="IconWell"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.91, 0.867, 0.745, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.79, 0.65, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
-[sub_resource type="LabelSettings" id="LabelSettings_b160e"]
-font = ExtResource("2_j2wa7")
-font_size = 24
+[sub_resource type="StyleBoxFlat" id="Tier"]
+content_margin_left = 6.0
+content_margin_top = 1.0
+content_margin_right = 6.0
+content_margin_bottom = 1.0
+bg_color = Color(0.925, 0.875, 0.741, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.675, 0.553, 0.302, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
 
-[sub_resource type="LabelSettings" id="LabelSettings_ujwlb"]
-font_size = 24
+[sub_resource type="StyleBoxFlat" id="Price"]
+content_margin_left = 5.0
+content_margin_top = 2.0
+content_margin_right = 6.0
+content_margin_bottom = 2.0
+bg_color = Color(0.937, 0.906, 0.792, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.79, 0.65, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_w88kg"]
-bg_color = Color(0.5529412, 0.627451, 0.7372549, 0.4)
+[sub_resource type="StyleBoxFlat" id="Upgrade"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 8.0
+content_margin_bottom = 6.0
+bg_color = Color(0.937, 0.906, 0.792, 1)
+border_width_left = 2
+border_color = Color(0.675, 0.553, 0.302, 1)
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.84, 0.79, 0.65, 1)
 
 [node name="ToolTipPanel" type="PanelContainer" unique_id=2089707652]
-custom_minimum_size = Vector2(300, 300)
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 2.0
-offset_right = -1227.0
-offset_bottom = -752.0
-grow_horizontal = 2
-grow_vertical = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_styles/panel = SubResource("StyleBoxFlat_nquxf")
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Shell")
 script = ExtResource("1_ob8el")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=816068886]
+[node name="Columns" type="HBoxContainer" parent="."]
 layout_mode = 2
-size_flags_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="PaperCard" type="PanelContainer" parent="Columns"]
+custom_minimum_size = Vector2(410, 0)
+layout_mode = 2
 size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Paper")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer" unique_id=1891179308]
+[node name="Page" type="VBoxContainer" parent="Columns/PaperCard"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
 
-[node name="NameLabel" type="Label" parent="HBoxContainer/VBoxContainer" unique_id=1467345438]
+[node name="Header" type="HBoxContainer" parent="Columns/PaperCard/Page"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="IconWell" type="PanelContainer" parent="Columns/PaperCard/Page/Header"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("IconWell")
+
+[node name="TextureRect" type="TextureRect" parent="Columns/PaperCard/Page/Header/IconWell" unique_id=200274439]
 unique_name_in_owner = true
-layout_mode = 2
-theme_override_font_sizes/font_size = 35
-theme_override_styles/normal = SubResource("StyleBoxFlat_t2wmv")
-text = "标题"
-horizontal_alignment = 1
-
-[node name="Panel" type="Panel" parent="HBoxContainer/VBoxContainer/NameLabel" unique_id=2073583624]
-custom_minimum_size = Vector2(70, 24)
-layout_mode = 1
-anchors_preset = 4
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_left = 4.0
-offset_top = -9.5
-offset_right = 74.0
-offset_bottom = 14.5
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_t45gq")
-
-[node name="LevelLabel" type="Label" parent="HBoxContainer/VBoxContainer/NameLabel/Panel" unique_id=91256895]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 70)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -35.5
-offset_top = -35.0
-offset_right = 35.5
-offset_bottom = 35.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "LV {0}"
-label_settings = SubResource("LabelSettings_b160e")
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer" unique_id=1288610482]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_constants/separation = 0
-alignment = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1236113921]
-layout_mode = 2
-
-[node name="TextureRect" type="TextureRect" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=200274439]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(70, 70)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 0
-
-[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=228545420]
-layout_mode = 2
-theme_override_constants/separation = -1
-alignment = 1
-
-[node name="PriceTexture" type="TextureRect" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=2042922902]
 texture_filter = 1
+custom_minimum_size = Vector2(54, 54)
 layout_mode = 2
-texture = ExtResource("2_t45gq")
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
 
-[node name="PriceLabel" type="Label" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=613130785]
-unique_name_in_owner = true
-layout_mode = 2
-text = "{0}"
-label_settings = SubResource("LabelSettings_ujwlb")
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TagUI" parent="HBoxContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=1396676509 instance=ExtResource("4_b160e")]
-layout_mode = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer" unique_id=626096727]
-layout_mode = 2
-
-[node name="Panel" type="Panel" parent="HBoxContainer/VBoxContainer/HBoxContainer/MarginContainer" unique_id=126080358]
-custom_minimum_size = Vector2(300, 0)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_w88kg")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer/VBoxContainer/HBoxContainer/MarginContainer" unique_id=1501908959]
-layout_mode = 2
-
-[node name="TooltipLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=1880431931]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(350, 200)
-layout_mode = 2
-text = "装备后可使用额外技能： 丢出冰锥，对锥形范围内的所有敌人造成伤害并概率施加冻结
-无法升级"
-fit_content = true
-scroll_active = false
-autowrap_mode = 2
-
-[node name="DescLabel" type="RichTextLabel" parent="HBoxContainer/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=132898476]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(350, 50)
+[node name="Identity" type="VBoxContainer" parent="Columns/PaperCard/Page/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "这里是占位符"
+mouse_filter = 2
+theme_override_constants/separation = 3
+
+[node name="LevelLabel" type="Label" parent="Columns/PaperCard/Page/Header/Identity" unique_id=91256895]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_colors/font_color = Color(0.40, 0.27, 0.075, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("Tier")
+
+[node name="NameLabel" type="Label" parent="Columns/PaperCard/Page/Header/Identity" unique_id=1467345438]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.149, 0.22, 0.165, 1)
+theme_override_font_sizes/font_size = 24
+autowrap_mode = 3
+
+[node name="TagList" type="HFlowContainer" parent="Columns/PaperCard/Page/Header/Identity"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 5
+theme_override_constants/v_separation = 4
+
+[node name="Price" type="PanelContainer" parent="Columns/PaperCard/Page/Header"]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Price")
+
+[node name="PriceRow" type="HBoxContainer" parent="Columns/PaperCard/Page/Header/Price"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Coin" type="TextureRect" parent="Columns/PaperCard/Page/Header/Price/PriceRow"]
+texture_filter = 1
+custom_minimum_size = Vector2(19, 19)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("2_t45gq")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="PriceLabel" type="Label" parent="Columns/PaperCard/Page/Header/Price/PriceRow" unique_id=613130785]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.474, 0.337, 0.118, 1)
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+
+[node name="Effects" type="VBoxContainer" parent="Columns/PaperCard/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="HeaderRule" type="HSeparator" parent="Columns/PaperCard/Page/Effects"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="BaseEffect" type="VBoxContainer" parent="Columns/PaperCard/Page/Effects"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Heading" type="Label" parent="Columns/PaperCard/Page/Effects/BaseEffect"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.412, 0.216, 1)
+theme_override_font_sizes/font_size = 14
+text = "基础效果"
+
+[node name="TooltipLabel" type="RichTextLabel" parent="Columns/PaperCard/Page/Effects/BaseEffect" unique_id=1880431931]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.149, 0.22, 0.165, 1)
+theme_override_constants/line_separation = 4
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
 fit_content = true
 scroll_active = false
-autowrap_mode = 2
+autowrap_mode = 3
 
-[node name="KeywordExplainPanel" parent="HBoxContainer" unique_id=692207155 instance=ExtResource("5_keyword")]
+[node name="UpgradeEffect" type="PanelContainer" parent="Columns/PaperCard/Page/Effects"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("Upgrade")
+
+[node name="Text" type="VBoxContainer" parent="Columns/PaperCard/Page/Effects/UpgradeEffect"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Heading" type="Label" parent="Columns/PaperCard/Page/Effects/UpgradeEffect/Text"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.278, 0.412, 0.216, 1)
+theme_override_font_sizes/font_size = 14
+text = "升级效果"
+
+[node name="UpgradeLabel" type="RichTextLabel" parent="Columns/PaperCard/Page/Effects/UpgradeEffect/Text"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.149, 0.22, 0.165, 1)
+theme_override_constants/line_separation = 4
+theme_override_font_sizes/normal_font_size = 15
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="Lore" type="VBoxContainer" parent="Columns/PaperCard/Page"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Rule" type="HSeparator" parent="Columns/PaperCard/Page/Lore"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="DescLabel" type="RichTextLabel" parent="Columns/PaperCard/Page/Lore" unique_id=132898476]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/default_color = Color(0.349, 0.376, 0.306, 1)
+theme_override_font_sizes/normal_font_size = 13
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+
+[node name="KeywordExplainPanel" parent="Columns" unique_id=692207155 instance=ExtResource("5_keyword")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
+mouse_filter = 2

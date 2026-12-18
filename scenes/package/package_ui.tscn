@@ -5,16 +5,16 @@
 [ext_resource type="PackedScene" uid="uid://cxykwuysayx4e" path="res://scenes/package/equipment_button.tscn" id="5_02w0a"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_m72af"]
-bg_color = Color(0.8627451, 0.6039216, 0.45490196, 0.9882353)
+bg_color = Color(0.9804, 0.9529, 0.8745, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.3346075, 0.20757952, 0.110507734, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.6627, 0.6157, 0.4902, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="PackageUI" type="Control" unique_id=1745782595]
 process_mode = 3
@@ -39,23 +39,26 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_m72af")
 
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer" unique_id=242532164]
 layout_mode = 2
-theme_override_constants/margin_left = 30
-theme_override_constants/margin_top = 30
-theme_override_constants/margin_right = 30
-theme_override_constants/margin_bottom = 30
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 12
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer" unique_id=1673005015]
 layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_constants/separation = 25
-alignment = 1
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 7
+
+[node name="EquipmentTitle" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.157, 0.216, 0.169, 1)
+theme_override_font_sizes/font_size = 23
+text = "装备栏"
 
 [node name="RelicContainer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=1098928451]
 layout_mode = 2
-size_flags_vertical = 4
-theme_override_constants/separation = 15
-alignment = 1
+theme_override_constants/separation = 10
 
 [node name="EquipmentButton" parent="PanelContainer/MarginContainer/VBoxContainer/RelicContainer" unique_id=1887992329 instance=ExtResource("5_02w0a")]
 layout_mode = 2
@@ -78,88 +81,106 @@ layout_mode = 2
 [node name="EquipmentButton7" parent="PanelContainer/MarginContainer/VBoxContainer/RelicContainer" unique_id=872457383 instance=ExtResource("5_02w0a")]
 layout_mode = 2
 
-[node name="BagSlotContainer" type="GridContainer" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=270140282]
+[node name="BagHeader" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(676, 0)
 layout_mode = 2
-theme_override_constants/h_separation = 15
-theme_override_constants/v_separation = 15
+size_flags_horizontal = 0
+
+[node name="Label" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/BagHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.157, 0.216, 0.169, 1)
+theme_override_font_sizes/font_size = 24
+text = "物品栏"
+
+[node name="BagCapacity" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/BagHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.349, 0.396, 0.310, 1)
+theme_override_font_sizes/font_size = 19
+vertical_alignment = 1
+
+[node name="BagScroll" type="ScrollContainer" parent="PanelContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="BagSlotContainer" type="GridContainer" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll" unique_id=270140282]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 10
 columns = 7
 
-[node name="SlotButton20" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=311195526 instance=ExtResource("1_18ihm")]
+[node name="SlotButton20" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=311195526 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 icon_alignment = 1
 
-[node name="SlotButton21" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1401449419 instance=ExtResource("1_18ihm")]
+[node name="SlotButton21" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1401449419 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton27" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=796692231 instance=ExtResource("1_18ihm")]
+[node name="SlotButton27" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=796692231 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton28" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=273051371 instance=ExtResource("1_18ihm")]
+[node name="SlotButton28" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=273051371 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton29" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1221984939 instance=ExtResource("1_18ihm")]
+[node name="SlotButton29" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1221984939 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton30" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1586789964 instance=ExtResource("1_18ihm")]
+[node name="SlotButton30" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1586789964 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton31" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=52772257 instance=ExtResource("1_18ihm")]
+[node name="SlotButton31" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=52772257 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton32" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1593871019 instance=ExtResource("1_18ihm")]
+[node name="SlotButton32" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1593871019 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton33" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=2005212798 instance=ExtResource("1_18ihm")]
+[node name="SlotButton33" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=2005212798 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton34" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=205762415 instance=ExtResource("1_18ihm")]
+[node name="SlotButton34" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=205762415 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton35" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1792804153 instance=ExtResource("1_18ihm")]
+[node name="SlotButton35" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1792804153 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton36" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=790488530 instance=ExtResource("1_18ihm")]
+[node name="SlotButton36" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=790488530 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton37" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1164336213 instance=ExtResource("1_18ihm")]
+[node name="SlotButton37" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1164336213 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton22" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=480379205 instance=ExtResource("1_18ihm")]
+[node name="SlotButton22" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=480379205 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton23" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=585539939 instance=ExtResource("1_18ihm")]
+[node name="SlotButton23" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=585539939 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton24" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=302592673 instance=ExtResource("1_18ihm")]
+[node name="SlotButton24" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=302592673 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton25" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1203700754 instance=ExtResource("1_18ihm")]
+[node name="SlotButton25" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1203700754 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton26" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=211594901 instance=ExtResource("1_18ihm")]
+[node name="SlotButton26" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=211594901 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton38" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=710258193 instance=ExtResource("1_18ihm")]
+[node name="SlotButton38" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=710258193 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton39" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=1080517221 instance=ExtResource("1_18ihm")]
+[node name="SlotButton39" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=1080517221 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="SlotButton40" parent="PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer" unique_id=439078978 instance=ExtResource("1_18ihm")]
+[node name="SlotButton40" parent="PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer" unique_id=439078978 instance=ExtResource("1_18ihm")]
 layout_mode = 2
 
-[node name="TooltipLabel" type="Label" parent="." unique_id=497093793]
+[node name="TooltipLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer" unique_id=497093793]
 unique_name_in_owner = true
 visible = false
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-anchor_bottom = 1.0
-offset_left = -168.0
-offset_top = -23.0
-offset_right = 168.0
-grow_horizontal = 2
-grow_vertical = 0
+layout_mode = 2
+theme_override_colors/font_color = Color(0.57, 0.29, 0.20, 1)
+theme_override_font_sizes/font_size = 17
 text = "放置在不可用格子的装备将在退出修整期时销毁"
+autowrap_mode = 3

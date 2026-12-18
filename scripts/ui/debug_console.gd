@@ -56,6 +56,11 @@ enum SkillFilter {
 @onready var clear_battle_map_button: Button = $Panel/MarginContainer/VBoxContainer/BattleMapOverride/MapRow/ClearBattleMapButton
 @onready var reload_battle_maps_button: Button = $Panel/MarginContainer/VBoxContainer/BattleMapOverride/MapRow/ReloadBattleMapsButton
 @onready var battle_map_status: Label = $Panel/MarginContainer/VBoxContainer/BattleMapOverride/MapStatus
+@onready var boss_reward_test_row: HBoxContainer = $Panel/MarginContainer/VBoxContainer/BossRewardTestRow
+@onready var boss_reward_option: OptionButton = boss_reward_test_row.get_node("RewardOption")
+@onready var start_boss_test_button: Button = boss_reward_test_row.get_node("StartTestButton")
+@onready var reload_boss_test_button: Button = boss_reward_test_row.get_node("ReloadTestButton")
+@onready var boss_test_status: Label = boss_reward_test_row.get_node("StatusLabel")
 @onready var stat_option: OptionButton = $Panel/MarginContainer/VBoxContainer/StatsDebugRow/StatOption
 @onready var stat_value: SpinBox = $Panel/MarginContainer/VBoxContainer/StatsDebugRow/StatValue
 @onready var apply_stat_button: Button = $Panel/MarginContainer/VBoxContainer/StatsDebugRow/ApplyStatButton
@@ -80,6 +85,7 @@ func _ready() -> void:
 	hide()
 	_setup_skill_filter()
 	_setup_stat_fields()
+	_setup_boss_reward_test()
 	_connect_controls()
 	_reload_catalogs()
 
@@ -88,6 +94,7 @@ func bind_run(new_run: Run) -> void:
 	run = new_run
 	_refresh_event_override_status()
 	_refresh_battle_map_override_status()
+	_refresh_boss_reward_test()
 	_refresh_debug_values()
 
 
@@ -107,8 +114,9 @@ func open_panel() -> void:
 	if run != null and run.can_debug_battle_map_override() and (battle_map_option.item_count == 0 or DebugBattleMapCatalog.collect_paths() != battle_map_catalog_paths):
 		_reload_battle_map_catalog()
 	_refresh_battle_map_override_status()
+	_refresh_boss_reward_test()
 	_refresh_debug_values()
-	_set_feedback("开发调试模式：修改会直接写入当前 Run 数据。")
+	_set_feedback("Boss 测试局：修改只写入独立测试存档。" if run != null and run.boss_reward_test else "开发调试模式：修改会直接写入当前 Run 数据。")
 	_pause_game_for_console()
 	opened.emit()
 
@@ -473,18 +481,51 @@ func _refresh_battle_map_override_status() -> void:
 		battle_map_status.text = "训练场不支持下一场地图覆盖，也不会修改正式局内存档。"
 
 
+func _setup_boss_reward_test() -> void:
+	for key: String in BossRewardProgress.REWARDS:
+		boss_reward_option.add_item(BossRewardProgress.REWARDS[key][0])
+		boss_reward_option.set_item_metadata(boss_reward_option.item_count - 1, key)
+	boss_reward_option.select(0)
+	start_boss_test_button.pressed.connect(_on_boss_reward_test_pressed.bind(false))
+	reload_boss_test_button.pressed.connect(_on_boss_reward_test_pressed.bind(true))
+
+
+func _refresh_boss_reward_test() -> void:
+	boss_reward_test_row.visible = OS.is_debug_build() and run != null and run.scene_file_path == Run.RUN_SCENE_PATH
+	if not boss_reward_test_row.visible:
+		return
+	var available: bool = run.can_open_boss_reward_test()
+	boss_reward_option.disabled = not available
+	start_boss_test_button.disabled = not available
+	reload_boss_test_button.disabled = not available or not SaveManager.has_continue_save(true)
+	if run.boss_reward_test:
+		boss_test_status.text = "独立测试存档 · 跳过剧情事件"
+	else:
+		boss_test_status.text = "不覆盖正式存档" if available else "请先返回选房地图，并放下正在拖动的装备"
+
+
+func _on_boss_reward_test_pressed(reload_checkpoint: bool) -> void:
+	if run == null or boss_reward_option.selected < 0:
+		return
+	var key: String = str(boss_reward_option.get_selected_metadata())
+	close_panel()
+	if not run.open_boss_reward_test(key, reload_checkpoint):
+		open_panel()
+		_set_feedback("无法打开测试局：检查当前是否可切换、测试存档是否有效。")
+
+
 func _on_relic_selected(index: int) -> void:
 	var relic: Relic = _get_relic_at(index)
 	if relic == null:
 		return
-	_set_selection_detail("[b]%s[/b]\n%s" % [relic.relic_name, relic.desc])
+	_set_selection_detail("[b]%s[/b]\n%s" % [relic.relic_name, KeywordTextFormatter.format_text(relic.desc).bbcode_text])
 
 
 func _on_skill_selected(index: int) -> void:
 	var skill_data: SkillData = _get_skill_at(index)
 	if skill_data == null:
 		return
-	_set_selection_detail("[b]%s[/b]\n%s" % [skill_data.skill_name, skill_data.desc])
+	_set_selection_detail("[b]%s[/b]\n%s" % [skill_data.skill_name, KeywordTextFormatter.format_text(skill_data.desc).bbcode_text])
 
 
 func _on_relic_activated(_index: int) -> void:
@@ -727,6 +768,13 @@ func _refresh_event_room_options() -> void:
 func _refresh_event_override_status() -> void:
 	if event_override_status == null:
 		return
+	if run != null and run.boss_reward_test:
+		event_override_status.text = "独立测试局跳过剧情事件"
+		set_next_event_button.disabled = true
+		clear_next_event_button.disabled = true
+		event_room_option.disabled = true
+		return
+	event_room_option.disabled = false
 
 	var pending_scene: PackedScene = run.get_debug_next_event_scene() if run != null else null
 	if pending_scene == null:

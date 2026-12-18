@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ability/manifest/solar_bombardment_manifest.gd" id="1_manifest"]
+[ext_resource type="Script" path="res://scripts/vfx/solar_bombardment_visual.gd" id="2_visual"]
+
+[node name="SolarBombardment" type="Node2D"]
+z_index = 16
+script = ExtResource("1_manifest")
+radius = 96.0
+field_radius = 72.0
+warning_time = 0.35
+field_seconds = 5
+base_damage = 50.0
+strength_multiplier = 2.0
+intelligence_multiplier = 2.0
+
+[node name="SolarVisual" type="Node2D" parent="."]
+script = ExtResource("2_visual")

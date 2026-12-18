@@ -29,6 +29,12 @@ var skill_progression: CoopSkillProgression = CoopSkillProgression.new()
 var preview_passives: CoopPassiveController
 var free_refresh_count: int = 0
 var choosing_starting: bool = false
+var vault_random: RandomNumberGenerator = RandomNumberGenerator.new()
+var vault_all_stats: bool = false
+var vault_immunity: bool = false
+var vault_bounty_count: int = 0
+var vault_rest_gold_remaining: int = 0
+var vault_relics: Array[Relic] = []
 
 
 func configure(data: Character, seed_value: int, parent: Node, rules: CoopJourneyConfig) -> void:
@@ -52,6 +58,7 @@ func configure(data: Character, seed_value: int, parent: Node, rules: CoopJourne
 	random.seed = seed_value
 	# 奖励与商店使用独立随机流，刷新商店不会改变该玩家下一次奖励。
 	reward_random.seed = seed_value ^ 1597463007
+	vault_random.seed = seed_value ^ 1892437169
 	var body: CharacterBody2D = CharacterBody2D.new()
 	body.collision_layer = 0
 	body.collision_mask = 0
@@ -101,6 +108,15 @@ func restore_actor(actor: CoopAuthorityEntity) -> void:
 		actor.add_child(passives)
 		actor.passive_controller = passives
 	passives.rebuild(actor, skill_progression.passives, _copy)
+	if vault_all_stats:
+		var modifiers: Array[Modifier] = []
+		for key: String in PrimaryStatRewardRules.KEYS:
+			modifiers.append(Modifier.create_flat(StringName(key), 2.0, &"coop_vault"))
+		actor.stats_controller.set_effect_modifiers(&"coop_vault", modifiers)
+		vault_all_stats = false
+	if vault_immunity:
+		actor.status_controller.negative_status_immune = true
+		vault_immunity = false
 	actor.current_health = clampf(health, 1.0, actor.max_health)
 	actor.current_energy = clampf(energy, 0.0, actor.max_energy)
 	actor.stats_controller.current_health = actor.current_health
@@ -141,6 +157,18 @@ func choose_reward(index: int) -> bool:
 	refresh_preview()
 	version += 1
 	return true
+
+
+func grant_vault_rest_gold() -> void:
+	if vault_rest_gold_remaining <= 0: return
+	gold = mini(gold + 1, 1000000)
+	vault_rest_gold_remaining -= 1
+
+
+func deliver_vault_relics() -> void:
+	while not vault_relics.is_empty():
+		if not CoopRelicMerge.receive(self, vault_relics.front(), false): return
+		vault_relics.pop_front()
 
 
 func _reward_options() -> Array[String]:

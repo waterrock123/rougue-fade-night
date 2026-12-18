@@ -87,7 +87,7 @@ func _save_fixture() -> RefCounted:
 	body = body.replace("RunRng.get_save_data()", "fixture_rng")
 	var source: String = "@tool\nextends RefCounted\nconst SAVE_VERSION = 1\nvar fixture_rng = {}\nvar written = {}\nvar writes = 0\n"
 	source += "func _serialize_run_stats(stats):\n\treturn stats\nfunc _serialize_room_key(room):\n\treturn room\nfunc _serialize_level_up_rewards(rewards):\n\treturn rewards\n"
-	source += "func _write_save_data(data: Dictionary) -> bool:\n\twritten = data.duplicate(true)\n\twrites += 1\n\treturn true\n"
+	source += "func _write_save_data(data: Dictionary, _boss_reward_test: bool = false) -> bool:\n\twritten = data.duplicate(true)\n\twrites += 1\n\treturn true\n"
 	var script: GDScript = _fixture(source + body)
 	return script.new() if script != null else null
 
@@ -95,6 +95,7 @@ func _save_fixture() -> RefCounted:
 func _run_fixture(manager: RefCounted) -> RefCounted:
 	var source: String = "@tool\nextends RefCounted\nconst FLOW_MAP = \"map\"\nconst FLOW_EVENT_ROOM = \"event_room\"\nconst FLOW_LEVEL_UP = \"level_up\"\nconst FLOW_STARTING_SKILL = \"starting_skill\"\nconst FLOW_REST_PERIOD = \"rest_period\"\n"
 	source += "var run_stats\nvar current_room\nvar map\nvar debug_next_battle_map_template_path = \"\"\nvar level_up_reward_options = []\nvar current_flow_state = FLOW_EVENT_ROOM\nvar pending_flow_state = FLOW_EVENT_ROOM\nvar level_up_checkpoint_locked = false\nvar save_manager\nvar event_entry_checkpoint\nvar opened = \"\"\n"
+	source += "const FLOW_BOSS_REWARD = \"boss_reward\"\nvar boss_reward_test = false\nfunc _show_boss_reward():\n\topened = \"boss_reward\"\n"
 	source += "func _open_event_room(_room):\n\topened = \"event\"\nfunc _open_battle_scene(_room):\n\topened = \"battle\"\n"
 	source += "func change_to_level_up():\n\topened = \"level_up\"\nfunc change_to_starting_skill_select():\n\tpass\nfunc change_to_rest_period(_restore):\n\tpass\n"
 	for method: String in ["get_event_checkpoint_save_data", "_save_current_run", "_restore_saved_flow_view"]:

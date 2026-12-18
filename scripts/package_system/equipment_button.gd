@@ -5,8 +5,7 @@ extends Button
 signal mouse_button_left_press 		#鼠标左键点击信号
 signal mouse_button_right_press 		#鼠标右键点击信号
 
-@onready var slot_background: ColorRect = $SlotBackground
-@onready var center_container: CenterContainer = $SlotBackground/CenterContainer
+@onready var center_container: Control = $SlotBackground/CenterContainer
 
 #储存当前格子关联的装备栏：
 var equipment_inventory: Equipment
@@ -29,7 +28,7 @@ func _ready() -> void:
 
 #重置格子背景的颜色
 func reset_color():
-	slot_background.color = Color(0.674, 0.423, 0.271, 1.0)
+	TravelerPackStyle.apply_item_slot(self, false, false)
 	tooltip_text = ""
 	
 
@@ -41,10 +40,12 @@ func insert(relic_ui:RelicUI):
 	#把传入的物品显示节点赋值当前格子变量，记录当前格子有物品
 	slot_button_slot_relic = relic_ui
 	
-	slot_background.color = Color(0.402, 0.547, 0.371, 0.8)
+	TravelerPackStyle.apply_item_slot(self, true, false)
 	tooltip_text = " "
 	#把物品显示节点添加到居中容器中
 	center_container.add_child(slot_button_slot_relic)
+	relic_ui.position = Vector2.ZERO
+	TravelerPackStyle.fit_relic(relic_ui, custom_minimum_size.x)
 	
 	if !slot_button_slot_relic.slot_:
 		return

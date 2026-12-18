@@ -91,6 +91,16 @@ func _load_effect(spec: Dictionary) -> Script:
 		source = _remove_between(source, "\tif t < OUT:\n\t\t# the body", "\tif t >= POP and t < POP + 0.22:")
 	if spec.key == "blink_in":
 		source = _remove_between(source, "\telif t >= LINE + GROW and t < ARRIVE:", "\tif t >= ARRIVE and t < ARRIVE + 0.2:")
+	if spec.key == "poisoned": source = _remove_between(source, "\t# the body, swaying,", "\t# toxic sweat:")
+	if spec.key == "freeze_shell": source = source.replace("\tdrawCharacter(p)", "\t# Omit the upstream stand-in character.")
+	if spec.key == "bleeding": source = _remove_between(source, "\tif hurt > 0.0:", "\tfor w: Dictionary in W:")
+	if spec.key == "sidestep_wind":
+		source = _remove_between(source, "\t# three after-images", "\t# speed lines")
+		source = _remove_between(source, "\t# the leading edge catches the wind:", "\tlines(p, C, a, t, seed_(o), true)")
+	if spec.key == "revive_wings":
+		source = source.replace("\tbody(p)", "\t# Omit the demo body.")
+		var draw_start: int = source.find("\nfunc draw(p:")
+		if draw_start >= 0: source = source.substr(0, draw_start) + _remove_between(source.substr(draw_start), "\t\tfor xy: Array in S.out:", "\t\tp.glow(0.0, -34.0")
 	FileAccess.open(path, FileAccess.WRITE).store_string(source)
 	return load(path) as Script
 

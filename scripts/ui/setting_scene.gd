@@ -17,6 +17,7 @@ const WHEEL_SCROLL_STEP := 72.0
 
 var keyboard_scroll_value := 0.0
 var keyboard_content_base_top := 0.0
+var sound_view: MarginContainer
 
 
 func _ready() -> void:
@@ -27,16 +28,14 @@ func _ready() -> void:
 		keyboard_button.pressed.connect(_on_keyboard_button_pressed)
 	if vision_button != null and not vision_button.pressed.is_connected(_on_other_tab_pressed):
 		vision_button.pressed.connect(_on_other_tab_pressed.bind(vision_button))
-	if sound_button != null and not sound_button.pressed.is_connected(_on_other_tab_pressed):
-		sound_button.pressed.connect(_on_other_tab_pressed.bind(sound_button))
+	if sound_button != null:
+		sound_button.pressed.connect(_show_sound_panel)
 	if other_button != null and not other_button.pressed.is_connected(_on_other_tab_pressed):
 		other_button.pressed.connect(_on_other_tab_pressed.bind(other_button))
 	if back_button != null and not back_button.pressed.is_connected(_on_back_button_pressed):
 		back_button.pressed.connect(_on_back_button_pressed)
 	if keyboard_scroll_bar != null and not keyboard_scroll_bar.value_changed.is_connected(_on_keyboard_scroll_value_changed):
 		keyboard_scroll_bar.value_changed.connect(_on_keyboard_scroll_value_changed)
-	_show_keyboard_panel()
-
 	# 默认打开键盘页，避免设置界面进来后内容区还是编辑器里的占位行。
 	_show_keyboard_panel()
 
@@ -51,6 +50,8 @@ func _on_other_tab_pressed(active_button: Button) -> void:
 
 
 func _on_back_button_pressed() -> void:
+	if sound_view != null:
+		AudioController.save_volume_settings()
 	closed.emit()
 	queue_free()
 
@@ -76,6 +77,65 @@ func _show_keyboard_panel() -> void:
 		row.setup(action_name, display_name)
 
 	call_deferred("_refresh_keyboard_scroll")
+
+
+func _show_sound_panel() -> void:
+	if sound_view == null:
+		_build_sound_panel()
+	_set_tab_pressed(sound_button)
+
+
+func _build_sound_panel() -> void:
+	var content: Control = get_node("Panel/Panel/Panel") as Control
+	sound_view = MarginContainer.new()
+	sound_view.name = "SoundSetting"
+	content.add_child(sound_view)
+	sound_view.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side: String in ["left", "right", "top", "bottom"]:
+		sound_view.add_theme_constant_override("margin_" + side, 44)
+	var rows := VBoxContainer.new()
+	rows.add_theme_constant_override("separation", 24)
+	sound_view.add_child(rows)
+	var heading := Label.new()
+	heading.text = "声音设置"
+	heading.add_theme_font_size_override("font_size", 36)
+	rows.add_child(heading)
+	var note := Label.new()
+	note.text = "音量即时生效。调到 0% 可静音。"
+	note.add_theme_font_size_override("font_size", 24)
+	rows.add_child(note)
+	_add_volume_row(rows, "背景音乐", &"music")
+	_add_volume_row(rows, "游戏音效", &"sfx")
+
+
+func _add_volume_row(rows: VBoxContainer, title: String, bus: StringName) -> void:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = 70.0
+	row.add_theme_constant_override("separation", 20)
+	rows.add_child(row)
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = 160.0
+	label.add_theme_font_size_override("font_size", 28)
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.max_value = 100.0
+	slider.step = 1.0
+	slider.value = AudioController.get_volume_percent(bus)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.tooltip_text = title
+	row.add_child(slider)
+	var value_label := Label.new()
+	value_label.custom_minimum_size.x = 100.0
+	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	value_label.add_theme_font_size_override("font_size", 26)
+	value_label.text = "%d%%" % int(slider.value)
+	row.add_child(value_label)
+	slider.value_changed.connect(func(value: float) -> void:
+		value_label.text = "%d%%" % int(value)
+		AudioController.set_volume_percent(bus, int(value))
+	)
 
 
 func _clear_keyboard_rows() -> void:
@@ -145,7 +205,7 @@ func _refresh_keyboard_scroll() -> void:
 		keyboard_scroll_bar.max_value = max_scroll + view_height
 		keyboard_scroll_bar.page = view_height
 		keyboard_scroll_bar.step = 1.0
-		keyboard_scroll_bar.visible = max_scroll > 0.0
+		keyboard_scroll_bar.visible = _is_keyboard_tab_active() and max_scroll > 0.0
 
 	_set_keyboard_scroll(clamp(keyboard_scroll_value, 0.0, max_scroll))
 
@@ -195,6 +255,12 @@ func _set_tab_pressed(active_button: Button) -> void:
 		if button == null:
 			continue
 		button.button_pressed = button == active_button
+	if keyboard_setting_view != null:
+		keyboard_setting_view.visible = active_button == keyboard_button
+	if keyboard_scroll_bar != null and active_button != keyboard_button:
+		keyboard_scroll_bar.hide()
+	if sound_view != null:
+		sound_view.visible = active_button == sound_button
 
 
 func _find_back_button() -> Button:

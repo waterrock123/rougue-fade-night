@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://5kdlknivjyn0" path="res://scenes/ui/attribute_ui.tscn" id="1_e10yu"]
+[ext_resource type="Texture2D" uid="uid://b0wglcdvhx7js" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb659.png" id="4_v5sqo"]
+[ext_resource type="Texture2D" uid="uid://diaj8y0kdtgit" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb657.png" id="5_cjbcj"]
+[ext_resource type="Texture2D" uid="uid://bjcbda46w5y17" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1484.png" id="6_v5sqo"]
+[ext_resource type="Texture2D" uid="uid://1vxmg03rqjhw" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb594.png" id="7_bb3yk"]
+[ext_resource type="Texture2D" uid="uid://dcbm3ont3ojkb" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb658.png" id="8_dvuvp"]
+[ext_resource type="Texture2D" uid="uid://daodltieqya2o" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb661.png" id="9_r4meh"]
+[ext_resource type="Texture2D" uid="uid://blryv113np415" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb668.png" id="10_c8o4a"]
+
+[node name="PrimaryGrid" type="GridContainer"]
+size_flags_horizontal = 3
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 4
+columns = 2
+
+[node name="ConstitutionUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "体质：提高最大生命值，并影响战斗结束后的生命恢复。"
+icon = ExtResource("4_v5sqo")
+display_name = "体质"
+attribute = &"constitution"
+
+[node name="StrengthUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "力量：通常增强近战、物理攻击与力量成长效果。"
+icon = ExtResource("5_cjbcj")
+display_name = "力量"
+attribute = &"strength"
+
+[node name="DexterityUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "敏捷：通常增强远程攻击与灵巧类技能。"
+icon = ExtResource("6_v5sqo")
+display_name = "敏捷"
+attribute = &"dexterity"
+
+[node name="IntelligenceUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "智力：提高最大能量、能量恢复并影响法术效果。"
+icon = ExtResource("7_bb3yk")
+display_name = "智力"
+attribute = &"intelligence"
+
+[node name="SpeedUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "速度：提高移动速度，并提供少量冷却缩减与闪避率。"
+icon = ExtResource("8_dvuvp")
+display_name = "速度"
+attribute = &"speed"
+
+[node name="CharmUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "魅力：影响商店、社交和部分特殊装备效果。"
+icon = ExtResource("9_r4meh")
+display_name = "魅力"
+attribute = &"charm"
+
+[node name="LuckUI" parent="." instance=ExtResource("1_e10yu")]
+layout_mode = 2
+tooltip_text = "幸运：影响暴击率以及各种概率事件。"
+icon = ExtResource("10_c8o4a")
+display_name = "幸运"
+attribute = &"luck"

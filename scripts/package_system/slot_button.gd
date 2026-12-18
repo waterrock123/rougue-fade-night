@@ -4,8 +4,7 @@ extends Button
 signal mouse_button_left_press
 signal mouse_button_right_press
 
-@onready var slot_background: ColorRect = $SlotBackground
-@onready var center_container: CenterContainer = $SlotBackground/CenterContainer
+@onready var center_container: Control = $SlotBackground/CenterContainer
 @onready var disable_icon: TextureRect = $SlotBackground/DisableIcon
 
 # 当前格子关联的背包数据。
@@ -25,17 +24,14 @@ func _ready() -> void:
 
 # 重置格子背景。锁格使用更暗的颜色，避免玩家误以为它是普通空格。
 func reset_color():
-	if slot_locked:
-		slot_background.color = Color(0.24, 0.24, 0.26, 0.72)
-	else:
-		slot_background.color = Color(0.674, 0.423, 0.271, 1.0)
+	TravelerPackStyle.apply_item_slot(self, false, slot_locked)
 	tooltip_text = ""
 
 
 # 设置有物品时的格子视觉。
 # 背包刷新锁定状态时也会调用，避免有物品的格子被重置成空格颜色并丢失 tooltip。
 func set_occupied_visual() -> void:
-	slot_background.color = Color(0.332, 0.455, 0.32, 0.86) if slot_locked else Color(0.402, 0.547, 0.371, 0.8)
+	TravelerPackStyle.apply_item_slot(self, true, slot_locked)
 	tooltip_text = " "
 
 
@@ -77,6 +73,8 @@ func insert(relic_ui: RelicUI):
 	slot_button_slot_relic = relic_ui
 	set_occupied_visual()
 	center_container.add_child(slot_button_slot_relic)
+	relic_ui.position = Vector2.ZERO
+	TravelerPackStyle.fit_relic(relic_ui, custom_minimum_size.x)
 
 	if slot_button_slot_relic.slot_ == null or slot_inventory == null:
 		return

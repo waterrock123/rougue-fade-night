@@ -4,6 +4,9 @@
 class_name CoopLobbySession
 extends Node
 
+const PUBLIC_EVENT_CONFIG: CoopPublicEventConfig = preload("res://custom_resource/coop_public_event.tres")
+const VAULT_REWARDS_PATH: String = "res://scripts/hub/coop_vault_rewards.gd"
+
 signal room_changed(snapshot: Dictionary)
 signal motion_changed(entries: Array)
 signal notice_changed(message: String)
@@ -693,14 +696,18 @@ func _publish_route() -> void:
 
 
 func _begin_public_event() -> void:
+	if not PUBLIC_EVENT_CONFIG.has_valid_options():
+		cancel_departure("事件选项配置异常，已返回等候室")
+		return
 	public_event = CoopPublicEventState.new()
-	public_event.configure(state.players.keys(), departure.ticket, route.committed)
+	public_event.configure(state.players.keys(), departure.ticket, route.committed, PUBLIC_EVENT_CONFIG.options.size())
 	departure.phase = CoopDepartureState.Phase.EVENT
 	_publish_public_event()
 	departure_changed.emit()
 
 
 func request_public_event(value: int, sequence: int) -> void:
+	if departure.phase != CoopDepartureState.Phase.EVENT: return
 	if mode == Mode.HOSTING: _accept_public_event(1, departure.ticket, value, sequence)
 	elif mode == Mode.CONNECTED: _public_event_action.rpc_id(1, departure.ticket, value, sequence)
 
@@ -713,7 +720,7 @@ func _public_event_action(ticket: int, value: int, sequence: int) -> void:
 func _accept_public_event(sender: int, ticket: int, value: int, sequence: int) -> bool:
 	if mode != Mode.HOSTING or departure.phase != CoopDepartureState.Phase.EVENT or public_event == null or ticket != departure.ticket: return false
 	if not public_event.accept(sender, value, sequence): return false
-	if public_event.choice >= 0 and not public_event.rewarded:
+	if public_event.all_claimed() and not public_event.rewarded:
 		if not _grant_public_event():
 			cancel_departure("事件资料异常，未发放奖励，已返回等候室")
 			return false
@@ -724,20 +731,26 @@ func _accept_public_event(sender: int, ticket: int, value: int, sequence: int) -
 
 ## 全员资料检查完成后才结算，结果与确认阶段不允许再发一次奖励。
 func _grant_public_event() -> bool:
-	if public_event == null or public_event.rewarded or public_event.choice < 0: return false
+	if public_event == null or public_event.rewarded or not public_event.all_claimed(): return false
+	if not PUBLIC_EVENT_CONFIG.has_valid_options() or PUBLIC_EVENT_CONFIG.options.size() != public_event.option_count: return false
 	if not is_instance_valid(journey) or journey.get("members").size() != state.players.size(): return false
+	if public_event.ids.size() != state.players.size(): return false
+	var rules: Script = load(VAULT_REWARDS_PATH) as Script
+	var team: Array = []
+	for id: int in state.players:
+		if not public_event.claims.has(id): return false
+		var member: Variant = journey.call("get_member", id)
+		if not is_instance_valid(member) or not is_instance_valid(member.preview) or member.stats == null: return false
+		if PUBLIC_EVENT_CONFIG.options[public_event.claims[id]]["id"] not in rules.IDS: return false
+		team.append(member)
 	for id: int in state.players:
 		var member: Variant = journey.call("get_member", id)
-		if not is_instance_valid(member): return false
-		var script: Script = member.get_script()
-		if script == null or script.resource_path != "res://scripts/hub/coop_run_member.gd": return false
-		if typeof(member.get("gold")) != TYPE_INT or typeof(member.get("version")) != TYPE_INT: return false
-	var config: CoopPublicEventConfig = load("res://custom_resource/coop_public_event.tres")
-	public_event.rewarded = true
-	for id: int in state.players:
-		var member: Variant = journey.call("get_member", id)
-		if public_event.choice == 0: member.gold = clampi(member.gold + maxi(config.gold_reward, 0), 0, 1000000)
+		var key: String = PUBLIC_EVENT_CONFIG.options[public_event.claims[id]]["id"]
+		var result: String = rules.grant(key, member, team)
+		public_event.results[id] = result.left(240)
+		member.refresh_preview()
 		member.version += 1
+	public_event.rewarded = true
 	return true
 
 
@@ -751,7 +764,7 @@ func _publish_public_event() -> void:
 func _public_event_frame(data: Dictionary) -> void:
 	if mode != Mode.CONNECTED or multiplayer.get_remote_sender_id() != 1: return
 	if departure.phase not in [CoopDepartureState.Phase.ROUTE, CoopDepartureState.Phase.EVENT]: return
-	if not CoopPublicEventState.valid(data, state.players.keys()) or data["ticket"] != departure.ticket: return
+	if not CoopPublicEventState.valid(data, state.players.keys(), PUBLIC_EVENT_CONFIG.options.size()) or data["ticket"] != departure.ticket: return
 	if data["room"] != route_snapshot.get("committed", -1): return
 	var known: bool = false
 	for row: Dictionary in route_snapshot.get("nodes", []):

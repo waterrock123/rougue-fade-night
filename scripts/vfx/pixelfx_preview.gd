@@ -2,6 +2,8 @@
 extends Node2D
 
 @export var third_batch: bool = false
+@export var guard_ice_charge: bool = false
+@export var combat_batch: bool = false
 var clock: float = 0.0
 var rows: Array[Dictionary] = []
 
@@ -14,6 +16,8 @@ func _ready() -> void:
 	add_child(background)
 	var specs: Array = [["parry", "精准格挡"], ["ground_slam", "跃地重斩"], ["muzzle", "枪口闪光"], ["bullet_impact", "子弹命中"], ["zap_hit", "闪电箭命中"], ["frost_nova", "寒星环"], ["root_snare", "束缚根须"], ["burning", "灼烧状态"]]
 	if third_batch: specs = [["flamethrower", "喷射火焰"], ["rune_circle", "雷电法阵（俯视圆）"], ["blink_out", "秘法折跃：起点"], ["blink_in", "秘法折跃：落点"]]
+	if guard_ice_charge: specs = [["divine_shield", "护盾咒"], ["ice_lance", "冰锥飞行"], ["spell_charge", "吟唱蓄能"]]
+	if combat_batch: specs = [["fireball_explosion", "双相：火相素材"], ["paralysis_strike", "双相：雷相素材"], ["critical_hit", "暴击星芒"], ["revive_wings", "复活光翼"]]
 	for index: int in range(specs.size()): _add_preview(specs[index], index)
 
 

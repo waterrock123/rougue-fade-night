@@ -14,7 +14,3 @@ position = Vector2(0, -25)
 
 [node name="Sprite2D" parent="VisualRoot" index="0"]
 texture = ExtResource("2_arrow")
-
-[node name="Hint" parent="." index="2"]
-text = "配送目标"
-offset_top = -62.0

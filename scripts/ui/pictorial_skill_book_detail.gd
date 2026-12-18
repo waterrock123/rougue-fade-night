@@ -36,10 +36,10 @@ func _refresh_active_skill_values(skill_data: SkillData) -> void:
 	var has_active_values := active_data != null
 
 	if mana_cost_label != null:
-		mana_cost_label.text = str(active_data.base_energy_cost if has_active_values else 0)
+		mana_cost_label.text = "能量消耗：%s" % str(active_data.base_energy_cost if has_active_values else 0)
 		_set_branch_visible(mana_cost_label, has_active_values)
 	if cooldown_label != null:
-		cooldown_label.text = str(active_data.base_cooldown if has_active_values else 0)
+		cooldown_label.text = "冷却：%s 秒" % str(active_data.base_cooldown if has_active_values else 0)
 		_set_branch_visible(cooldown_label, has_active_values)
 
 

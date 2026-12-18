@@ -14,7 +14,7 @@
 [ext_resource type="Resource" uid="uid://c1g8aud5vm53l" path="res://relics/level_1/009_粗糙匕首.tres" id="8_j0ucy"]
 [ext_resource type="Resource" uid="uid://d36ixcyejkyxx" path="res://relics/level_2/041_染血画笔.tres" id="10_51gky"]
 [ext_resource type="Resource" uid="uid://c2tb2kljvvjy0" path="res://relics/level_2/020_记事本.tres" id="11_oujcj"]
-[ext_resource type="Resource" path="res://relic_pools/all_relic_pool.tres" id="12_0jcoc"]
+[ext_resource type="Resource" uid="uid://efp15spvv1rk" path="res://relic_pools/all_relic_pool.tres" id="12_0jcoc"]
 [ext_resource type="Resource" uid="uid://dfiprj6w1e0qj" path="res://relics/level_1/015_假牙.tres" id="12_j0ucy"]
 [ext_resource type="Resource" uid="uid://lbhfny3jbyt2" path="res://relics/level_2/033_玻璃碎片.tres" id="12_p38o4"]
 [ext_resource type="Resource" uid="uid://csup06ocv6g6s" path="res://relics/level_2/045_小罐盐.tres" id="13_grmec"]
@@ -30,11 +30,18 @@
 [ext_resource type="Resource" path="res://custom_resource/shop_keeper_buy_dialogues.tres" id="21_buy"]
 [ext_resource type="Texture2D" uid="uid://f3ys7sxf35ul" path="res://assets/商人立绘/甲画家.png" id="22_hqen1"]
 [ext_resource type="Resource" path="res://custom_resource/shop_keeper_sell_dialogues.tres" id="22_sell"]
+[ext_resource type="Texture2D" uid="uid://chav10a0svtbk" path="res://assets/商人立绘/shop_portraits_pixel.png" id="99_pixel_portraits"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_shop_portrait"]
+atlas = ExtResource("99_pixel_portraits")
+region = Rect2(0, 0, 627, 627)
+filter_clip = true
 
 [resource]
 script = ExtResource("17_juhd8")
 name = "甲画家"
 texture = ExtResource("22_hqen1")
+shop_portrait = SubResource("AtlasTexture_shop_portrait")
 havetag = Array[ExtResource("4_36ohw")]([ExtResource("5_bwypv"), ExtResource("6_p38o4"), ExtResource("7_g1ugy")])
 shop_desc = "古怪的商人正在检查自己的每一件货物，看见你的到来，他赶忙放下了手里的物件。
 “嘿，有没有兴趣当我的模特？”"

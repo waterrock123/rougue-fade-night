@@ -6,6 +6,22 @@ var action_tip_limiter: ActionTipLimiter = ActionTipLimiter.new()
 var screen_tip_layer: CanvasLayer
 var screen_tip_label: Label
 var screen_tip_tween: Tween
+var next_critical_sound_ms := 0
+
+
+func _critical_sound() -> void:
+	var now := Time.get_ticks_msec()
+	if now < next_critical_sound_ms:
+		return
+	next_critical_sound_ms = now + 180
+	var sound := AudioStreamPlayer.new()
+	sound.stream = preload("res://assets/Sound/Sword Impact Hit 2.wav")
+	sound.bus = &"sfx"
+	sound.volume_db = -12.0
+	sound.pitch_scale = 1.22
+	add_child(sound)
+	sound.finished.connect(sound.queue_free)
+	sound.play()
 
 
 func show_screen_tip(message: String, duration: float = 1.2) -> void:
@@ -85,7 +101,7 @@ func _ensure_screen_tip() -> void:
 
 
 
-func show_damage_text(damage: String, spw_position: Vector2, color: Color, world_parent: Node = null):
+func show_damage_text(damage: String, spw_position: Vector2, color: Color, world_parent: Node = null, critical := false):
 	var label = Label.new()
 	label.text = damage
 	label.z_index = 1000
@@ -107,6 +123,16 @@ func show_damage_text(damage: String, spw_position: Vector2, color: Color, world
 	label.position = (parent as Node2D).to_local(spw_position) - spawn_offset if parent is Node2D else spw_position - spawn_offset
 	label.position.x += x_offset
 	label.pivot_offset = label.size/2
+	if critical:
+		_critical_sound()
+		label.label_settings.outline_size = 8
+		var punch := label.create_tween().set_parallel()
+		punch.tween_property(label, "position", label.position + Vector2(x_offset, -20), 0.52).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		punch.tween_property(label, "scale", Vector2.ONE * 0.25, 0.08)
+		punch.tween_property(label, "scale", Vector2.ONE * 0.18, 0.12).set_delay(0.08)
+		punch.tween_property(label, "modulate:a", 0.0, 0.2).set_delay(0.32)
+		punch.chain().tween_callback(label.queue_free)
+		return
 	
 	var tween = label.create_tween()
 	

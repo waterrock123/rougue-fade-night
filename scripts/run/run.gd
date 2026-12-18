@@ -1,6 +1,8 @@
 class_name Run
 extends Node
 
+const RUN_SCENE_PATH := "res://scenes/run/run.tscn"
+const BOSS_REWARD_TEST_SEED := 654321
 const PLAY_SCENE_PATH := "res://scenes/play_scene.tscn"
 const LEVEL_UP_SCENE_PATH := "res://scenes/ability/level_up_controller.tscn"
 const REST_SCENE_PATH := "res://scenes/rest_period/rest_period.tscn"
@@ -10,6 +12,7 @@ const VICTORY_RELIC_SELECTION_SCENE_PATH := "res://scenes/ui/victory_relic_selec
 const FLOW_MAP := "map"
 const FLOW_EVENT_ROOM := "event_room"
 const FLOW_LEVEL_UP := "level_up"
+const FLOW_BOSS_REWARD := "boss_reward"
 const FLOW_STARTING_SKILL := "starting_skill"
 const FLOW_REST_PERIOD := "rest_period"
 const TAG_EFFECT_DATABASE := preload("res://custom_resource/default_tag_effect_database.tres")
@@ -31,18 +34,22 @@ static var pending_startup: RunStartup
 @onready var current_view: Node = $CurrentView
 @onready var map: Map = $Map
 @onready var player_build_proxy: PlayerBuildProxy = $PlayerBuildProxy
-@onready var package_ui: PackageUI = $UI/PackageUI
-@onready var attributes_panel: AttributesPanel = $UI/AttributesPanel
-@onready var skill_overview_panel: SkillOverviewPanel = $UI/SkillOverviewPanel
-@onready var tag_effect_ui: TagEffectUI = $UI/TagEffectBar
+@onready var package_ui: PackageUI = $InventoryLayer/PackageUI
+@onready var attributes_panel: AttributesPanel = $InventoryLayer/AttributesPanel
+@onready var skill_overview_panel: SkillOverviewPanel = $InventoryLayer/SkillOverviewPanel
+@onready var tag_effect_ui: TagEffectUI = $InventoryLayer/TagEffectBar
+@onready var default_skill_panel_y: float = skill_overview_panel.position.y
+@onready var default_tag_bar_right: float = tag_effect_ui.offset_right
 @onready var map_tag_config_panel: MapTagConfigPanel = $UI/MapTagConfigPanel
 @onready var debug_console: DebugConsole = $UI/DebugConsole
+@onready var floor_feedback: RunFloorFeedback = get_node_or_null("UI/FloorFeedback") as RunFloorFeedback
 @onready var top_bar: CanvasLayer = $TopBar
 @onready var package_button: Button = $TopBar/PackageButton
 @onready var map_tag_button: Button = $TopBar/MapTagButton
 @onready var debug_button: Button = $TopBar/DebugButton
+@onready var boss_reward_button: Button = get_node_or_null("TopBar/BossRewardButton") as Button
 @onready var pause_button: Button = $TopBar/PauseButton
-@onready var pause_menu: PauseMenu = $UI/PauseMenu
+@onready var pause_menu: PauseMenu = $PauseLayer/PauseMenu
 
 var run_stats: RunStats
 var current_room: Room
@@ -65,11 +72,17 @@ var victory_resolution_started: bool = false
 var pending_received_relic: Relic
 var event_entry_checkpoint: EventEntryCheckpoint = EventEntryCheckpoint.new()
 var battle_statistics_model: BattleStatisticsModel
+var battle_statistics_layer: CanvasLayer
+var boss_reward_test: bool = false
+var boss_reward_test_key: String = ""
 
 
 # 先准备本局数据，再初始化常驻节点和地图流程。
 func _ready() -> void:
 	_initialize_run_state()
+	if boss_reward_test and (run_stats.player_build == null or run_stats.picked_character == null):
+		ResourceLocator.go_to_hub_scene.call_deferred(false)
+		return
 	_ensure_default_tag_effect_selection()
 	_initialize_runtime_proxy()
 	_initialize_persistent_ui()
@@ -78,10 +91,15 @@ func _ready() -> void:
 	_initialize_world_condition_controller()
 	_connect_signals()
 	_initialize_map()
+	if boss_reward_test:
+		debug_button.text = "Boss 测试"
+		debug_button.tooltip_text = "当前使用独立测试存档，不计入正式进度。"
 	# 大厅携带发生在代理/天气控制器初始化前，只补发这件新开局遗物的通知，不重放续档。
 	if pending_received_relic != null:
 		_on_relic_received(pending_received_relic, run_stats.player_build)
 		pending_received_relic = null
+	if not boss_reward_test_key.is_empty() and _begin_boss_reward_test():
+		return
 	_restore_saved_flow_view()
 	if current_flow_state == FLOW_MAP:
 		_save_current_run()
@@ -96,20 +114,25 @@ func change_to_play_scene() -> void:
 
 
 func _initialize_battle_statistics() -> void:
+	battle_statistics_model = BattleStatisticsModel.new()
 	if not enable_battle_statistics or not OS.is_debug_build():
 		return
-	battle_statistics_model = BattleStatisticsModel.new()
-	var layer: CanvasLayer = CanvasLayer.new()
-	layer.name = "BattleStatisticsLayer"
-	layer.layer = 1
-	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	battle_statistics_layer = CanvasLayer.new()
+	battle_statistics_layer.name = "BattleStatisticsLayer"
+	battle_statistics_layer.layer = 1
+	battle_statistics_layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var panel: BattleStatisticsPanel = load("res://scenes/ui/battle_statistics_panel.tscn").instantiate() as BattleStatisticsPanel
 	panel.bind_model(battle_statistics_model)
-	layer.add_child(panel)
-	add_child(layer)
+	battle_statistics_layer.add_child(panel)
+	add_child(battle_statistics_layer)
 
 
-## 测试元信息仅存内存，不把开发统计塞入RunStats或检查点。
+func _process(delta: float) -> void:
+	if run_stats != null and not get_tree().paused and not death_salvage_resolved and not victory_resolution_started:
+		run_stats.adventure_record.seconds += delta
+
+
+## Keep the detailed developer report in memory; the checkpoint only receives a compact summary.
 func _prepare_battle_statistics(play_scene: Node) -> void:
 	if battle_statistics_model == null or not play_scene.has_method("setup_battle_statistics"):
 		return
@@ -125,11 +148,15 @@ func _prepare_battle_statistics(play_scene: Node) -> void:
 
 # 战斗胜利后先进入升级奖励场景，由玩家选择奖励后再进入修整期。
 func change_to_level_up() -> void:
+	var is_new_reward: bool = current_flow_state != FLOW_LEVEL_UP
 	current_flow_state = FLOW_LEVEL_UP
 	level_up_checkpoint_locked = false
 	battle_active = false
 	if run_stats != null:
 		run_stats.clear_battle_map_template()
+		if is_new_reward:
+			run_stats.boss_rewards.battle_refreshes_remaining = run_stats.boss_rewards.extra_battle_refreshes
+		_prepare_boss_fixed_rewards()
 	_show_top_bar()
 	_set_package_equipment_locked(false)
 	_refresh_persistent_ui()
@@ -161,6 +188,64 @@ func change_to_level_up() -> void:
 		map.hide_map()
 	_save_current_run(true)
 	level_up_checkpoint_locked = true
+
+
+func _prepare_boss_fixed_rewards() -> void:
+	if current_room == null or current_room.type != Room.Type.BOSS or not _has_next_floor():
+		return
+	var build: PlayerBuild = run_stats.player_build
+	if build == null or not run_stats.boss_rewards.prepare_floor(run_stats.current_floor_index, build.player_inventory, RunRng.rng, boss_reward_test_key):
+		return
+	boss_reward_test_key = ""
+	# Hand off the actual battle resources before healing the persistent build.
+	_clear_current_view()
+	var controller: StatsController = _get_runtime_stats_controller()
+	if controller != null:
+		controller.restore_resource_snapshot(controller.get_stat(&"max_health"), build.current_energy)
+
+
+func finish_battle_level_up() -> void:
+	if current_flow_state != FLOW_LEVEL_UP:
+		return
+	run_stats.advance_level_up_reward_phase()
+	run_stats.boss_rewards.battle_refreshes_remaining = 0
+	level_up_reward_options.clear()
+	if run_stats.boss_rewards.has_pending_choice(run_stats.current_floor_index):
+		_show_boss_reward()
+	else:
+		change_to_rest_period()
+
+
+func _show_boss_reward() -> void:
+	var packed := load(LEVEL_UP_SCENE_PATH) as PackedScene
+	if packed == null:
+		return
+	var panel := packed.instantiate() as LevelUPController
+	current_flow_state = FLOW_BOSS_REWARD
+	level_up_checkpoint_locked = true
+	_close_persistent_panels()
+	if map != null:
+		map.hide_map()
+	panel.setup_boss_reward(run_stats, self, _get_runtime_stats_controller(), _get_runtime_skill_controller())
+	_replace_current_view(panel)
+	_save_current_run(true)
+
+
+## Returns a player-facing error without consuming the pending choice.
+func choose_boss_reward(key: String) -> String:
+	if current_flow_state != FLOW_BOSS_REWARD or not run_stats.boss_rewards.has_pending_choice(run_stats.current_floor_index):
+		return "当前没有可领取的 Boss 奖励。"
+	if package_ui != null and package_ui.mouse_relic != null:
+		return "请先把鼠标上的装备放回格子。"
+	var result: Dictionary = run_stats.boss_rewards.apply_choice(key, run_stats.player_build, run_stats.picked_character, RunRng.rng)
+	if result.has("error"):
+		return result["error"]
+	run_stats.picked_character = result["character"]
+	if tag_effect_controller != null:
+		tag_effect_controller.refresh()
+	change_to_rest_period()
+	_save_current_run(true)
+	return ""
 
 
 # 新开局时先进入一次特殊奖励界面，只抽主动技能，让玩家第一场战斗更有操作空间。
@@ -241,9 +326,14 @@ func _handle_battle_win_direct_to_rest() -> void:
 
 # 玩家战败时打开死亡界面，由死亡界面决定重新开始或回主菜单。
 func change_to_death_screen() -> void:
+	if boss_reward_test:
+		# Keep the test's pre-battle checkpoint for a retry, never salvage into the real profile.
+		ResourceLocator.go_to_hub_scene(false)
+		return
 	if death_salvage_resolved:
 		return
 	death_salvage_resolved = true
+	_capture_final_effects()
 	battle_active = false
 	_refresh_persistent_ui()
 	_close_persistent_panels()
@@ -308,14 +398,21 @@ func _finish_death_transition() -> void:
 	death_screen.show_recovered_relics(
 		death_recovery_relics, ProfileManager.is_relic_warehouse_unlocked(), ProfileManager.is_relic_warehouse_full()
 	)
+	if run_stats != null:
+		death_screen.show_report(run_stats, death_recovery_relics, final_effects)
 	SaveManager.delete_save()
 
 
 # Boss 战胜利后先结算身上的装备；仓库容量不足时让玩家决定保留哪些装备。
 func change_to_victory_screen() -> void:
+	if boss_reward_test:
+		SaveManager.delete_save(true)
+		ResourceLocator.go_to_hub_scene(false)
+		return
 	if victory_resolution_started:
 		return
 	victory_resolution_started = true
+	_capture_final_effects()
 
 	# 首次通关作为局外剧情条件保存，不会重复领取奖励。
 	ProfileManager.try_complete_event(&"first_run_victory")
@@ -337,7 +434,7 @@ func change_to_victory_screen() -> void:
 	var free_slots: int = ProfileManager.get_relic_warehouse_free_slots()
 	if victory_relics.size() <= free_slots:
 		if ProfileManager.store_relics_in_warehouse(victory_relics):
-			_finish_victory_transition()
+			_finish_victory_transition(victory_relics)
 		else:
 			victory_resolution_started = false
 			push_warning("胜利装备写入局外仓库失败，本局存档仍然保留。")
@@ -383,7 +480,7 @@ func _on_victory_relics_selected(kept_entry_ids: Array[String], selected_relics:
 	if not ProfileManager.replace_warehouse_after_victory(kept_entry_ids, selected_relics):
 		_show_recovery_store_error()
 		return
-	_finish_victory_transition()
+	_finish_victory_transition(selected_relics)
 
 
 func _show_recovery_store_error() -> void:
@@ -395,7 +492,7 @@ func _show_recovery_store_error() -> void:
 
 
 # 只有装备结算成功后，才删除本局存档并播放通关演出。
-func _finish_victory_transition() -> void:
+func _finish_victory_transition(recovered: Array[Relic]) -> void:
 	SaveManager.delete_save()
 
 	var victory_scene_resource := load(VICTORY_SCENE_PATH) as PackedScene
@@ -407,6 +504,22 @@ func _finish_victory_transition() -> void:
 		return
 
 	_replace_current_view(victory_scene)
+	victory_scene.call("show_report", run_stats, recovered, final_effects)
+
+
+var final_effects: Array[Dictionary] = []
+
+
+func _capture_final_effects() -> void:
+	if battle_statistics_layer != null:
+		battle_statistics_layer.hide()
+	var controller := tag_effect_controller
+	if current_view.get_child_count() > 0:
+		var play := current_view.get_child(0) as PlayScene
+		if play != null and play.tag_effect_controller != null:
+			controller = play.tag_effect_controller
+	if controller != null:
+		final_effects = controller.get_snapshots()
 
 
 # 修整期结束后返回地图，并解锁下一批可进入房间。
@@ -423,6 +536,7 @@ func finish_rest_period() -> void:
 		if world_condition_controller != null:
 			world_condition_controller.roll_conditions_after_rest()
 		# 金币只在当前修整期内使用，离开修整期后清零，下一次进入时重新发放奖励。
+		run_stats.boss_rewards.rest_refreshes_remaining = 0
 		run_stats.set_gold(0)
 	level_up_reward_options.clear()
 	_clear_current_view()
@@ -445,7 +559,7 @@ func _get_current_floor_config() -> RunFloorConfig:
 	return floor_configs[clampi(run_stats.current_floor_index, 0, floor_configs.size() - 1)]
 
 
-## 中间层 Boss 沿用普通升级与修整流程，不提前执行整局通关奖励。
+## 中间层 Boss 发放楼层奖励；最终 Boss 保留整局通关结算。
 func _on_boss_battle_won() -> void:
 	if _has_next_floor():
 		change_to_level_up()
@@ -461,6 +575,9 @@ func _advance_floor_after_boss() -> void:
 	current_room = null
 	map.configure_floor(_get_current_floor_config())
 	map.generate_new_map()
+	var floor := _get_current_floor_config()
+	if floor_feedback != null and floor != null:
+		floor_feedback.announce_floor(run_stats.current_floor_index, floor.display_name)
 
 
 func _clear_locked_inventory_relics() -> void:
@@ -580,7 +697,16 @@ func _initialize_run_state() -> void:
 		RunStartup.Type.NEW_RUN:
 			_initialize_new_run(startup)
 		RunStartup.Type.CONTINUED_RUN:
-			_initialize_continued_run(startup)
+			_initialize_continued_run()
+		RunStartup.Type.BOSS_REWARD_TEST:
+			boss_reward_test = true
+			if _is_debug_console_available() and floor_configs.size() > 1 and BossRewardProgress.REWARDS.has(startup.boss_reward_test_key):
+				boss_reward_test_key = startup.boss_reward_test_key
+				_initialize_new_run(startup)
+		RunStartup.Type.CONTINUED_BOSS_REWARD_TEST:
+			boss_reward_test = true
+			if _is_debug_console_available():
+				_initialize_continued_run()
 
 
 # 新开局时，从角色选择传来的角色资源构建 PlayerBuild。
@@ -590,7 +716,7 @@ func _initialize_new_run(startup: RunStartup) -> void:
 		return
 
 	# 正式开局不再沿用地图测试种子，否则每次新游戏都会生成完全相同的事件序列。
-	RunRng.start_new_run()
+	RunRng.start_new_run(BOSS_REWARD_TEST_SEED if boss_reward_test else 0)
 	current_flow_state = FLOW_STARTING_SKILL
 	pending_flow_state = FLOW_STARTING_SKILL
 	level_up_checkpoint_locked = false
@@ -601,6 +727,10 @@ func _initialize_new_run(startup: RunStartup) -> void:
 		shop.shopkeeper = RunRng.pick(startup.picked_character.shop_keeper_pool)
 	var shop_config := startup.create_shop_config()
 	run_stats.setup_new_run(build, shop, shop_config, startup.picked_character)
+	if boss_reward_test:
+		pending_flow_state = FLOW_MAP
+		current_flow_state = FLOW_MAP
+		return
 	# 角色原始资源已被复制为本局构筑后，再应用局外永久修正器。
 	ProfileManager.apply_new_run_modifiers(run_stats)
 	# 只有全新开局消费大厅携带槽；继续游戏会直接读取已经写入存档的构筑与惩罚。
@@ -611,8 +741,8 @@ func _initialize_new_run(startup: RunStartup) -> void:
 
 
 # 目前续档逻辑还没展开，这里先做最小兼容。
-func _initialize_continued_run(_startup: RunStartup) -> void:
-	var save_data: Dictionary = SaveManager.load_save_data()
+func _initialize_continued_run() -> void:
+	var save_data: Dictionary = SaveManager.load_save_data(boss_reward_test)
 	if save_data.is_empty():
 		push_warning("没有可用存档，无法继续游戏。")
 		return
@@ -632,7 +762,7 @@ func _initialize_continued_run(_startup: RunStartup) -> void:
 	current_flow_state = pending_flow_state
 	if current_flow_state == FLOW_EVENT_ROOM:
 		event_entry_checkpoint.restore(save_data)
-	level_up_checkpoint_locked = current_flow_state == FLOW_LEVEL_UP
+	level_up_checkpoint_locked = current_flow_state == FLOW_LEVEL_UP or current_flow_state == FLOW_BOSS_REWARD
 	level_up_reward_options = SaveManager.get_saved_level_up_rewards(save_data)
 
 
@@ -650,6 +780,7 @@ func _initialize_runtime_proxy() -> void:
 func _initialize_persistent_ui() -> void:
 	if run_stats == null or run_stats.player_build == null:
 		return
+	_refresh_boss_reward_button()
 
 	if package_ui != null:
 		package_ui.open_bag(run_stats.player_build.player_inventory, run_stats.player_build.player_equipment)
@@ -657,7 +788,8 @@ func _initialize_persistent_ui() -> void:
 		package_ui.close_bag()
 
 	if attributes_panel != null:
-		attributes_panel.stats_controller = _get_runtime_stats_controller()
+		TravelerPackStyle.apply_attributes(attributes_panel)
+		attributes_panel.stats_controller = _get_inventory_stats_controller()
 		attributes_panel.setup()
 		attributes_panel.close_panel()
 
@@ -708,6 +840,7 @@ func _initialize_world_condition_controller() -> void:
 func _refresh_persistent_ui() -> void:
 	if run_stats == null or run_stats.player_build == null:
 		return
+	_refresh_boss_reward_button()
 
 	var resources: Dictionary = _capture_battle_resource_handoff()
 	if player_build_proxy != null:
@@ -720,7 +853,7 @@ func _refresh_persistent_ui() -> void:
 		package_ui.equipment_update()
 
 	if attributes_panel != null:
-		attributes_panel.stats_controller = _get_runtime_stats_controller()
+		attributes_panel.stats_controller = _get_inventory_stats_controller()
 		attributes_panel.setup()
 		if package_ui != null and package_ui.visible and not _is_level_up_scene_open():
 			attributes_panel.open_panel()
@@ -769,12 +902,14 @@ func _restore_saved_flow_view() -> void:
 	match pending_flow_state:
 		FLOW_EVENT_ROOM:
 			if current_room != null:
-				if event_entry_checkpoint.should_replay_event():
+				if not boss_reward_test and event_entry_checkpoint.should_replay_event():
 					_open_event_room(current_room)
 				else:
 					_open_battle_scene(current_room)
 		FLOW_LEVEL_UP:
 			change_to_level_up()
+		FLOW_BOSS_REWARD:
+			_show_boss_reward()
 		FLOW_STARTING_SKILL:
 			change_to_starting_skill_select()
 		FLOW_REST_PERIOD:
@@ -836,24 +971,32 @@ func _load_default_tag_effects() -> Array[TagEffect]:
 # 记录当前被选择的房间，并进入它的事件场景。
 func _on_map_room_selected(room: Room) -> void:
 	# 地图节点生成时还不知道玩家届时的背包；进入事件节点时再按当前装备筛选事件。
-	if room != null and room.type == Room.Type.EVENT and map != null and map.map_generator.event_room_pool != null:
+	if not boss_reward_test and room != null and room.type == Room.Type.EVENT and map != null and map.map_generator.event_room_pool != null:
 		var rolled_event: PackedScene = map.map_generator.event_room_pool.get_random(run_stats)
 		if rolled_event != null:
 			room.event_scene = rolled_event
 	_apply_debug_next_event_override(room)
 	current_room = room
+	if room != null:
+		var floor_config := _get_current_floor_config()
+		var floor_name := floor_config.display_name if floor_config != null else "第%d层" % (run_stats.current_floor_index + 1)
+		run_stats.adventure_record.visit(run_stats.current_floor_index, floor_name, room.row, room.column, room.type)
 	current_flow_state = FLOW_EVENT_ROOM
 	level_up_checkpoint_locked = false
 	battle_active = false
 	# 在场景 _ready/setup 及任何事件奖励执行前冻结整个入房状态。
 	event_entry_checkpoint.capture(SaveManager.build_run_snapshot(self))
 	_save_current_run(true)
-	_open_event_room(room)
+	if boss_reward_test:
+		# Run the real battle while bypassing story choices that can mutate the account profile.
+		_open_battle_scene(room)
+	else:
+		_open_event_room(room)
 
 
 ## 设置下一次点击地图房间时使用的事件，仅供局内调试台调用。
 func set_debug_next_event_scene(event_scene: PackedScene) -> bool:
-	if event_scene == null:
+	if event_scene == null or boss_reward_test:
 		return false
 	debug_next_event_scene = event_scene
 	return true
@@ -865,6 +1008,54 @@ func clear_debug_next_event_scene() -> void:
 
 func get_debug_next_event_scene() -> PackedScene:
 	return debug_next_event_scene
+
+
+func can_open_boss_reward_test() -> bool:
+	if scene_file_path != RUN_SCENE_PATH or not _is_debug_console_available() or floor_configs.size() <= 1:
+		return false
+	if run_stats == null or run_stats.picked_character == null or not (boss_reward_test or current_flow_state == FLOW_MAP):
+		return false
+	return package_ui == null or package_ui.mouse_relic == null
+
+
+func open_boss_reward_test(key: String, reload_checkpoint: bool = false) -> bool:
+	if not can_open_boss_reward_test() or not is_inside_tree():
+		return false
+	var startup := RunStartup.new()
+	if reload_checkpoint:
+		if SaveManager.load_save_data(true).is_empty():
+			return false
+		startup.type = RunStartup.Type.CONTINUED_BOSS_REWARD_TEST
+	else:
+		if not BossRewardProgress.REWARDS.has(key):
+			return false
+		startup.type = RunStartup.Type.BOSS_REWARD_TEST
+		startup.picked_character = run_stats.picked_character
+		startup.boss_reward_test_key = key
+	Run.pending_startup = startup
+	if get_tree().change_scene_to_file(RUN_SCENE_PATH) != OK:
+		Run.pending_startup = null
+		return false
+	return true
+
+
+func _begin_boss_reward_test() -> bool:
+	if not boss_reward_test or map == null or map.map_data.is_empty():
+		return false
+	for room: Room in map.map_data.back():
+		if room.type != Room.Type.BOSS:
+			continue
+		room.selected = true
+		map.last_room = room
+		map.floors_climbed = room.row + 1
+		current_room = room
+		var stats: StatsController = _get_runtime_stats_controller()
+		if stats != null:
+			stats.restore_resource_snapshot(stats.get_stat(&"max_health") * 0.4, run_stats.player_build.current_energy)
+		_on_boss_battle_won()
+		return true
+	push_warning("Boss 测试无法找到第一层 Boss 房间。")
+	return false
 
 
 func can_debug_battle_map_override() -> bool:
@@ -897,7 +1088,7 @@ func _persist_debug_battle_map_override() -> void:
 	if not can_debug_battle_map_override():
 		return
 	# 只修改存档中的调试配置，不能把事件奖励或修整期操作写进受保护的检查点。
-	if not SaveManager.save_debug_battle_map_override(debug_next_battle_map_template_path):
+	if not SaveManager.save_debug_battle_map_override(debug_next_battle_map_template_path, boss_reward_test):
 		push_warning("测试地图配置已在本次运行中生效，但当前存档无法更新。")
 
 
@@ -966,7 +1157,25 @@ func _on_player_relic_slots_changed() -> void:
 
 # 顶部按钮控制常驻背包界面的开关。
 
+func _refresh_boss_reward_button() -> void:
+	if boss_reward_button != null:
+		boss_reward_button.visible = not battle_active and run_stats != null and not run_stats.boss_rewards.settled_floors.is_empty()
+
+
+func _on_boss_reward_button_pressed() -> void:
+	if floor_feedback == null or run_stats == null or battle_active or get_tree().paused:
+		return
+	floor_feedback.hide_banner()
+	floor_feedback.toggle_history(run_stats.boss_rewards, floor_configs)
+
+
+func _close_boss_reward_history() -> void:
+	if floor_feedback != null:
+		floor_feedback.hide_history()
+
+
 func _on_package_button_pressed() -> void:
+	_close_boss_reward_history()
 	if package_ui == null or run_stats == null or run_stats.player_build == null:
 		push_warning("Run 当前没有可用的玩家背包数据。")
 		return
@@ -987,7 +1196,7 @@ func _on_package_button_pressed() -> void:
 		if tag_effect_ui != null:
 			tag_effect_ui.open_panel()
 		if attributes_panel != null and not _is_level_up_scene_open():
-			attributes_panel.stats_controller = _get_runtime_stats_controller()
+			attributes_panel.stats_controller = _get_inventory_stats_controller()
 			attributes_panel.setup()
 			attributes_panel.open_panel()
 		elif attributes_panel != null:
@@ -1001,6 +1210,7 @@ func _on_map_tag_button_pressed() -> void:
 	if battle_active:
 		push_warning("战斗中无法调整地图标签配置。")
 		return
+	_close_boss_reward_history()
 
 	map_tag_config_panel.bind_run_stats(run_stats)
 	map_tag_config_panel.toggle_panel()
@@ -1025,6 +1235,7 @@ func _on_map_tag_config_panel_closed() -> void:
 
 
 func _on_debug_console_opened() -> void:
+	_close_boss_reward_history()
 	_set_top_bar_buttons_locked_by_debug_console(true)
 
 
@@ -1039,6 +1250,8 @@ func _set_top_bar_buttons_locked_by_map_tag_panel(locked: bool) -> void:
 		map_tag_button.disabled = locked
 	if debug_button != null:
 		debug_button.disabled = locked
+	if boss_reward_button != null:
+		boss_reward_button.disabled = locked
 	if pause_button != null:
 		pause_button.disabled = locked
 
@@ -1050,20 +1263,33 @@ func _set_top_bar_buttons_locked_by_debug_console(locked: bool) -> void:
 		map_tag_button.disabled = locked
 	if debug_button != null:
 		debug_button.disabled = locked
+	if boss_reward_button != null:
+		boss_reward_button.disabled = locked
 	if pause_button != null:
 		pause_button.disabled = locked
 
 
-# Run 顶栏的暂停按钮负责全局暂停，并显示“继续 / 退出到主菜单”的选择。
-
-func _on_pause_button_pressed() -> void:
-	if pause_menu == null:
+func _unhandled_input(event: InputEvent) -> void:
+	if not event.is_action_pressed(&"ui_cancel") or event.is_echo() or not _can_open_pause_menu():
 		return
+	get_viewport().set_input_as_handled()
+	_on_pause_button_pressed()
+
+
+func _can_open_pause_menu() -> bool:
+	return pause_menu != null and pause_button != null and top_bar.visible and pause_button.is_visible_in_tree() and not pause_button.disabled and not get_tree().paused
+
+
+# 顶栏和 Esc 使用同一个暂停入口与存档检查点。
+func _on_pause_button_pressed() -> void:
+	if not _can_open_pause_menu():
+		return
+	_close_boss_reward_history()
 
 	_save_current_run()
 	EventBus.game_paused.emit(true)
 	get_tree().paused = true
-	pause_menu.show()
+	pause_menu.open(not battle_active)
 
 
 func _open_package_for_rest_period() -> void:
@@ -1077,7 +1303,7 @@ func _open_package_for_rest_period() -> void:
 	if tag_effect_ui != null:
 		tag_effect_ui.open_panel()
 	if attributes_panel != null:
-		attributes_panel.stats_controller = _get_runtime_stats_controller()
+		attributes_panel.stats_controller = _get_inventory_stats_controller()
 		attributes_panel.setup()
 		attributes_panel.open_panel()
 
@@ -1120,6 +1346,7 @@ func _open_battle_scene(room: Room) -> void:
 	_prepare_debug_battle_map_override(play_scene)
 	_show_top_bar()
 	battle_active = true
+	_refresh_boss_reward_button()
 	_set_package_equipment_locked(true)
 	if map_tag_config_panel != null:
 		map_tag_config_panel.close_panel()
@@ -1140,11 +1367,22 @@ func _open_battle_scene(room: Room) -> void:
 
 # 用新的子场景替换 CurrentView 当前显示的内容。
 func _replace_current_view(scene: Node) -> void:
+	if floor_feedback != null:
+		floor_feedback.hide_history()
+		floor_feedback.hide_banner()
 	_clear_current_view()
 	if scene.has_method("enable_resource_handoff") and player_build_proxy != null:
 		scene.call("enable_resource_handoff")
 		player_build_proxy.set_resource_sync_enabled(false)
 	current_view.add_child(scene)
+	if scene is RestPeriod:
+		var rest := scene as RestPeriod
+		rest.use_run_overlay_layout()
+		_set_rest_inventory_layout(true)
+		ShopButtonSkin.apply(debug_button, ShopButtonSkin.Icon.DEBUG)
+		ShopButtonSkin.apply(map_tag_button, ShopButtonSkin.Icon.MAP)
+		ShopButtonSkin.apply(package_button, ShopButtonSkin.Icon.BAG)
+		ShopButtonSkin.apply(pause_button, ShopButtonSkin.Icon.PAUSE)
 
 
 # 清理 CurrentView 当前的唯一子场景。
@@ -1153,11 +1391,25 @@ func _clear_current_view() -> void:
 	if current_scene == null:
 		return
 
+	if current_scene is RestPeriod:
+		_set_rest_inventory_layout(false)
+		for button: Button in [debug_button, map_tag_button, package_button, pause_button]:
+			ShopButtonSkin.restore(button)
+
 	var resources: Dictionary = _capture_battle_resource_handoff(true)
 	if not resources.is_empty() and player_build_proxy != null and run_stats != null:
 		player_build_proxy.bind_player_build(run_stats.player_build, resources)
 	current_view.remove_child(current_scene)
 	current_scene.queue_free()
+
+
+func _set_rest_inventory_layout(in_rest: bool) -> void:
+	# Leave a clear strip above the skills for the finish and statistics buttons.
+	skill_overview_panel.position.y = 190.0 if in_rest else default_skill_panel_y
+	skill_overview_panel.scale = Vector2.ONE * 0.76 if in_rest else Vector2.ONE
+	tag_effect_ui.offset_right = package_ui.get_rect().end.x if in_rest else default_tag_bar_right
+	if battle_statistics_layer != null:
+		battle_statistics_layer.layer = 4 if in_rest else 1
 
 
 ## 普通UI刷新不能抢走战斗写权限；真正换场景时才强制交接。
@@ -1191,6 +1443,7 @@ func _is_level_up_scene_open() -> bool:
 
 
 func _close_persistent_panels() -> void:
+	_close_boss_reward_history()
 	if package_ui != null:
 		package_ui.close_bag()
 	if attributes_panel != null:
@@ -1305,6 +1558,13 @@ func _get_runtime_stats_controller() -> StatsController:
 		return null
 
 	return player_build_proxy.get_stats_controller()
+
+
+func _get_inventory_stats_controller() -> StatsController:
+	var battle := _get_current_scene() as PlayScene
+	if is_instance_valid(battle) and is_instance_valid(battle.player) and is_instance_valid(battle.player.stats_controller):
+		return battle.player.stats_controller
+	return _get_runtime_stats_controller()
 
 
 func _get_runtime_skill_controller() -> SkillController:

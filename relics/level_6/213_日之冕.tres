@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="Relic" format=3 uid="uid://c2d8o7po8b7ay"]
+
+[ext_resource type="Script" uid="uid://bjrnbadrmbkbg" path="res://relic_effect/relic_effect.gd" id="1_y8nob"]
+[ext_resource type="Texture2D" uid="uid://cudwaxdmfvvq5" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1584.png" id="2_dqw4u"]
+[ext_resource type="Script" uid="uid://cddtxdxbmfw5r" path="res://custom_resource/relic.gd" id="3_krjvt"]
+[ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="4_n4yp8"]
+[ext_resource type="Resource" uid="uid://dxale3ttna2jk" path="res://relic_tags/火炎tag.tres" id="5_fhiot"]
+[ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="6_psjap"]
+[ext_resource type="Script" uid="uid://neet2irr2m2g" path="res://relic_effect/add_stats_effect.gd" id="7_stats"]
+[ext_resource type="Script" uid="uid://4jpjnif4k7sr" path="res://relic_effect/add_derived_stat_effect.gd" id="8_health"]
+[ext_resource type="Script" path="res://relic_effect/solar_bombardment_effect.gd" id="9_solar"]
+[ext_resource type="PackedScene" path="res://scenes/ability/manifest/solar_bombardment_manifest.tscn" id="10_manifest"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("7_stats")
+add_stats = {
+"intelligence": 5,
+"strength": 5
+}
+
+[sub_resource type="Resource" id="HealthLimit"]
+script = ExtResource("8_health")
+add_derived_stats = {
+"max_health": {
+"type": "percent",
+"value": 0.5
+}
+}
+
+[sub_resource type="Resource" id="SunStrike"]
+script = ExtResource("9_solar")
+manifest_scene = ExtResource("10_manifest")
+
+[resource]
+script = ExtResource("3_krjvt")
+relic_name = "日之冕"
+icon = ExtResource("2_dqw4u")
+tooltip = "生命上限提升 50%，{intelligence}+5，{strength}+5。
+升级：成功释放非基础攻击的{active_skill}时，太阳轰炸落在最近的敌人位置；没有敌人则落在自己脚下。对范围内敌人造成 50 + 2×{strength} + 2×{intelligence} 的{fire}伤害。留下持续 5 秒的领域：你和友方每秒恢复等于你{intelligence}的生命，敌人每秒受到等于你{strength}的{fire}伤害。"
+desc = "太阳将其光与热分享给所有一切"
+price = 6
+level = 6
+tags = Array[ExtResource("4_n4yp8")]([ExtResource("5_fhiot"), ExtResource("6_psjap")])
+id = "213"
+effects = Array[ExtResource("1_y8nob")]([SubResource("BaseStats"), SubResource("HealthLimit")])
+great_effects = Array[ExtResource("1_y8nob")]([SubResource("SunStrike")])
+metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

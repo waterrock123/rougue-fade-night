@@ -11,6 +11,8 @@ extends Resource
 @export var default_facing_left: bool = false
 @export var visual_scale: Vector2 = Vector2.ONE
 @export var visual_offset: Vector2 = Vector2.ZERO
+## 微调对话气泡的头顶锚点，单位为精灵本地像素。
+@export var bubble_head_offset: Vector2 = Vector2.ZERO
 @export var visual_z_index: int = 0
 
 

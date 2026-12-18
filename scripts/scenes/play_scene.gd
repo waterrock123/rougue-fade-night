@@ -6,10 +6,10 @@ const STATUS_UI_SCENE := preload("res://scenes/ui/status_ui.tscn")
 const TAG_EFFECT_DATABASE := preload("res://custom_resource/default_tag_effect_database.tres")
 const BATTLE_MESSAGE_LOG_SCENE := preload("res://scenes/ui/battle_message_log.tscn")
 const BATTLE_TARGET_INDICATOR_SCENE := preload("res://scenes/ui/battle_target_indicator_controller.tscn")
+const BATTLE_VITALS_CARD := preload("res://scripts/ui/battle_vitals_card.gd")
 const WASTELAND_RESISTANCE_STATUS := preload("res://status/wasteland_resistance.tres")
 const DARKNESS_OVERLAY_SHADER := preload("res://shaders/battle_darkness_overlay.gdshader")
 @export var screen_transition: ColorRect
-@export var player_health_bar: PlayerHealthBar
 @export var run_stats: RunStats
 ## 临时开关：如果某张地图模板导致 Godot 编辑器崩溃，可先关掉模板替换，退回场景内默认 BattleMap。
 @export var use_battle_map_templates: bool = true
@@ -37,6 +37,8 @@ var tag_effect_controller: TagEffectController
 var bounty_hint_label: Label
 var battle_message_log: BattleMessageLog
 var battle_target_indicator_controller: BattleTargetIndicatorController
+const BossView := preload("res://scripts/ui/boss_encounter_view.gd")
+var boss_view: BossView
 var has_active_bounty_hint: bool = false
 var terrain_effect_controller: TerrainEffectController
 var terrain_randomizer: BattleMapTerrainRandomizer
@@ -58,6 +60,7 @@ var battle_statistics_collector: BattleStatisticsCollector
 @onready var battle_map: BattleMap = $BattleMap
 @onready var spell_bar: SpellBar = $CanvasLayer/UI/SpellBar
 @onready var passive_skill_bar: PassiveSkillBar = $CanvasLayer/UI/PassiveSkillBar
+@onready var battle_vitals_card: BATTLE_VITALS_CARD = $CanvasLayer/UI/BattleVitalsCard
 @onready var consumable_container: ConsumableContainer = $CanvasLayer/UI/ConsumableContainer
 @onready var status_container: GridContainer = $CanvasLayer/UI/StatusContainer
 
@@ -81,12 +84,15 @@ func _ready() -> void:
 		_initialize_battle_tag_effect_controller()
 
 	_refresh_skill_ui()
+	battle_vitals_card.setup(player)
 	_refresh_consumable_ui()
 	_bind_player_status_ui()
 	_setup_battle_target_indicators()
 
 	if enemy_spawner != null and pending_battle_stats != null:
 		enemy_spawner.battle_stats = pending_battle_stats
+	if enemy_spawner != null:
+		enemy_spawner.boss_spawned.connect(_show_boss_encounter)
 
 	if player != null and not player.player_died.is_connected(_handle_game_over):
 		player.player_died.connect(_handle_game_over)
@@ -115,6 +121,21 @@ func _ready() -> void:
 	_initialize_battle_statistics()
 	EventBus.is_battle_active = true
 	EventBus.battle_started.emit()
+
+
+func _show_boss_encounter(enemy: Enemy) -> void:
+	if is_instance_valid(boss_view):
+		return
+	boss_view = BossView.new()
+	add_child(boss_view)
+	var speakers := []
+	if is_instance_valid(player) and player.character != null:
+		speakers.append({"character_id": str(player.character.id)})
+	boss_view.setup(enemy, enemy, BossView.DURATION, speakers, Time.get_ticks_usec())
+	boss_view.bind_single(self)
+	if is_instance_valid(battle_target_indicator_controller):
+		battle_target_indicator_controller.boss_view = boss_view
+		battle_target_indicator_controller.remaining_label.hide()
 
 
 func _initialize_map_tag_battle_rules() -> void:
@@ -306,7 +327,7 @@ func setup_battle_statistics(model: BattleStatisticsModel, details: Dictionary) 
 
 
 func _initialize_battle_statistics() -> void:
-	if battle_statistics_model == null or not OS.is_debug_build():
+	if battle_statistics_model == null:
 		return
 	var details: Dictionary = battle_statistics_details.duplicate(true)
 	var stats: BattleStats = pending_battle_stats if pending_battle_stats != null else enemy_spawner.battle_stats
@@ -320,8 +341,11 @@ func _initialize_battle_statistics() -> void:
 
 
 func _finish_battle_statistics(result: String) -> void:
-	if is_instance_valid(battle_statistics_collector):
+	# End points also call the normal completion path; commit the first result only.
+	if is_instance_valid(battle_statistics_collector) and battle_statistics_model.running:
 		battle_statistics_collector.finish(result)
+		if run_stats != null:
+			run_stats.adventure_record.record(battle_statistics_model)
 
 
 ## 只由正式Run的换场景流程启用，独立训练场/教学继续使用各自的临时构筑。
@@ -345,6 +369,11 @@ func prepare_resource_handoff() -> Dictionary:
 
 ## 只停战斗实体和刷怪，不暂停场景树，保证渐隐、UI和战后奖励仍会执行。
 func _begin_battle_resolution() -> void:
+	if is_instance_valid(boss_view):
+		boss_view.advance(0.0)
+		boss_view.hide()
+	if is_instance_valid(battle_vitals_card):
+		battle_vitals_card.alerts.finish()
 	EventBus.is_battle_active = false
 	if is_instance_valid(enemy_spawner):
 		enemy_spawner.set_process(false)

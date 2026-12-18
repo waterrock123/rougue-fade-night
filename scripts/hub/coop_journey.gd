@@ -83,6 +83,7 @@ func edit_bag(id: int, version: int, operation: String, index: int, other: int) 
 		if not member.skill_progression.move_equipped(index, other): return "无法调整技能位置"
 	else: reason = CoopRestTransactions.apply(member, operation, index, other)
 	if reason.is_empty():
+		member.deliver_vault_relics()
 		member.refresh_preview()
 		member.version += 1
 	return reason
@@ -152,6 +153,7 @@ func act(id: int, ticket: int, version: int, operation: String, index: int, othe
 		return ""
 	var reason: String = shared_inventory.transfer(member, operation, index, other) if operation in ["shared_put", "shared_take"] else CoopRestTransactions.apply(member, operation, index, other)
 	if reason.is_empty():
+		member.deliver_vault_relics()
 		member.refresh_preview()
 		member.version += 1
 	return reason
@@ -177,7 +179,9 @@ func _grant_team_rest_bonuses() -> void:
 				if effect == null or effect.get_script() == null: continue
 				if (effect.get_script() as Script).resource_path == "res://scripts/skill/passive_team_rest_refresh_effect.gd":
 					amount += clampi(int(effect.get("free_refreshes")), 1, 100)
-	for member: CoopRunMember in members.values(): member.add_shop_free_refreshes(amount)
+	for member: CoopRunMember in members.values():
+		member.add_shop_free_refreshes(amount)
+		member.grant_vault_rest_gold()
 
 
 func snapshot_for(id: int, message: String = "") -> Dictionary:
@@ -198,6 +202,7 @@ func snapshot_for(id: int, message: String = "") -> Dictionary:
 		"skills": member.skill_progression.snapshot(),
 		"stock": _slots(member.visible_stock()), "inventory": _slots(member.inventory.slots), "equipment": _slots(member.equipment.equip_slots),
 		"frozen": member.visible_frozen().duplicate(), "shop_level": member.shop.level,
+		"shopkeeper_name": member.shop.shopkeeper.name.left(64) if member.shop.shopkeeper != null else "",
 		"free_choice_count": member.free_choices.size(), "free_choice_level": member.free_choices[0]["level"] if not member.free_choices.is_empty() else -1,
 		"upgrade_slots": _upgrade_slots(upgrade),
 		"refresh_cost": member.refresh_price(), "free_refresh_count": member.free_refresh_count, "upgrade_cost": maxi(upgrade.upgrade_cost, 0) if upgrade != null else -1,

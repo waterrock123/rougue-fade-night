@@ -335,22 +335,32 @@ func _resolve_terrain_adjusted_delta(delta_position: Vector2, delta: float) -> V
 
 func _update_terrain_motion_velocity(desired_velocity: Vector2, delta: float) -> Vector2:
 	var profile: Dictionary = get_terrain_motion_profile()
-	var acceleration_multiplier: float = float(profile.get("acceleration_multiplier", 1.0))
-	var friction_multiplier: float = float(profile.get("friction_multiplier", 1.0))
-	var turn_control_multiplier: float = float(profile.get("turn_control_multiplier", 1.0))
-	var speed_reference: float = max(max(desired_velocity.length(), terrain_motion_velocity.length()), max(terrain_min_speed_reference, 1.0))
+	return step_terrain_velocity(
+		terrain_motion_velocity, desired_velocity, delta,
+		float(profile.get("acceleration_multiplier", 1.0)),
+		float(profile.get("friction_multiplier", 1.0)),
+		float(profile.get("turn_control_multiplier", 1.0)),
+		terrain_acceleration_rate, terrain_friction_rate, terrain_min_speed_reference
+	)
 
+
+static func step_terrain_velocity(
+	current_velocity: Vector2, desired_velocity: Vector2, delta: float,
+	acceleration_multiplier: float, friction_multiplier: float, turn_control_multiplier: float,
+	acceleration_rate: float = 18.0, friction_rate: float = 20.0, min_speed_reference: float = 24.0
+) -> Vector2:
+	var speed_reference: float = max(max(desired_velocity.length(), current_velocity.length()), max(min_speed_reference, 1.0))
 	if desired_velocity.length_squared() <= 0.000001:
-		var friction_delta: float = speed_reference * max(terrain_friction_rate, 0.0) * friction_multiplier * delta
-		return terrain_motion_velocity.move_toward(Vector2.ZERO, friction_delta)
+		var friction_delta: float = speed_reference * max(friction_rate, 0.0) * friction_multiplier * delta
+		return current_velocity.move_toward(Vector2.ZERO, friction_delta)
 
-	var target_velocity: Vector2 = _apply_terrain_turn_control(desired_velocity, turn_control_multiplier)
-	var acceleration_delta: float = speed_reference * max(terrain_acceleration_rate, 0.0) * acceleration_multiplier * delta
-	return terrain_motion_velocity.move_toward(target_velocity, acceleration_delta)
+	var target_velocity: Vector2 = _apply_terrain_turn_control(current_velocity, desired_velocity, turn_control_multiplier)
+	var acceleration_delta: float = speed_reference * max(acceleration_rate, 0.0) * acceleration_multiplier * delta
+	return current_velocity.move_toward(target_velocity, acceleration_delta)
 
 
-func _apply_terrain_turn_control(desired_velocity: Vector2, turn_control_multiplier: float) -> Vector2:
-	if terrain_motion_velocity.length_squared() <= 0.000001:
+static func _apply_terrain_turn_control(current_velocity: Vector2, desired_velocity: Vector2, turn_control_multiplier: float) -> Vector2:
+	if current_velocity.length_squared() <= 0.000001:
 		return desired_velocity
 	if desired_velocity.length_squared() <= 0.000001:
 		return desired_velocity
@@ -359,7 +369,7 @@ func _apply_terrain_turn_control(desired_velocity: Vector2, turn_control_multipl
 	if safe_turn_control >= 0.999:
 		return desired_velocity
 
-	var current_angle: float = terrain_motion_velocity.angle()
+	var current_angle: float = current_velocity.angle()
 	var desired_angle: float = desired_velocity.angle()
 	var limited_angle: float = lerp_angle(current_angle, desired_angle, safe_turn_control)
 	return Vector2.RIGHT.rotated(limited_angle) * desired_velocity.length()
@@ -599,7 +609,7 @@ func show_damage_popup(damage_data: DamageData):
 		if damage_data.is_crit:
 			text_color = crit_damage_text_color
 
-	FloatText.show_damage_text(str(int(damage_data.get_display_damage())), spawn_position, text_color)
+	FloatText.show_damage_text(str(int(damage_data.get_display_damage())), spawn_position, text_color, null, damage_data.is_crit)
 
 
 func show_heal_popup(heal_amount: float, text_color: Color = Color.TRANSPARENT) -> void:

@@ -11,9 +11,9 @@ func push(data: Dictionary, players: Dictionary, enemies: Dictionary) -> void:
 	for id: int in data:
 		var target: Node2D = players.get(id) as Node2D if id >= 0 else enemies.get(-id - 1) as Node2D
 		if not is_instance_valid(target): continue
-		for index: int in range(2):
+		for index: int in range(7):
 			if not (int(data[id]) & (1 << index)): continue
-			var effect: String = "burning" if index == 0 else "root_snare"
+			var effect: String = ["burning", "root_snare", "divine_shield", "spell_charge", "poisoned", "freeze_shell", "bleeding"][index]
 			if not PixelfxLibrary.enabled(effect): continue
 			var key: String = "%d_%s" % [id, effect]
 			keep[key] = true
@@ -24,7 +24,9 @@ func push(data: Dictionary, players: Dictionary, enemies: Dictionary) -> void:
 			views[key] = visual
 	for key: String in views.keys():
 		if not keep.has(key):
-			if is_instance_valid(views[key]): views[key].queue_free()
+			if is_instance_valid(views[key]):
+				if key.ends_with("_freeze_shell") and views[key].has_method("finish_vfx"): views[key].finish_vfx()
+				else: views[key].queue_free()
 			views.erase(key)
 
 

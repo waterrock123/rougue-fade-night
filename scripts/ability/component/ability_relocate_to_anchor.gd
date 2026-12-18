@@ -72,12 +72,16 @@ func _reappear() -> void:
 
 func _safe_for_action(context: AbilityContext, point: Vector2) -> bool:
 	if context.anchor_move_receiver.is_null(): return is_candidate_safe(context.caster, point)
-	if context.encounter_map == null or not context.encounter_map.is_world_position_in_playable_region(point, clearance_cells): return false
-	if context.caster.global_position.distance_to(point) < minimum_relocation_distance: return false
 	if not context.target_candidates_provider.is_valid(): return false
-	for target: Entity in context.target_candidates_provider.call():
-		if is_instance_valid(target) and not target.is_dead and target.global_position.distance_to(point) < minimum_player_distance: return false
-	return is_footprint_clear(context.caster, point)
+	return is_authority_candidate_safe(context.caster, context.encounter_map, context.target_candidates_provider.call(), point, minimum_player_distance)
+
+
+func is_authority_candidate_safe(caster: Entity, map: BattleMap, players: Array, point: Vector2, min_player_gap: float) -> bool:
+	if map == null or not map.is_world_position_in_playable_region(point, clearance_cells): return false
+	if caster.global_position.distance_to(point) < minimum_relocation_distance: return false
+	for target: Entity in players:
+		if is_instance_valid(target) and not target.is_dead and target.global_position.distance_to(point) < min_player_gap: return false
+	return is_footprint_clear(caster, point)
 
 
 func is_candidate_safe(caster: Entity, point: Vector2) -> bool:

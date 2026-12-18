@@ -11,6 +11,7 @@ func _run() -> void:
 	_check_basic_sounds()
 	_check_bag_entry_layer()
 	await _check_shared_views()
+	_check_reward_character_previews()
 	_check(checks >= 90, "专项必须完整执行，脚本中断不能算通过")
 	resources.clear()
 	print("联机原生UI与开局选择检查：%d项，失败%d项。" % [checks, failures])
@@ -212,6 +213,33 @@ func _check_reward_summary(panel: Control) -> void:
 	_check(grid.get_child(0).get_script().resource_path == "res://scripts/level_up/spell_ui.gd" and grid.get_child(0).get("skill_entry") != null, "复用原SpellUI显示基础攻击及其tooltip入口")
 	_check((scene.get_node("HBoxContainer2/RefreshButton") as Button).disabled, "刷新次数0时按钮禁用但仍显示")
 	_check(attributes.get_global_rect().end.x < scene.get_node("SkillContainer").get_global_rect().position.x, "属性面板不与技能展示重叠")
+	var preview: Control = scene.get_node("CharacterPreview")
+	var preview_rect: Rect2 = preview.get_global_rect()
+	_check(preview.visible and (preview.get_node("IdleSprite") as AnimatedSprite2D).is_playing(), "联机奖励展示本地角色的待机动作")
+	_check(preview_rect.position.x >= attributes.get_global_rect().end.x and preview_rect.end.x <= grid.get_global_rect().position.x, "待机展示位于属性与主动技能之间")
+	var refresh_rect: Rect2 = scene.get_node("HBoxContainer2").get_global_rect()
+	var passive_rect: Rect2 = scene.get_node("SkillContainer/HBoxContainer/PassiveSkill/GridContainer").get_global_rect()
+	var cards_rect: Rect2 = scene.get_node("MarginContainer/HBoxContainer").get_global_rect()
+	var details_rect: Rect2 = scene.get_node("Panel/DetailPaper").get_global_rect()
+	_check(refresh_rect.end.y <= scene.get_node("SkillsPaper").get_global_rect().position.y, "刷新条在已学技能上方")
+	_check(refresh_rect.position.x >= passive_rect.position.x and refresh_rect.size.y <= 46.0, "刷新条紧凑靠右")
+	_check(cards_rect.end.y < details_rect.position.y and details_rect.end.y <= 1080.0, "五张奖励与底部详情各自独立")
+	_check((scene.get_node("Panel/TooltipLabel") as RichTextLabel).scroll_active, "完整奖励描述可滚动查看")
+
+
+func _check_reward_character_previews() -> void:
+	var scene: Control = CoopSceneVisual.create("res://scenes/ability/level_up_controller.tscn")
+	var preview: Control = scene.get_node("CharacterPreview")
+	var sprite: AnimatedSprite2D = preview.get_node("IdleSprite")
+	for key: String in ["warrior", "scount", "wizard"]:
+		var character: Resource = CoopLobbyRules.get_character(key)
+		RewardCharacterPreview.apply(preview, character)
+		_check(preview.visible and sprite.animation == &"idle" and sprite.is_playing(), "角色待机动画：" + key)
+		_check(preview.get_node("CharacterName").text == character.get("character_name"), "展示当前角色的名字：" + key)
+		_check(sprite.sprite_frames == character.get("visual_data").get("sprite_frames"), "复用角色原始动画资源：" + key)
+	RewardCharacterPreview.apply(preview, null)
+	_check(not preview.visible and not sprite.is_playing(), "缺少角色时安全隐藏待机展示")
+	scene.free()
 
 
 func _check_shop_geometry(panel: Control) -> void:

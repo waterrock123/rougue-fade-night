@@ -63,6 +63,8 @@ func _check_hud() -> void:
 	_check(attack.get_script() == null and attack.get_signal_connection_list("pressed").is_empty(), "技能按钮不会调用单人全局施法")
 	_check(attack.shortcut == null and attack.mouse_filter == Control.MOUSE_FILTER_STOP, "技能点击走本地命令信号，不携带单人快捷键")
 	_check(attack.get_signal_connection_list("button_down").size() == 1 and attack.get_signal_connection_list("button_up").size() == 1, "技能按下与松开各只有一个命令出口")
+	var warrior: Resource = CoopLobbyRules.get_character("warrior")
+	_check(warrior != null and warrior.background is Texture2D and warrior.background.resource_path.ends_with("战狂背景.png"), "战狂选人使用原始背景纹理")
 	_check_hud_values(hud, local_bar, team_bar, attack)
 	_check_extra_skill_slots(hud)
 	_check(str(hud.call("action_label", &"ability_1")) == (attack.get_node("KeybindLabel") as Label).text, "技能栏按键来自当前InputMap，不硬编码左键或数字键")
@@ -85,6 +87,7 @@ func _check_hud_values(hud: Control, local_bar: TextureProgressBar, team_bar: Te
 	_check((team_bar.get_node("Label") as Label).text == "30/60", "队友血条独立读取房主生命上限")
 	_check((hud.get_node("%LocalName") as Label).text == "队友 · 你", "本机名字按peerID展示")
 	_check(is_equal_approx((attack.get_node("TextureProgressBar") as TextureProgressBar).value, 0.15), "本机冷却读取自己的房主数据")
+	_check(attack.get_node("TextureProgressBar").visible and attack.get_node("CooldownLabel").visible, "冷却扇区和居中数字同时可见")
 	_check((hud.get_node("%Goal") as Label).text.contains("2 / 3"), "目标显示存活敌人数")
 	_check(not (hud.get_node("%InfoPanel") as Control).visible, "测试说明默认收起")
 	var button: Button = hud.get_node("%HelpButton") as Button
@@ -100,6 +103,7 @@ func _check_hud_values(hud: Control, local_bar: TextureProgressBar, team_bar: Te
 	_check((hud.get_node("%ResultPanel") as Control).visible and not (hud.get_node("%DownedNotice") as Control).visible, "结算覆盖等待提示")
 	hud.call("refresh_data", {1: 30.0, 22: 30.0}, {}, {1: 0.0, 22: 0.0}, "", 1, members)
 	_check(not (hud.get_node("%ResultPanel") as Control).visible and (local_bar.get_node("Label") as Label).text == "30/60", "重进后不残留上次结算和生命")
+	_check(not attack.get_node("TextureProgressBar").visible, "就绪时不显示冷却遮罩")
 
 
 ## 读取实际贴图能量条数字，不依赖被隐藏的占位ProgressBar取值范围。
@@ -126,11 +130,11 @@ func _check_extra_skill_slots(hud: Control) -> void:
 	runtime.begin([1], {1: {0: &"magic_missiles", 1: &"fireball", 2: &"shield_spell", 3: &"haste_spell"}})
 	hud.call("refresh_loadout", runtime.snapshot(), 1, false)
 	var rows: Dictionary = hud.get("extra_slots")
-	_check(rows[2]["host"].visible and rows[3]["host"].visible and not rows[4]["host"].visible, "新取得技能显示对应槽，空槽隐藏")
+	_check(rows[2]["host"].visible and rows[3]["host"].visible and rows[4]["host"].visible and not rows[5]["host"].visible, "常规五格固定，未使用的扩展格隐藏")
 	var button: TextureButton = rows[2]["button"]
 	_check((button.get_node("KeybindLabel") as Label).text == str(hud.call("action_label", &"ability_3")), "额外技能使用对应槽的InputMap按键")
 	_check(button.get_meta("skill_id") == &"shield_spell" and rows[2]["title"].text == "护盾术", "额外技能图标及名称使用实际配置")
 	_check(hud.call("blocks_pointer", rows[2]["host"].get_global_rect().get_center()), "额外槽位不会穿透鼠标点击到战场")
 	runtime.begin([1], {1: {0: &"magic_missiles"}})
 	hud.call("refresh_loadout", runtime.snapshot(), 1, false)
-	_check(not rows[2]["host"].visible and not rows[3]["host"].visible, "卸下携带后原栏位消失")
+	_check(rows[2]["host"].visible and rows[2]["button"].disabled and not rows[2]["button"].get_node("MarginContainer/TextureRect").visible, "卸下后保留不可点击的空槽外观")

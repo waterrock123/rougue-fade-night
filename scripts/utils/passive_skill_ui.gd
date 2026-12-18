@@ -38,6 +38,12 @@ func _make_custom_tooltip(_for_text: String) -> Object:
 	return tooltip
 
 
+func apply_pack_style() -> void:
+	var panel := $Panel as Panel
+	TravelerPackStyle.apply_skill_tile(panel, skill_entry != null and skill_entry.skill_data != null)
+	modulate.a = 1.0
+
+
 func _set_child_mouse_filter_ignore(root: Node) -> void:
 	for child in root.get_children():
 		if child is Control:

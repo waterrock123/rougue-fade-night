@@ -3,12 +3,20 @@
 [ext_resource type="Script" path="res://scripts/status/status_data.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/status/status_effect.gd" id="2"]
 [ext_resource type="Script" path="res://scripts/status/status_periodic_damage_effect.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/status/pixelfx_status_effect.gd" id="Vfx"]
+[ext_resource type="PackedScene" path="res://scenes/entity_aura_vfx/pixelfx_poisoned.tscn" id="VfxScene"]
 
 [sub_resource type="Resource" id="Resource_poison_tick"]
 script = ExtResource("3")
 damage_per_tick = 1.0
 tick_interval = 1.0
 damage_types = Array[int]([5])
+
+[sub_resource type="Resource" id="PoisonVisual"]
+script = ExtResource("Vfx")
+vfx_scene = ExtResource("VfxScene")
+attach_to_anchor = false
+play_end_before_remove = false
 
 [resource]
 script = ExtResource("1")
@@ -19,4 +27,4 @@ polarity = 2
 duration = 8.0
 max_stacks = 100
 stack_mode = 1
-effects = Array[ExtResource("2")]([SubResource("Resource_poison_tick")])
+effects = Array[ExtResource("2")]([SubResource("Resource_poison_tick"), SubResource("PoisonVisual")])

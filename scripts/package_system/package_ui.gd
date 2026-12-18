@@ -1,12 +1,18 @@
 class_name PackageUI
 extends Control
 
-@onready var bag_slot_container: GridContainer = $PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer
+const BAG_BUTTON_SCENE := preload("res://scenes/package/slot_button.tscn")
+const EQUIPMENT_BUTTON_SCENE := preload("res://scenes/package/equipment_button.tscn")
+const EQUIPMENT_ROW_WIDTH := 676.0
+const Feedback := preload("res://scripts/ui/item_action_feedback.gd")
+
+@onready var bag_slot_container: GridContainer = $PanelContainer/MarginContainer/VBoxContainer/BagScroll/BagSlotContainer
 @onready var relic_container: HBoxContainer = $PanelContainer/MarginContainer/VBoxContainer/RelicContainer
 @onready var locked_item_tip_label: Label = %TooltipLabel
 
-@onready var bag_slots: Array = $PanelContainer/MarginContainer/VBoxContainer/BagSlotContainer.get_children()
-@onready var equipment_slots: Array = $PanelContainer/MarginContainer/VBoxContainer/RelicContainer.get_children()
+@onready var bag_slots: Array = bag_slot_container.get_children()
+@onready var equipment_slots: Array = relic_container.get_children()
+@onready var bag_capacity_label: Label = %BagCapacity
 
 # 背包库存数据
 @export var bag_inventory: Inventory
@@ -24,16 +30,24 @@ var run_stats: RunStats
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	connect_signal()
+	EventBus.relic_added.connect(_on_item_added)
+	EventBus.relic_merged_to_levelup.connect(_highlight_item.bind(true), CONNECT_DEFERRED)
 	close_bag()
 
-	for i in range(bag_slots.size()):
-		var slot_button = bag_slots[i]
-		slot_button.slot_index = i
 
-	for i in range(equipment_slots.size()):
-		var equipment_button = equipment_slots[i]
-		equipment_button.slot_index = i
+func _on_item_added(item: Relic, receiver: PlayerBuild) -> void:
+	if is_visible_in_tree() and receiver != null and receiver.player_inventory == bag_inventory:
+		_highlight_item.call_deferred(item, false)
 
+
+# 等背包和穿戴栏都刷新后按实例定位，合成消耗掉的材料不再提示。
+func _highlight_item(item: Relic, upgraded: bool) -> void:
+	if item == null or not is_visible_in_tree():
+		return
+	for button in equipment_slots + bag_slots:
+		if _get_slot_button_relic(button) == item:
+			Feedback.flash(button, upgraded)
+			return
 
 func set_player_equipment(player_equipment: Equipment):
 	equipment_inventory = player_equipment
@@ -49,13 +63,30 @@ func set_player_inventory(player_inventory: Inventory):
 
 # 连接背包和装备栏按钮的左右键信号。
 func connect_signal():
-	for slot_button in bag_slots:
-		slot_button.mouse_button_left_press.connect(on_mouse_left_slot_button.bind(slot_button))
-		slot_button.mouse_button_right_press.connect(on_mouse_right_bag_slot_button.bind(slot_button))
+	for index: int in range(bag_slots.size()):
+		_connect_slot_button(bag_slots[index], index, false)
+	for index: int in range(equipment_slots.size()):
+		_connect_slot_button(equipment_slots[index], index, true)
 
-	for equipment_button in equipment_slots:
-		equipment_button.mouse_button_left_press.connect(on_mouse_left_slot_button.bind(equipment_button))
-		equipment_button.mouse_button_right_press.connect(on_mouse_right_equipment_slot_button.bind(equipment_button))
+
+func _connect_slot_button(button: Button, index: int, is_equipment: bool) -> void:
+	button.set("slot_index", index)
+	button.connect("mouse_button_left_press", on_mouse_left_slot_button.bind(button))
+	var right_click: Callable = on_mouse_right_equipment_slot_button if is_equipment else on_mouse_right_bag_slot_button
+	button.connect("mouse_button_right_press", right_click.bind(button))
+
+
+func _resize_slot_buttons(buttons: Array, container: Container, count: int, is_equipment: bool) -> void:
+	var packed: PackedScene = EQUIPMENT_BUTTON_SCENE if is_equipment else BAG_BUTTON_SCENE
+	while buttons.size() > count:
+		var extra: Button = buttons.pop_back()
+		container.remove_child(extra)
+		extra.queue_free()
+	while buttons.size() < count:
+		var added: Button = packed.instantiate() as Button
+		container.add_child(added)
+		_connect_slot_button(added, buttons.size(), is_equipment)
+		buttons.append(added)
 
 
 func open_bag(player_inventroy: Inventory, player_equipment: Equipment):
@@ -127,10 +158,14 @@ func equipment_update():
 	if equipment_inventory == null:
 		return
 
-	if equipment_inventory.equip_slots.size() != equipment_slots.size():
-		return
+	_resize_slot_buttons(equipment_slots, relic_container, equipment_inventory.equip_slots.size(), true)
+	var separation: int = 8 if equipment_slots.size() > 7 else 10
+	relic_container.add_theme_constant_override("separation", separation)
+	var slot_width: float = minf(TravelerPackStyle.SLOT_SIDE, floorf((EQUIPMENT_ROW_WIDTH - separation * (equipment_slots.size() - 1)) / maxi(1, equipment_slots.size())))
 
 	for i in range(equipment_slots.size()):
+		equipment_slots[i].equipment_inventory = equipment_inventory
+		equipment_slots[i].custom_minimum_size.x = slot_width
 		var equipment_slot: Slot = equipment_inventory.equip_slots[i]
 		if !equipment_slot:
 			_clear_slot_button(equipment_slots[i])
@@ -146,6 +181,7 @@ func equipment_update():
 			equipment_slots[i].insert(relic_ui)
 
 		relic_ui.slot_ = equipment_slot
+		TravelerPackStyle.fit_relic(relic_ui, slot_width)
 		relic_ui.slot_relic_update()
 
 
@@ -154,10 +190,11 @@ func bag_update():
 	if bag_inventory == null:
 		return
 
-	if bag_inventory.slots.size() != bag_slots.size():
-		return
+	_resize_slot_buttons(bag_slots, bag_slot_container, bag_inventory.slots.size(), false)
 
+	var used_slots := 0
 	for i in range(bag_slots.size()):
+		bag_slots[i].slot_inventory = bag_inventory
 		var inventory_slot: Slot = bag_inventory.slots[i]
 		if inventory_slot != null and bag_slots[i].has_method("set_locked_state"):
 			bag_slots[i].set_locked_state(bag_inventory.is_slot_locked_for_use(i))
@@ -169,6 +206,7 @@ func bag_update():
 		if !inventory_slot.item:
 			_clear_slot_button(bag_slots[i])
 			continue
+		used_slots += 1
 
 		var relic_ui: RelicUI = bag_slots[i].slot_button_slot_relic
 		if !relic_ui:
@@ -176,8 +214,10 @@ func bag_update():
 			bag_slots[i].insert(relic_ui)
 
 		relic_ui.slot_ = inventory_slot
+		TravelerPackStyle.fit_relic(relic_ui, TravelerPackStyle.SLOT_SIDE)
 		relic_ui.slot_relic_update()
 
+	bag_capacity_label.text = "%d / %d" % [used_slots, bag_slots.size()]
 	_refresh_locked_item_tip()
 
 
@@ -223,6 +263,7 @@ func on_mouse_right_bag_slot_button(slot_button):
 
 	var relic_ui = slot_button.take_relic()
 	empty_equipment_slot.insert(relic_ui)
+	Feedback.flash(empty_equipment_slot)
 
 
 # 右键装备栏格子：自动卸装到背包中索引最小的空位。
@@ -240,6 +281,7 @@ func on_mouse_right_equipment_slot_button(slot_button):
 
 	var relic_ui = slot_button.take_relic()
 	empty_bag_slot.insert(relic_ui)
+	Feedback.flash(empty_bag_slot)
 
 
 # 查找一组格子中索引最小且为空的那个格子。
@@ -275,6 +317,7 @@ func insert_relic_in_slot(slot_button):
 	mouse_relic = null
 	mouse_relic_source_is_equipment = false
 	slot_button.insert(relic_)
+	Feedback.flash(slot_button)
 
 
 # 交换目标格子中的物品和鼠标上的物品。
@@ -292,6 +335,7 @@ func relic_follow_mouse():
 	if !mouse_relic:
 		return
 
+	mouse_relic.scale = Vector2.ONE
 	mouse_relic.global_position = get_global_mouse_position()
 
 

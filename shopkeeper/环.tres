@@ -23,6 +23,7 @@
 [ext_resource type="Resource" uid="uid://b60x57pftaemg" path="res://relics/level_4/029_纸：心理学.tres" id="15_akun5"]
 [ext_resource type="Resource" uid="uid://b52xfrprpj0xf" path="res://relics/level_4/038_玉箸.tres" id="16_w405u"]
 [ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="18_tyyc0"]
+[ext_resource type="Texture2D" uid="uid://chav10a0svtbk" path="res://assets/商人立绘/shop_portraits_pixel.png" id="99_pixel_portraits"]
 
 [sub_resource type="Resource" id="Resource_bkrw4"]
 script = ExtResource("1_3qq7e")
@@ -44,6 +45,11 @@ script = ExtResource("1_3qq7e")
 lines = Array[String](["又收集了一个梦，希望它不要太早破碎。", "各取所需，平等的交易。", "想要我的火么？什么，不想？好吧，给你金币，没有情调的家伙。"])
 metadata/_custom_type_script = "uid://2d8755uj7qel"
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_shop_portrait"]
+atlas = ExtResource("99_pixel_portraits")
+region = Rect2(627, 0, 627, 627)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_002qs"]
 atlas = ExtResource("4_bkrw4")
 region = Rect2(0, 168.15549, 1079, 1273.8887)
@@ -52,6 +58,8 @@ region = Rect2(0, 168.15549, 1079, 1273.8887)
 script = ExtResource("2_3qq7e")
 name = "环"
 texture = SubResource("AtlasTexture_002qs")
+shop_portrait = SubResource("AtlasTexture_shop_portrait")
+shop_portrait_backdrop = Color(0.24, 0.18, 0.29, 1)
 havetag = Array[ExtResource("18_tyyc0")]([ExtResource("3_a37mm"), ExtResource("4_oviye"), ExtResource("5_fbfiw")])
 shop_desc = "奇怪的紫发女子笑了笑，似乎早预料到你回来
 “我可是在这里等待好久了。”"

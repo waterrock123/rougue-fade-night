@@ -1,0 +1,111 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"animation": "active",
+			"count": 32.0,
+			"divisor": 2.0,
+			"duration": 1.6,
+			"end": 1.6,
+			"export_ms": 393,
+			"fade": 1.0,
+			"frame_size": [
+				36,
+				32
+			],
+			"id": "status/poisoned",
+			"key": "poisoned",
+			"loop": true,
+			"palette": [
+				"#0e1d14",
+				"#173320",
+				"#23552e",
+				"#318232",
+				"#55b92f",
+				"#8eea3f",
+				"#cfff63",
+				"#f6ffc2"
+			],
+			"pivot": [
+				18.0,
+				27.0
+			],
+			"seed": 5,
+			"sheet_sha256": "3d9cd7db94e64a21e4304a0166316d94e7bcc275e93dd53261259cda351a9f2e"
+		},
+		{
+			"count": 81.0,
+			"divisor": 2.0,
+			"duration": 4.0,
+			"end": 4.0,
+			"export_ms": 4174,
+			"fade": 0.95,
+			"frame_size": [
+				88,
+				64
+			],
+			"id": "ice/freeze",
+			"key": "freeze_shell",
+			"palette": [
+				"#151a3d",
+				"#212f6b",
+				"#2c58aa",
+				"#3a8bd8",
+				"#62c8f4",
+				"#a6ecff",
+				"#dcfbff",
+				"#ffffff"
+			],
+			"pivot": [
+				44.0,
+				54.0
+			],
+			"seed": 5,
+			"sheet_sha256": "c2bb5bed59f5263205afe7092ddd472a5fd41b88bc24b57049a0d15d8fd4046f"
+		},
+		{
+			"count": 10.0,
+			"divisor": 2.0,
+			"duration": 0.28,
+			"end": 1.0,
+			"export_ms": 3858,
+			"fade": 0.65,
+			"frame_size": [
+				120,
+				132
+			],
+			"id": "lightning/lightning-strike",
+			"key": "paralysis_strike",
+			"palette": [
+				"#120a33",
+				"#2a1b78",
+				"#4630c0",
+				"#5a62f0",
+				"#58a6ff",
+				"#9ed8ff",
+				"#e4f6ff",
+				"#ffffff"
+			],
+			"pivot": [
+				60.0,
+				114.0
+			],
+			"seed": 5,
+			"sheet_sha256": "4baa4cb9b0e03e21471cf3a62b646613c8ff274d11e6567eb97fae6699689fcd",
+			"start": 0.76
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

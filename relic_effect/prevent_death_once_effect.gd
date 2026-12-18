@@ -58,3 +58,7 @@ func _prevent_death(context: RelicContext) -> void:
 	if entity.stats_controller != null:
 		entity.stats_controller.current_health = 0.0
 	entity.apply_heal(maxf(entity.get_runtime_max_health() * health_fraction, 1.0))
+	# 原代价和生命恢复结算成功后才播放装饰，不等待动画或添加无敌。
+	if entity.current_health > 0.0:
+		PixelfxFeedbackVisual.revive(entity)
+		EventBus.combat_item_triggered.emit(entity, context.own_relic)

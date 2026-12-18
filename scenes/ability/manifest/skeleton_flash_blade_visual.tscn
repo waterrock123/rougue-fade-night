@@ -1,0 +1,17 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/ability/manifest/animated_ability_manifest.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://sprite_frames/pixelfx_hit_spark.tres" id="2"]
+[ext_resource type="Shader" path="res://shaders/skeleton_blade.gdshader" id="3"]
+[sub_resource type="ShaderMaterial" id="Blade"]
+shader = ExtResource("3")
+intensity = 1.2
+[node name="SkeletonFlashBladeVisual" type="Node2D"]
+script = ExtResource("1")
+playback_seconds = 0.35
+z_index = 5
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+sprite_frames = ExtResource("2")
+centered = false
+position = Vector2(-22, -20)
+material = SubResource("Blade")

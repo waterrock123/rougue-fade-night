@@ -1,10 +1,7 @@
 class_name SkillOverviewPanel
 extends PanelContainer
 
-const SKILL_SLOT_SCENE := preload("res://scenes/ui/passive_skill_ui.tscn")
 const LOADOUT_SLOT_SCENE := preload("res://scenes/ui/skill_loadout_slot.tscn")
-
-@export var empty_passive_slot_count: int = 4
 
 @onready var carried_skill_container: HBoxContainer = %CarriedSkillContainer
 @onready var uncarried_skill_container: HBoxContainer = %UncarriedSkillContainer
@@ -73,14 +70,14 @@ func _refresh_active_loadout() -> void:
 
 	for entry: SkillEntry in carried_entries:
 		var locked: bool = entry.is_temporary or _is_basic_attack(entry)
-		_add_loadout_slot(carried_skill_container, entry, true, locked)
+		_add_loadout_slot(carried_skill_container, entry, true, locked, carried_skill_container.get_child_count() + 1)
 
 	var carried_slot_limit: int = player_build.get_active_skill_equipped_limit() + 1
 	while carried_skill_container.get_child_count() < carried_slot_limit:
-		_add_loadout_slot(carried_skill_container, null, true, false)
+		_add_loadout_slot(carried_skill_container, null, true, false, carried_skill_container.get_child_count() + 1)
 
-	for entry: SkillEntry in uncarried_entries:
-		_add_loadout_slot(uncarried_skill_container, entry, false, false)
+	var reserve_limit := maxi(0, player_build.get_active_skill_owned_limit() - player_build.get_active_skill_equipped_limit())
+	_add_side_row(uncarried_skill_container, uncarried_entries, reserve_limit, false)
 
 
 func _refresh_passive_skills() -> void:
@@ -88,26 +85,31 @@ func _refresh_passive_skills() -> void:
 		return
 	_clear_container(passive_container)
 
-	var entries: Array[SkillEntry] = []
-	if player_build != null:
-		entries = player_build.owned_passive_skills
-	var slot_count: int = max(empty_passive_slot_count, entries.size())
-	for index in range(slot_count):
-		var slot_ui := SKILL_SLOT_SCENE.instantiate() as PassiveSkillUI
-		passive_container.add_child(slot_ui)
+	if player_build == null:
+		return
+	_add_side_row(passive_container, player_build.owned_passive_skills, player_build.get_passive_skill_limit(), true)
+
+
+func _add_side_row(container: HBoxContainer, entries: Array[SkillEntry], capacity: int, passive: bool) -> void:
+	# Unequipping can temporarily leave more skills in reserve than the default spare slots.
+	var available := maxi(entries.size(), capacity)
+	for index in range(TravelerPackStyle.visible_side_slots(capacity, entries.size())):
 		var entry: SkillEntry = entries[index] if index < entries.size() else null
-		slot_ui.setup(entry)
+		_add_loadout_slot(container, entry, false, false, 0, index >= available, passive)
 
 
 func _add_loadout_slot(
 	container: HBoxContainer,
 	entry: SkillEntry,
 	target_is_equipped: bool,
-	locked: bool
+	locked: bool,
+	number: int = 0,
+	unavailable: bool = false,
+	passive: bool = false
 ) -> void:
 	var slot := LOADOUT_SLOT_SCENE.instantiate() as SkillLoadoutSlot
 	container.add_child(slot)
-	slot.setup(entry, target_is_equipped, locked)
+	slot.setup(entry, target_is_equipped, locked, number, unavailable, passive)
 	slot.toggle_requested.connect(_on_skill_toggle_requested)
 	slot.drop_requested.connect(_on_skill_drop_requested)
 

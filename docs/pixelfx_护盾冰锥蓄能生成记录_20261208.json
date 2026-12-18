@@ -1,0 +1,113 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"animation": "active",
+			"count": 32.0,
+			"divisor": 2.0,
+			"duration": 2.4,
+			"end": 2.4,
+			"export_ms": 2685,
+			"fade": 1.0,
+			"frame_size": [
+				44,
+				42
+			],
+			"id": "holy/divine-shield",
+			"key": "divine_shield",
+			"loop": true,
+			"palette": [
+				"#3b1d2a",
+				"#7a3a2c",
+				"#c4652e",
+				"#f0a040",
+				"#ffd25e",
+				"#fff0a0",
+				"#fffbe0",
+				"#ffffff"
+			],
+			"pivot": [
+				22.0,
+				34.0
+			],
+			"seed": 8,
+			"sheet_sha256": "4688d5ad583a1e9661e44b0f76396bd6fb87eae82aca52aff0d8c0a2b0b17703"
+		},
+		{
+			"count": 16.0,
+			"divisor": 2.0,
+			"duration": 0.8,
+			"end": 0.8,
+			"export_ms": 799,
+			"fade": 1.0,
+			"frame_size": [
+				88,
+				32
+			],
+			"id": "ice/ice-lance",
+			"key": "ice_lance",
+			"loop": true,
+			"palette": [
+				"#151a3d",
+				"#212f6b",
+				"#2c58aa",
+				"#3a8bd8",
+				"#62c8f4",
+				"#a6ecff",
+				"#dcfbff",
+				"#ffffff"
+			],
+			"pivot": [
+				73.0,
+				16.0
+			],
+			"seed": 13,
+			"sheet_sha256": "69c8f3973cc6c31e433aee547fec3d48b5814f7594f7433a5ed153311c6db217"
+		},
+		{
+			"animation": "active",
+			"count": 32.0,
+			"divisor": 2.0,
+			"duration": 1.6,
+			"end": 1.6,
+			"export_ms": 1336,
+			"fade": 1.0,
+			"frame_size": [
+				60,
+				43
+			],
+			"id": "arcane/spell-charge",
+			"key": "spell_charge",
+			"loop": true,
+			"palette": [
+				"#140a26",
+				"#2b1252",
+				"#481c88",
+				"#6b2cc0",
+				"#9a48ec",
+				"#c684ff",
+				"#ecc8ff",
+				"#ffffff"
+			],
+			"pivot": [
+				22.0,
+				40.0
+			],
+			"seed": 5,
+			"sheet_sha256": "6f5e5377712d3675426d8cdb45003d2cbf068af6f0cd36405e23fb924bf26f1b"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

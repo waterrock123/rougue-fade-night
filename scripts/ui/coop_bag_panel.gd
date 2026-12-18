@@ -46,8 +46,8 @@ func _ready() -> void:
 	_strip(visual)
 	design.add_child(visual)
 	visual.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	visual.position = Vector2(480, 195)
-	visual.size = Vector2(795, 521)
+	visual.position = Vector2(500, 135)
+	visual.size = Vector2(732, 610)
 	column = visual.get_node("PanelContainer/MarginContainer/VBoxContainer") as VBoxContainer
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -56,8 +56,9 @@ func _ready() -> void:
 	attributes = CoopSceneVisual.create("res://scenes/ui/attributes_panel.tscn")
 	design.add_child(attributes)
 	attributes.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	attributes.position = Vector2(100, 200)
+	attributes.position = Vector2(120, 135)
 	attributes.size = Vector2(360, 500)
+	TravelerPackStyle.apply_attributes(attributes)
 	resized.connect(_fit)
 	_fit()
 	var items: Array = catalog_provider.call() if catalog_provider.is_valid() else CoopJourneyCatalog.all_relics()
@@ -69,8 +70,8 @@ func _ready() -> void:
 func _build_contents() -> void:
 	var header: HBoxContainer = HBoxContainer.new()
 	design.add_child(header)
-	header.position = Vector2(480, 120)
-	header.size = Vector2(795, 60)
+	header.position = Vector2(500, 66)
+	header.size = Vector2(732, 62)
 	caption = Label.new()
 	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -92,30 +93,16 @@ func _build_contents() -> void:
 	header.add_child(close)
 	skills_visual = CoopSceneVisual.create("res://scenes/ui/skill_overview_panel.tscn")
 	design.add_child(skills_visual)
-	skills_visual.position = Vector2(1308, 205)
-	skills_visual.size = Vector2(610, 450)
+	skills_visual.position = Vector2(1252, 135)
+	skills_visual.size = Vector2(544, 475)
 	equipment = column.get_node("RelicContainer") as HBoxContainer
-	grid = column.get_node("BagSlotContainer") as GridContainer
+	grid = column.get_node("BagScroll/BagSlotContainer") as GridContainer
 	_clear(equipment)
 	_clear(grid)
-	var bag_scroll: ScrollContainer = ScrollContainer.new()
-	bag_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	bag_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	column.remove_child(grid)
-	column.add_child(bag_scroll)
-	bag_scroll.add_child(grid)
+	(column.get_node("BagScroll") as ScrollContainer).mouse_filter = Control.MOUSE_FILTER_PASS
 	skill_list = skills_visual.get_node("MarginContainer/VBoxContainer")
-	var carried: Control = skill_list.get_node("CarriedSkillContainer")
-	var carried_index: int = carried.get_index()
-	skill_list.remove_child(carried)
-	var carried_scroll: ScrollContainer = ScrollContainer.new()
-	carried_scroll.name = "CarriedScroll"
-	carried_scroll.custom_minimum_size.y = 112
-	carried_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	skill_list.add_child(carried_scroll)
-	skill_list.move_child(carried_scroll, carried_index)
-	carried_scroll.add_child(carried)
-	(visual.get_node("TooltipLabel") as Label).hide()
+	for path in ["CarriedScroll", "UncarriedSkillScroll", "PassiveScroll"]:
+		(skill_list.get_node(path) as ScrollContainer).mouse_filter = Control.MOUSE_FILTER_PASS
 
 
 ## 同一1920设计坐标用于背包、技能区和商店，避免各自按不同基准拉伸。
@@ -163,33 +150,43 @@ func refresh(value: Dictionary) -> void:
 	_clear(grid)
 	_add_items("equipment", equipment)
 	_add_items("inventory", grid)
+	_refresh_bag_capacity()
 	_build_skills()
+
+
+func _refresh_bag_capacity() -> void:
+	var inventory: Array = data.get("inventory", [])
+	var used := 0
+	for row: Dictionary in inventory:
+		if not str(row.get("id", "")).is_empty():
+			used += 1
+	(column.get_node("BagHeader/BagCapacity") as Label).text = "%d / %d" % [used, inventory.size()]
 
 
 func _build_skills() -> void:
 	var skills: Dictionary = data["skills"]
 	var carried: HBoxContainer = skill_list.get_node("CarriedScroll/CarriedSkillContainer")
 	var reserve: HBoxContainer = skill_list.get_node("UncarriedSkillScroll/UncarriedSkillContainer")
-	var passive_box: HBoxContainer = skill_list.get_node("PassiveSkillContainer")
+	var passive_box: HBoxContainer = skill_list.get_node("PassiveScroll/PassiveSkillContainer")
 	for container: Node in [carried, reserve, passive_box]: _clear(container)
 	var layout: Dictionary = CoopSkillCatalog.character_loadout(data.get("character_id", ""))
-	if layout.has(0): _add_skill(carried, String(layout[0]), -1, -1, "固定")
-	for index: int in range(4):
+	if layout.has(0): _add_skill(carried, String(layout[0]), -1, -1, "固定", 1)
+	for index: int in range(CoopSkillProgression.ACTIVE_EQUIPPED_LIMIT):
 		var key: String = skills["equipped"][index] if index < skills["equipped"].size() else ""
-		_add_skill(carried, key, skills["owned"].find(key), index, "空技能位" if key.is_empty() else "已携带")
+		_add_skill(carried, key, skills["owned"].find(key), index, "空技能位" if key.is_empty() else "已携带", index + 2)
 	for key: String in skills["owned"]:
 		if not skills["equipped"].has(key): _add_skill(reserve, key, skills["owned"].find(key), -1, "未携带")
 	var granted: Array = skills.get("extra", [])
-	for key: String in granted: _add_skill(carried, key, -1, -1, "装备额外")
-	for index: int in range(4):
-		var icon: Control = CoopSceneVisual.create_with_script("res://scenes/ui/passive_skill_ui.tscn", load("res://scripts/utils/passive_skill_ui.gd"))
-		icon.mouse_filter = Control.MOUSE_FILTER_STOP
-		passive_box.add_child(icon)
-		var entry: SkillEntry = null
-		if index < skills["passives"].size():
-			entry = SkillEntry.new()
-			entry.skill_data = CoopSkillProgression.passive(skills["passives"][index])
-		icon.call("setup", entry)
+	for key: String in granted: _add_skill(carried, key, -1, -1, "装备额外", carried.get_child_count() + 1)
+	var reserve_limit := CoopSkillProgression.ACTIVE_OWNED_LIMIT - CoopSkillProgression.ACTIVE_EQUIPPED_LIMIT
+	var available := maxi(reserve_limit, reserve.get_child_count())
+	while reserve.get_child_count() < TravelerPackStyle.visible_side_slots(reserve_limit, available):
+		_add_skill_card(reserve, null, "", -1, -1, 0, reserve.get_child_count() >= available)
+	var passives: Array = skills["passives"]
+	var passive_limit := CoopSkillProgression.PASSIVE_LIMIT
+	for index: int in range(TravelerPackStyle.visible_side_slots(passive_limit, passives.size())):
+		var source := CoopSkillProgression.passive(passives[index]) if index < passives.size() else null
+		_add_skill_card(passive_box, source, "被动", -1, -1, 0, index >= maxi(passive_limit, passives.size()))
 
 
 func _skill_section(title: String) -> HFlowContainer:
@@ -203,15 +200,22 @@ func _skill_section(title: String) -> HFlowContainer:
 	return row
 
 
-func _add_skill(parent: Node, key: String, index: int, target: int, state: String) -> void:
+func _add_skill(parent: Node, key: String, index: int, target: int, state: String, number: int = 0) -> void:
 	var entry: CoopSkillDefinition = CoopSkillCatalog.definition(StringName(key))
+	_add_skill_card(parent, entry.source_data() if entry != null else null, state, index, target, number)
+
+
+func _add_skill_card(parent: Node, source: Resource, state: String, index: int, target: int, number: int, unavailable: bool = false) -> void:
 	var card: CoopSkillCard = CoopSkillCard.new()
-	card.source = entry.source_data() if entry != null else null
+	card.source = source
 	card.description = _skill_hint(card.source)
-	card.caption = (entry.display_name + "\n" if entry != null else "") + state
+	card.caption = (str(source.get("skill_name")) + "\n" if source != null else "") + state
+	card.slot_number = number
+	card.fixed = number > 0 and source != null and index < 0
+	card.unavailable = unavailable
 	card.owned_index = index
 	card.target_slot = target
-	card.editable = not data["locked"]
+	card.editable = not data["locked"] and not unavailable
 	card.drag_token = get_instance_id()
 	card.toggled_skill.connect(func(value: int) -> void: _send("skill_toggle", value))
 	card.moved_skill.connect(func(value: int, position: int) -> void: session.request_bag_action("skill_move", value, int(data["version"]), position))
@@ -223,6 +227,12 @@ func _skill_hint(source: Resource) -> String:
 
 
 func _add_items(location: String, parent: Node) -> void:
+	var slot_width := TravelerPackStyle.SLOT_SIDE
+	if location == "equipment":
+		var count: int = data[location].size()
+		var gap: int = 8 if count > 7 else 10
+		equipment.add_theme_constant_override("separation", gap)
+		slot_width = minf(slot_width, floorf((PackageUI.EQUIPMENT_ROW_WIDTH - gap * (count - 1)) / maxi(count, 1)))
 	for index: int in range(data[location].size()):
 		var row: Dictionary = data[location][index]
 		var slot_scene: String = "equipment_button" if location == "equipment" else "slot_button"
@@ -238,7 +248,7 @@ func _add_items(location: String, parent: Node) -> void:
 		var original: Relic = catalog.get(row["id"])
 		card.relic = original.duplicate(true) as Relic if original != null else null
 		if card.relic != null and row["upgraded"]: card.relic.leveltip = Relic.LevelTip.LEVELUP
-		card.custom_minimum_size = Vector2(96, 96)
+		card.custom_minimum_size = Vector2(slot_width, TravelerPackStyle.SLOT_SIDE)
 		card.caption = "已穿戴" if location == "equipment" else ("临时溢出" if row["locked"] else "背包")
 		card.selected = selected_is_equipment == (location == "equipment") and selected_item == index
 		card.drag_context = {"owner": get_instance_id(), "version": int(data["version"]), "location": location, "index": index}
@@ -317,7 +327,7 @@ func _build_shared_inventory() -> void:
 	shared_visual = CoopSceneVisual.create("res://scenes/package/package_ui.tscn")
 	design.add_child(shared_visual)
 	shared_visual.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	shared_visual.position = Vector2(1320, 205)
+	shared_visual.position = Vector2(1252, 135)
 	shared_visual.size = Vector2(390, 460)
 	var contents: VBoxContainer = shared_visual.get_node("PanelContainer/MarginContainer/VBoxContainer")
 	_clear(contents)
@@ -328,8 +338,6 @@ func _build_shared_inventory() -> void:
 	shared_grid = GridContainer.new()
 	shared_grid.columns = 3
 	contents.add_child(shared_grid)
-	var tip: Control = shared_visual.get_node_or_null("TooltipLabel")
-	if tip != null: tip.hide()
 	shared_visual.hide()
 
 
@@ -357,7 +365,7 @@ func _refresh_shared_inventory() -> void:
 		var original: Relic = catalog.get(row["id"])
 		card.relic = original.duplicate(true) as Relic if original != null else null
 		if card.relic != null and row["upgraded"]: card.relic.leveltip = Relic.LevelTip.LEVELUP
-		card.custom_minimum_size = Vector2(96, 96)
+		card.custom_minimum_size = Vector2.ONE * TravelerPackStyle.SLOT_SIDE
 		card.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		card.disabled = data.get("locked", true) or row["id"].is_empty()
 		card.pressed.connect(_shared_request.bind("shared_take", index))

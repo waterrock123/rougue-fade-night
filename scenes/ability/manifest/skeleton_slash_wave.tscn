@@ -1,7 +1,14 @@
 [gd_scene format=3 uid="uid://d0jcnh6im7alt"]
 
+[ext_resource type="Shader" path="res://shaders/skeleton_blade.gdshader" id="BladeShader"]
+
+
 [ext_resource type="Script" uid="uid://haxj03uhi7y7" path="res://scripts/ability/manifest/animated_projectile_manifest.gd" id="1_005pc"]
 [ext_resource type="Texture2D" uid="uid://cws7yyi7lk1wl" path="res://assets/特效/Effect and Bullet 16x16/Effect and Bullet 16x16/Water Effect and Bullet 16x16.png" id="2_3tjd8"]
+
+[sub_resource type="ShaderMaterial" id="BladeMaterial"]
+shader = ExtResource("BladeShader")
+intensity = 1.25
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_atc7d"]
 atlas = ExtResource("2_3tjd8")
@@ -59,6 +66,7 @@ hit_animation = &""
 damage = 30.0
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=854942008]
+material = SubResource("BladeMaterial")
 texture_filter = 1
 position = Vector2(-3, 0)
 scale = Vector2(3, 3)

@@ -7,15 +7,40 @@
 [ext_resource type="Resource" uid="uid://b0a3tgi85cspv" path="res://relic_tags/智慧tag.tres" id="5_8h8a3"]
 [ext_resource type="Resource" uid="uid://dnruckbs5xhlj" path="res://relic_tags/饰品tag.tres" id="6_0ebtr"]
 [ext_resource type="Resource" uid="uid://lkyp1jdnq73x" path="res://relic_tags/幻景tag.tres" id="7_ibmcj"]
+[ext_resource type="Script" uid="uid://neet2irr2m2g" path="res://relic_effect/add_stats_effect.gd" id="8_stats"]
+[ext_resource type="Script" uid="uid://4jpjnif4k7sr" path="res://relic_effect/add_derived_stat_effect.gd" id="9_energy"]
+[ext_resource type="Script" path="res://relic_effect/kill_permanent_crit_effect.gd" id="10_crit"]
+
+[sub_resource type="Resource" id="BaseStats"]
+script = ExtResource("8_stats")
+add_stats = {
+"dexterity": 3,
+"strength": 3
+}
+
+[sub_resource type="Resource" id="EnergyLimit"]
+script = ExtResource("9_energy")
+add_derived_stats = {
+"max_energy": {
+"type": "percent",
+"value": 0.5
+}
+}
+
+[sub_resource type="Resource" id="KillCrit"]
+script = ExtResource("10_crit")
 
 [resource]
 script = ExtResource("2_fd0sc")
 relic_name = "月之珥"
 icon = ExtResource("2_lwcmw")
-tooltip = "敏捷+3，力量+3，能量上限提升50%"
+tooltip = "{dexterity}+3，{strength}+3，能量上限提升 50%。
+升级：每亲手击杀一名敌人，本局基础{crit_chance}永久提升 0.2 个百分点。"
 desc = "月亮清冷，其没有光芒，却折射着带来一切的光"
 price = 5
 level = 5
 tags = Array[ExtResource("3_atk72")]([ExtResource("5_8h8a3"), ExtResource("6_0ebtr"), ExtResource("7_ibmcj")])
 id = "212"
+effects = Array[ExtResource("1_ivmr2")]([SubResource("BaseStats"), SubResource("EnergyLimit")])
+great_effects = Array[ExtResource("1_ivmr2")]([SubResource("KillCrit")])
 metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

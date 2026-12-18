@@ -46,6 +46,7 @@ func _on_poise_state_changed(is_active: bool) -> void:
 
 
 func _on_poise_broken(_duration: float) -> void:
+	preload("res://scripts/vfx/combat_burst.gd").play(target)
 	_set_body_glow_enabled(false)
 	_play_break_flash()
 	_play_break_sound()

@@ -1,157 +1,250 @@
 [gd_scene format=3 uid="uid://b44o355325f22"]
 
-[ext_resource type="Texture2D" uid="uid://vroo8ie32nlr" path="res://assets/ai art/图鉴背景.png" id="1_fgeyd"]
-[ext_resource type="Texture2D" uid="uid://313csfw3voyr" path="res://assets/art/arrow_small.png" id="1_flol5"]
-[ext_resource type="Texture2D" uid="uid://7eek2jxk3xu8" path="res://assets/art/arrow_small_disabled.png" id="2_sk78d"]
-[ext_resource type="PackedScene" uid="uid://dlqom454mpwmd" path="res://scenes/ui/pictorial_equipment_ui.tscn" id="4_fgeyd"]
-[ext_resource type="PackedScene" uid="uid://bom68ek5h4i6t" path="res://scenes/ui/equipment_book_detail_ui.tscn" id="5_n62xx"]
-[ext_resource type="Script" uid="uid://be2olykgt7ysb" path="res://scripts/ui/pictorial_book.gd" id="6_script"]
+[ext_resource type="Script" path="res://scripts/ui/pictorial_book.gd" id="6_script"]
+[ext_resource type="Shader" path="res://shaders/reward_archive_paper.gdshader" id="1_paper"]
+[ext_resource type="Theme" path="res://scenes/ui/pictorial_archive_theme.tres" id="2_theme"]
 [ext_resource type="PackedScene" path="res://scenes/ui/skill_tree_panel.tscn" id="7_skill_tree"]
 
-[sub_resource type="Theme" id="Theme_flol5"]
+[sub_resource type="ShaderMaterial" id="Paper"]
+shader = ExtResource("1_paper")
 
-[sub_resource type="LabelSettings" id="LabelSettings_fgeyd"]
-font_size = 32
 
-[node name="PictorialBook" type="Control" unique_id=1596445638]
+[sub_resource type="StyleBoxFlat" id="IndexPanel"]
+bg_color = Color(0.9529, 0.9373, 0.8745, 1)
+border_color = Color(0.6510, 0.6275, 0.5412, 1)
+border_width_left = 2
+content_margin_left = 0.0
+border_width_top = 2
+content_margin_top = 0.0
+border_width_right = 2
+content_margin_right = 0.0
+border_width_bottom = 2
+content_margin_bottom = 0.0
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+
+[sub_resource type="StyleBoxFlat" id="DetailPanel"]
+bg_color = Color(0.9882, 0.9725, 0.9255, 1)
+border_color = Color(0.5569, 0.5412, 0.4314, 1)
+border_width_left = 2
+content_margin_left = 0.0
+border_width_top = 2
+content_margin_top = 0.0
+border_width_right = 2
+content_margin_right = 0.0
+border_width_bottom = 2
+content_margin_bottom = 0.0
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+
+[node name="PictorialBook" type="Control"]
 layout_mode = 3
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_script")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=592138387]
+
+[node name="Archive" type="Control" parent="."]
 layout_mode = 1
-anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("1_fgeyd")
+theme = ExtResource("2_theme")
+mouse_filter = 2
 
-[node name="Panel" type="Panel" parent="." unique_id=2058758307]
+
+[node name="Paper" type="ColorRect" parent="Archive"]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.50600004
-anchor_bottom = 1.0
-offset_right = -0.52008057
-grow_vertical = 2
-
-[node name="HBoxContainer" type="HBoxContainer" parent="Panel" unique_id=236335094]
-layout_mode = 0
-offset_left = 305.0
-offset_top = 30.0
-offset_right = 541.0
-offset_bottom = 80.0
-scale = Vector2(1.5, 1.5)
-theme = SubResource("Theme_flol5")
-alignment = 1
-
-[node name="LeftButton" type="TextureButton" parent="Panel/HBoxContainer" unique_id=1635603830]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture_normal = ExtResource("1_flol5")
-texture_pressed = ExtResource("2_sk78d")
-stretch_mode = 4
-flip_h = true
-
-[node name="DivideLabel" type="Label" parent="Panel/HBoxContainer" unique_id=45847615]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 4
-text = "装备"
-label_settings = SubResource("LabelSettings_fgeyd")
-
-[node name="RightButton" type="TextureButton" parent="Panel/HBoxContainer" unique_id=66132687]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(50, 50)
-layout_mode = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-texture_normal = ExtResource("1_flol5")
-texture_pressed = ExtResource("2_sk78d")
-stretch_mode = 4
-
-[node name="PictorialBookBar" type="ScrollContainer" parent="Panel" unique_id=2051121753]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = -1
-offset_left = 40.0
-offset_top = 116.0
-offset_right = 942.0
-offset_bottom = 1079.0
-
-[node name="GridContainer" type="GridContainer" parent="Panel/PictorialBookBar" unique_id=872804782]
-layout_mode = 2
-theme_override_constants/h_separation = 60
-theme_override_constants/v_separation = 10
-columns = 3
-
-[node name="PictorialEquipmentUI" parent="Panel/PictorialBookBar/GridContainer" unique_id=2111745671 instance=ExtResource("4_fgeyd")]
-layout_mode = 2
-
-[node name="PictorialEquipmentUI2" parent="Panel/PictorialBookBar/GridContainer" unique_id=1865939274 instance=ExtResource("4_fgeyd")]
-layout_mode = 2
-
-[node name="PictorialEquipmentUI3" parent="Panel/PictorialBookBar/GridContainer" unique_id=288659001 instance=ExtResource("4_fgeyd")]
-layout_mode = 2
-
-[node name="PictorialEquipmentUI10" parent="Panel/PictorialBookBar/GridContainer" unique_id=2131545003 instance=ExtResource("4_fgeyd")]
-layout_mode = 2
-
-[node name="SkillTreePanel" parent="." unique_id=1372298894 instance=ExtResource("7_skill_tree")]
-layout_mode = 1
-
-[node name="Panel2" type="Panel" parent="." unique_id=2069729535]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.505
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -0.5999756
-grow_horizontal = 0
-grow_vertical = 2
-
-[node name="DetailContainer" type="MarginContainer" parent="Panel2" unique_id=877579622]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(512, 512)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -433.5
-offset_top = -302.0
-offset_right = 448.5
-offset_bottom = 329.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+material = SubResource("Paper")
 
-[node name="EquipmentBookDetail" parent="Panel2/DetailContainer" unique_id=1707232738 instance=ExtResource("5_n62xx")]
+
+[node name="Kicker" type="Label" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.028
+anchor_top = 0.038
+anchor_right = 0.540
+anchor_bottom = 0.070
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.5333, 0.2745, 0.2000, 1)
+text = "大厅档案馆"
+
+
+[node name="Title" type="Label" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.026
+anchor_top = 0.066
+anchor_right = 0.550
+anchor_bottom = 0.142
+theme_override_font_sizes/font_size = 58
+theme_override_colors/font_color = Color(0.1569, 0.2078, 0.1647, 1)
+text = "图鉴"
+
+
+[node name="Rule" type="ColorRect" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.026
+anchor_top = 0.153
+anchor_right = 0.974
+anchor_bottom = 0.153
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.5569, 0.5412, 0.4314, 1)
+
+
+[node name="Actions" type="HBoxContainer" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.570
+anchor_top = 0.072
+anchor_right = 0.974
+anchor_bottom = 0.072
+alignment = 2
+theme_override_constants/separation = 16
+
+
+[node name="SkillTreeButton" type="Button" parent="Archive/Actions"]
+unique_name_in_owner = true
 layout_mode = 2
-
-[node name="SkillTreeButton" type="Button" parent="Panel2" unique_id=1332083765]
-custom_minimum_size = Vector2(256, 100)
-layout_mode = 0
-offset_left = 598.0
-offset_top = 190.0
-offset_right = 854.0
-offset_bottom = 290.0
-theme_override_font_sizes/font_size = 32
+custom_minimum_size = Vector2(132, 58)
 text = "技能树"
 
-[node name="ExitButton" type="Button" parent="Panel2" unique_id=310382883]
-custom_minimum_size = Vector2(256, 128)
-layout_mode = 0
-offset_left = 598.0
-offset_top = 39.0
-offset_right = 854.0
-offset_bottom = 167.0
-theme_override_font_sizes/font_size = 64
-text = "退出"
+
+[node name="ExitButton" type="Button" parent="Archive/Actions"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(132, 58)
+text = "返回"
+
+
+[node name="ChapterTabs" type="HBoxContainer" parent="Archive"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_left = 0.026
+anchor_top = 0.172
+anchor_right = 0.674
+anchor_bottom = 0.172
+theme_override_constants/separation = 12
+
+
+[node name="Tab0" type="Button" parent="Archive/ChapterTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(162, 54)
+toggle_mode = true
+text = "装备"
+
+
+[node name="Tab1" type="Button" parent="Archive/ChapterTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(162, 54)
+toggle_mode = true
+text = "主动技能"
+
+
+[node name="Tab2" type="Button" parent="Archive/ChapterTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(162, 54)
+toggle_mode = true
+text = "被动技能"
+
+
+[node name="Tab3" type="Button" parent="Archive/ChapterTabs"]
+layout_mode = 2
+custom_minimum_size = Vector2(162, 54)
+toggle_mode = true
+text = "事件记录"
+
+
+[node name="Panel" type="Panel" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.026
+anchor_top = 0.250
+anchor_right = 0.417
+anchor_bottom = 0.951
+mouse_filter = 2
+theme_override_styles/panel = SubResource("IndexPanel")
+
+
+[node name="IndexHeader" type="HBoxContainer" parent="Archive/Panel"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 18.0
+offset_top = 8.0
+offset_right = -18.0
+offset_bottom = 52.0
+mouse_filter = 2
+
+[node name="IndexTitle" type="Label" parent="Archive/Panel/IndexHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 26
+text = "装备"
+
+[node name="IndexCount" type="Label" parent="Archive/Panel/IndexHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)
+theme_override_font_sizes/font_size = 19
+
+[node name="PictorialBookBar" type="ScrollContainer" parent="Archive/Panel"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_top = 55.0
+offset_right = -14.0
+offset_bottom = -14.0
+horizontal_scroll_mode = 0
+follow_focus = true
+
+
+[node name="ItemList" type="VBoxContainer" parent="Archive/Panel/PictorialBookBar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+
+[node name="Panel2" type="Panel" parent="Archive"]
+layout_mode = 1
+anchor_left = 0.431
+anchor_top = 0.250
+anchor_right = 0.974
+anchor_bottom = 0.951
+mouse_filter = 2
+theme_override_styles/panel = SubResource("DetailPanel")
+
+
+[node name="DetailContainer" type="MarginContainer" parent="Archive/Panel2"]
+unique_name_in_owner = true
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+offset_left = 28.0
+offset_top = 28.0
+offset_right = -28.0
+offset_bottom = -28.0
+
+
+[node name="SkillTreePanel" parent="." instance=ExtResource("7_skill_tree")]
+layout_mode = 1

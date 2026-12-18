@@ -4,6 +4,7 @@ extends Control
 enum SceneMode {
 	LEVEL_UP,
 	STARTING_SKILL,
+	BOSS_REWARD,
 }
 
 @export var reward_pool: LevelUpRewardPool
@@ -30,6 +31,7 @@ var current_rewards: Array[LevelUpReward] = []
 
 
 func _ready() -> void:
+	RewardArchiveView.apply_attributes(attributes_panel)
 	_bind_reward_buttons()
 	_bind_refresh_button()
 	_refresh_all_ui()
@@ -57,6 +59,19 @@ func setup_starting_skill(
 ) -> void:
 	scene_mode = SceneMode.STARTING_SKILL
 	_setup_common(new_run_stats, new_run, new_stats_controller, new_skill_controller, new_fixed_rewards)
+
+
+func setup_boss_reward(
+	new_run_stats: RunStats,
+	new_run: Run,
+	new_stats_controller: StatsController,
+	new_skill_controller: SkillController
+) -> void:
+	scene_mode = SceneMode.BOSS_REWARD
+	var cards: Array[LevelUpReward] = []
+	for key: String in new_run_stats.boss_rewards.options:
+		cards.append(BossRewardProgress.make_card(key))
+	_setup_common(new_run_stats, new_run, new_stats_controller, new_skill_controller, cards)
 
 
 func _setup_common(
@@ -93,6 +108,7 @@ func _refresh_all_ui() -> void:
 	_refresh_title_label()
 	_refresh_rewards()
 	_refresh_attributes_panel()
+	RewardCharacterPreview.apply($CharacterPreview, run_stats.picked_character if run_stats != null else null)
 	_refresh_skill_grid(active_skill_grid, _get_active_skill_entries())
 	_refresh_skill_grid(passive_skill_grid, _get_passive_skill_entries())
 	_refresh_tooltip_label()
@@ -101,7 +117,7 @@ func _refresh_all_ui() -> void:
 
 # 初始化升级奖励按钮；奖励池不足时，会用角色主要属性奖励补足。
 func _refresh_rewards() -> void:
-	var rewards := fixed_rewards if not fixed_rewards.is_empty() else _build_reward_options()
+	var rewards := fixed_rewards if not fixed_rewards.is_empty() or scene_mode == SceneMode.BOSS_REWARD else _build_reward_options()
 	current_rewards = rewards
 	var buttons := reward_container.get_children()
 
@@ -135,11 +151,7 @@ func _refresh_attributes_panel() -> void:
 func _refresh_skill_grid(grid: GridContainer, entries: Array[SkillEntry]) -> void:
 	if grid == null:
 		return
-
-	var spell_uis := _collect_spell_uis(grid)
-	for index in range(spell_uis.size()):
-		var entry := entries[index] if index < entries.size() else null
-		spell_uis[index].setup(entry)
+	RewardArchiveView.display_skills(grid, entries)
 
 
 # 未悬停具体奖励时，显示升级界面的默认提示。
@@ -147,16 +159,21 @@ func _refresh_tooltip_label() -> void:
 	if tooltip_label == null:
 		return
 
+	($Panel/DetailTitle as Label).text = "奖励详情"
 	_set_tooltip_text(_get_default_tooltip_text())
 
 
 # 刷新次数显示和按钮可用状态都从 RunStats 读取，避免 UI 自己保存运行数据。
 func _refresh_reroll_ui() -> void:
+	$HBoxContainer2.visible = scene_mode != SceneMode.BOSS_REWARD
 	var count := _get_refresh_count()
 	if refresh_label != null:
-		refresh_label.text = "剩余刷新次数：%s" % str(count)
+		refresh_label.text = "剩余次数：%d" % count
 	if refresh_button != null:
 		refresh_button.disabled = count <= 0
+		refresh_button.tooltip_text = ""
+		if scene_mode == SceneMode.LEVEL_UP and run_stats != null and run_stats.boss_rewards.battle_refreshes_remaining > 0:
+			refresh_button.tooltip_text = "远古宝石：本次升级奖励还有 %d 次额外刷新。" % run_stats.boss_rewards.battle_refreshes_remaining
 
 
 # 顶部标题根据当前模式切换，避免开局奖励被误认为升级。
@@ -167,8 +184,10 @@ func _refresh_title_label() -> void:
 	match scene_mode:
 		SceneMode.STARTING_SKILL:
 			title_label.text = "请选择一个开局技能！"
+		SceneMode.BOSS_REWARD:
+			title_label.text = "Boss 奖励 · 五选一"
 		_:
-			title_label.text = "你升级了！"
+			title_label.text = "战斗胜利"
 
 
 # 先从配置的奖励池抽奖励，不足的数量再用角色主要属性奖励补齐。
@@ -331,9 +350,11 @@ func get_current_rewards() -> Array[LevelUpReward]:
 
 # 玩家点击刷新时，消耗一次次数并重抽当前模式下的奖励。
 func _on_refresh_button_pressed() -> void:
-	if run_stats == null:
+	if run_stats == null or scene_mode == SceneMode.BOSS_REWARD:
 		return
-	if not run_stats.spend_level_up_reward_refresh_count():
+	if scene_mode == SceneMode.LEVEL_UP and run_stats.boss_rewards.battle_refreshes_remaining > 0:
+		run_stats.boss_rewards.battle_refreshes_remaining -= 1
+	elif not run_stats.spend_level_up_reward_refresh_count():
 		_refresh_reroll_ui()
 		return
 
@@ -359,11 +380,12 @@ func _create_primary_attribute_reward(stat_name: StringName) -> LevelUpReward:
 	return reward
 
 
-# 鼠标悬停奖励时，刷新顶部提示文字，让玩家确认将获得什么。
+# 鼠标悬停或键盘聚焦时，在底部显示完整说明。
 func _on_reward_focused(reward: LevelUpReward) -> void:
 	if tooltip_label == null or reward == null:
 		return
 
+	($Panel/DetailTitle as Label).text = "奖励详情 · " + reward.get_display_title()
 	if reward is RewardIncreaseStat:
 		var stat_reward := reward as RewardIncreaseStat
 		_set_tooltip_text("选择后：%s +%s" % [
@@ -380,6 +402,14 @@ func _on_reward_chosen(reward: LevelUpReward) -> void:
 	if reward == null:
 		return
 
+	if scene_mode == SceneMode.BOSS_REWARD:
+		if run == null:
+			return
+		var message: String = run.choose_boss_reward(String(reward.id))
+		if not message.is_empty():
+			_set_tooltip_text(message)
+		return
+
 	var context := _build_reward_context()
 	reward.apply(context)
 
@@ -392,9 +422,7 @@ func _on_reward_chosen(reward: LevelUpReward) -> void:
 	if scene_mode == SceneMode.STARTING_SKILL and run.has_method("finish_starting_skill_select"):
 		run.finish_starting_skill_select()
 	else:
-		if run_stats != null:
-			run_stats.advance_level_up_reward_phase()
-		run.change_to_rest_period()
+		run.finish_battle_level_up()
 
 
 # 构建奖励应用所需的上下文，避免奖励脚本直接依赖 Run 场景。
@@ -406,17 +434,6 @@ func _build_reward_context() -> LevelUpRewardContext:
 	context.skill_controller = skill_controller
 	context.stats_controller = stats_controller
 	return context
-
-
-# 递归收集技能格子，兼容 SpellUI 外面套 MarginContainer 的场景结构。
-func _collect_spell_uis(root: Node) -> Array[SpellUI]:
-	var result: Array[SpellUI] = []
-	for child in root.get_children():
-		if child is SpellUI:
-			result.append(child)
-		else:
-			result.append_array(_collect_spell_uis(child))
-	return result
 
 
 # 读取玩家当前拥有的主动技能，用于升级界面展示。
@@ -472,20 +489,24 @@ func _set_tooltip_text(raw_text: String) -> void:
 	if tooltip_label == null:
 		return
 
-	var result := KeywordTextFormatter.format_text(raw_text, keyword_database)
+	var result := KeywordTextFormatter.format_text(raw_text, keyword_database, true)
 	tooltip_label.clear()
 	tooltip_label.append_text(result.bbcode_text)
+	tooltip_label.scroll_to_line(0)
 
 
 func _get_refresh_count() -> int:
-	if run_stats == null:
+	if run_stats == null or scene_mode == SceneMode.BOSS_REWARD:
 		return 0
-	return max(run_stats.level_up_reward_refresh_count, 0)
+	var temporary: int = run_stats.boss_rewards.battle_refreshes_remaining if scene_mode == SceneMode.LEVEL_UP else 0
+	return maxi(run_stats.level_up_reward_refresh_count, 0) + temporary
 
 
 func _get_default_tooltip_text() -> String:
 	match scene_mode:
 		SceneMode.STARTING_SKILL:
 			return "请选择一个开局技能！"
+		SceneMode.BOSS_REWARD:
+			return "已恢复全部生命并解锁 3 个背包格。再选一项楼层奖励，然后进入修整期。"
 		_:
 			return "选择一个升级奖励，确认后前往修整期。"

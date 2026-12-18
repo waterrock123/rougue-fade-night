@@ -24,17 +24,17 @@ func apply_poise_break_effect(
 	_damage_data: DamageData,
 	effect_key: String,
 	_is_levelup: bool
-) -> void:
+) -> bool:
 	if status_data == null or stacks <= 0:
-		return
+		return false
 
 	var status_target: Entity = owner if recipient == Recipient.OWNER else broken_enemy
 	if status_target == null or not is_instance_valid(status_target):
-		return
+		return false
 
 	var status_controller: StatusController = status_target.get_status_controller()
 	if status_controller == null:
-		return
+		return false
 
 	var source_key: String = "%s_poise_break_status" % effect_key
-	status_controller.add_status(status_data, owner, source_key, stacks, duration_override)
+	return status_controller.add_status(status_data, owner, source_key, stacks, duration_override) != null

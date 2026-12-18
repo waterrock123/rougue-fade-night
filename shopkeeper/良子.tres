@@ -23,6 +23,7 @@
 [ext_resource type="Resource" uid="uid://btupyhcwiq5cg" path="res://relics/level_2/044_奶酪.tres" id="14_i1a1a"]
 [ext_resource type="Resource" uid="uid://csup06ocv6g6s" path="res://relics/level_2/045_小罐盐.tres" id="15_i36v5"]
 [ext_resource type="Resource" uid="uid://fx8lt5qmvqgl" path="res://relics/level_3/024_古怪餐盘.tres" id="16_w5gai"]
+[ext_resource type="Texture2D" uid="uid://chav10a0svtbk" path="res://assets/商人立绘/shop_portraits_pixel.png" id="99_pixel_portraits"]
 
 [sub_resource type="Resource" id="Resource_igax5"]
 script = ExtResource("1_wpb77")
@@ -44,6 +45,11 @@ script = ExtResource("1_wpb77")
 lines = Array[String](["不知道这玩意儿能不能吃。。。", "就值这个价，不能再多了！", "不支持讲价，请谅解！"])
 metadata/_custom_type_script = "uid://2d8755uj7qel"
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_shop_portrait"]
+atlas = ExtResource("99_pixel_portraits")
+region = Rect2(0, 627, 627, 627)
+filter_clip = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_vyj8d"]
 atlas = ExtResource("4_2c6nr")
 region = Rect2(96.66597, 25, 42.000015, 42)
@@ -52,6 +58,8 @@ region = Rect2(96.66597, 25, 42.000015, 42)
 script = ExtResource("2_3gj5w")
 name = "良子"
 texture = SubResource("AtlasTexture_vyj8d")
+shop_portrait = SubResource("AtlasTexture_shop_portrait")
+shop_portrait_backdrop = Color(0.25, 0.25, 0.15, 1)
 havetag = Array[ExtResource("2_u3850")]([ExtResource("4_kprfs"), ExtResource("5_5nr7l"), ExtResource("5_u3850")])
 shop_desc = "居然是怪物！杀！！
 蘑菇怪看到你便大叫：“我是好蘑菇，别杀我，我是来做生意的！！“"

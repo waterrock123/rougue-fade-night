@@ -14,6 +14,8 @@ var duration: float = 1.0
 var elapsed: float = 0.0
 var persist_after_action: bool = false
 var color: Color = Color(1.0, 0.12, 0.05, 0.22)
+var outline_color: Color = Color.TRANSPARENT
+var outline_width: float = 0.0
 
 
 static func show_warning(action: AbilityContext, component: Node, point: Vector2, size: float, lifetime: float, form: Shape, angle: float = 0.0, width: float = 110.0, inner: float = 0.0) -> void:
@@ -60,6 +62,9 @@ func _draw() -> void:
 	tint.a *= lerpf(0.65, 1.0, clampf(elapsed / duration, 0.0, 1.0))
 	if shape == Shape.CIRCLE:
 		draw_circle(Vector2.ZERO, radius, tint)
+		if outline_width > 0.0:
+			draw_arc(Vector2.ZERO, radius - outline_width * 0.5, 0.0, TAU, 64, outline_color, outline_width + 1.7, true)
+			draw_arc(Vector2.ZERO, radius - outline_width * 0.5, 0.0, TAU, 64, tint.lightened(0.7) * Color(1, 1, 1, 2.4), outline_width, true)
 		return
 	var start: float = -deg_to_rad(angle_degrees) * 0.5
 	var span: float = deg_to_rad(angle_degrees)

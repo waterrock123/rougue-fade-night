@@ -14,6 +14,7 @@ const PORTAL_TRAINING: StringName = &"training"
 const COOP_LOBBY_PANEL: PackedScene = preload("res://scenes/hub/coop_lobby_panel.tscn")
 const TUTORIAL_CHAPTER_PANEL: PackedScene = preload("res://scenes/hub/tutorial_chapter_panel.tscn")
 const DEPARTURE_PANEL: PackedScene = preload("res://scenes/hub/hub_departure_panel.tscn")
+const RETURN_PROMPT: PackedScene = preload("res://scenes/ui/return_prompt.tscn")
 const RUN_SCENE_PATH: String = "res://scenes/run/run.tscn"
 const CHARACTER_NPC_SCENE: PackedScene = preload("res://scenes/hub/hub_character_npc.tscn")
 const HUB_NPC_SCENE: PackedScene = preload("res://scenes/hub/hub_npc.tscn")
@@ -60,7 +61,7 @@ static var pending_startup: RunStartup
 @onready var tutorial_button: Button = $HubUI/TutorialButton
 
 var startup: RunStartup
-var departure_panel: ConfirmationDialog
+var departure_panel: HubDeparturePanel
 var departing: bool = false
 var character_npcs: Array[HubCharacterNpc] = []
 var character_dialog: ConfirmationDialog
@@ -72,7 +73,7 @@ var pictorial_book: PictorialBook
 var speak_ui: SpeakUi
 var active_speaking_npc: HubNpc
 var hub_controls_enabled: bool = true
-var exit_dialog: ConfirmationDialog
+var exit_dialog: ReturnPrompt
 var relic_warehouse_panel: RelicWarehousePanel
 var antique_trade_panel: AntiqueTradePanel
 var coop_lobby_panel: CoopLobbyPanel
@@ -221,13 +222,13 @@ func _open_departure_panel() -> void:
 		_show_status("尚未选择角色，无法出发。")
 		return
 	if departure_panel == null:
-		departure_panel = DEPARTURE_PANEL.instantiate() as ConfirmationDialog
+		departure_panel = DEPARTURE_PANEL.instantiate() as HubDeparturePanel
 		add_child(departure_panel)
 		departure_panel.confirmed.connect(_confirm_departure)
 		departure_panel.canceled.connect(_cancel_departure)
-		departure_panel.connect("continue_requested", _continue_adventure)
+		departure_panel.continue_requested.connect(_continue_adventure)
 	_set_hub_controls_enabled(false)
-	departure_panel.call("show_character", hub_player.character)
+	departure_panel.show_character(hub_player.character)
 
 
 func _cancel_departure() -> void:
@@ -383,18 +384,13 @@ func _unhandled_input(event: InputEvent) -> void:
 ## 沿用大厅的输入锁，弹窗期间停止移动、缩放以及入口和 NPC 交互。
 func _open_exit_dialog() -> void:
 	if exit_dialog == null:
-		exit_dialog = ConfirmationDialog.new()
-		exit_dialog.title = "离开大厅"
-		exit_dialog.dialog_text = "是否返回主菜单？"
-		exit_dialog.ok_button_text = "返回主菜单"
-		exit_dialog.cancel_button_text = "留在大厅"
-		exit_dialog.exclusive = true
-		add_child(exit_dialog)
+		exit_dialog = RETURN_PROMPT.instantiate() as ReturnPrompt
+		hub_ui.add_child(exit_dialog)
+		exit_dialog.set_copy("大厅", "离开大厅", "是否返回主菜单？大厅进度不受影响。", "留在大厅", "返回主菜单")
 		exit_dialog.confirmed.connect(_confirm_exit_to_menu)
 		exit_dialog.canceled.connect(_cancel_exit_to_menu)
 	_set_hub_controls_enabled(false)
-	exit_dialog.popup_centered(Vector2i(460, 200))
-	exit_dialog.get_cancel_button().grab_focus()
+	exit_dialog.open()
 
 
 func _cancel_exit_to_menu() -> void:

@@ -4,6 +4,7 @@ extends Control
 var skill_entry: SkillEntry
 
 @onready var icon_texture: TextureRect = $TextureRect
+@onready var skill_name_label: Label = $SkillName
 
 
 func _ready() -> void:
@@ -16,11 +17,13 @@ func setup(new_skill_entry: SkillEntry) -> void:
 	skill_entry = new_skill_entry
 	if skill_entry == null or skill_entry.skill_data == null:
 		icon_texture.texture = null
+		skill_name_label.text = ""
 		tooltip_text = ""
 		modulate.a = 0.25
 		return
 
 	icon_texture.texture = skill_entry.skill_data.icon
+	skill_name_label.text = skill_entry.skill_data.skill_name
 	tooltip_text = " "
 	modulate.a = 1.0
 

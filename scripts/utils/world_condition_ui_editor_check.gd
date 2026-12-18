@@ -26,9 +26,10 @@ func _check_layout() -> void:
 	var panel: Control = weather_layer.get_node("WorldConditionDisplay") as Control
 	_check(panel.offset_left == 24.0 and panel.offset_top == 72.0, "天气环境显示在左上角")
 	_check(panel.offset_right == 470.0 and panel.offset_bottom == 195.0, "保留原面板尺寸")
-	_check(weather_layer.layer == 1 and ui_layer.layer == 2, "地图摘要低于常驻UI")
+	var inventory_layer := run.get_node("InventoryLayer") as CanvasLayer
+	_check(weather_layer.layer < inventory_layer.layer and inventory_layer.layer < ui_layer.layer, "地图摘要、背包和弹窗分层")
 	_check(run.get_node("UI/DebugConsole").get_parent() == ui_layer, "调试界面仍使用原节点路径")
 	_check(weather_layer.layer < ui_layer.layer, "调试界面能够覆盖天气面板")
-	_check(top_bar.layer == 3, "顶部操作栏层级保持不变")
+	_check(top_bar.layer > ui_layer.layer, "顶部操作栏继续显示在常驻UI之上")
 	_check(panel.get_node_or_null("%WeatherLabel") != null and panel.get_node_or_null("%EnvironmentLabel") != null, "天气环境标签绑定不变")
 	run.free()

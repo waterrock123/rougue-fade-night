@@ -107,8 +107,11 @@ func _check_native_layout(scope: Node, session: Node) -> void:
 	await process_frame
 	await process_frame
 	_check(panel.get("equipment") is HBoxContainer and panel.get("grid").columns == 7, "保留原装备行与七列背包容器")
-	_check(panel.get("visual").position == Vector2(480, 195), "背包为原生属性与技能面板预留位置")
-	_check(panel.get("visual").get_global_rect().end.y < 740, "背包不占满商店下方区域")
+	var bag_rect: Rect2 = panel.get("visual").get_global_rect()
+	var stats_rect: Rect2 = panel.get("attributes").get_global_rect()
+	var skill_rect: Rect2 = panel.get("skills_visual").get_global_rect()
+	_check(stats_rect.end.x < bag_rect.position.x and bag_rect.end.x < skill_rect.position.x, "属性、背包和技能保持分栏")
+	_check(bag_rect.end.y <= 750, "背包不占满商店下方区域")
 	var snapshot: Dictionary = session.get("bag_snapshot").duplicate(true)
 	snapshot["can_sell"] = true
 	panel.call("refresh", snapshot)

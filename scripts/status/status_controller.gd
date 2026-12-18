@@ -7,6 +7,7 @@ signal status_stacks_consumed(status_id: StringName, consumed_amount: int)
 var statuses: Dictionary = {}
 ## source_key -> 剩余可拦截次数。不同来源的拦截次数可以同时存在。
 var negative_status_blockers: Dictionary = {}
+var negative_status_immune: bool = false
 var global_events_enabled: bool = true
 
 @onready var stats_controller: StatsController = get_node_or_null("../StatsController") as StatsController
@@ -38,7 +39,7 @@ func add_status(
 ) -> StatusInstance:
 	if status_data == null or status_data.id == &"":
 		return null
-	if status_data.is_negative() and not ignore_negative_blocker and _consume_negative_status_blocker():
+	if status_data.is_negative() and (negative_status_immune or (not ignore_negative_blocker and _consume_negative_status_blocker())):
 		# 被拦截的负面状态不会创建实例，也不会触发“状态已施加”事件。
 		return null
 

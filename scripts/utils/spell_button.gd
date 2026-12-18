@@ -9,6 +9,8 @@ var ability: Ability = null
 @export var keybind_label: Label 
 
 var is_shaking = false
+var _was_cooling := false
+var _ready_flash := 0.0
 #自定义的禁用属性
 var _disabled = false
 
@@ -25,11 +27,21 @@ var binded_key: String = "":
 
 func _process(delta: float) -> void:
 	if ability == null: return
-	cooldown_label.visible = ability.current_cooldown > 0
+	var cooling := ability.current_cooldown > 0.0
+	cooldown_label.visible = cooling
+	if cooling:
+		_ready_flash = 0.0
+		if ability.current_cooldown >= 0.5 and ability.runtime_slot_index != 0:
+			_was_cooling = true
+	elif _was_cooling:
+		_was_cooling = false
+		_ready_flash = 0.24
+	_ready_flash = maxf(0.0, _ready_flash - delta)
+	icon.self_modulate = Color.WHITE.lerp(Color(1.7, 1.55, 1.2), _ready_flash / 0.24)
 	
 	_disabled = !ability.can_be_casted
 	progress_bar.value = ability.current_cooldown
-	if _disabled:
+	if cooling:
 	
 		cooldown_label.text = "%3.1f" %(ability.current_cooldown)
 		icon.modulate.a = 0.5
@@ -65,6 +77,10 @@ func _shake():
 
 
 func set_ability(ability: Ability):
+	if self.ability != ability:
+		_was_cooling = false
+		_ready_flash = 0.0
+		icon.self_modulate = Color.WHITE
 	self.ability = ability
 	if ability == null:
 		icon.texture = null

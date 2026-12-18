@@ -13,7 +13,7 @@
 [ext_resource type="AudioStream" uid="uid://e35d2kxdffyf" path="res://assets/Sound/Spell Impact 3.wav" id="11_k15j7"]
 [ext_resource type="Script" uid="uid://cfgrgm03strrd" path="res://resource/audio_config.gd" id="12_8x1hi"]
 [ext_resource type="Script" uid="uid://bj4m7sjslwicx" path="res://scripts/ability/component/ability_spawn_manifest.gd" id="13_a8yxr"]
-[ext_resource type="PackedScene" uid="uid://dturxjebx7fev" path="res://scenes/ability/manifest/shock_wave_manifest.tscn" id="14_h6teu"]
+[ext_resource type="PackedScene" path="res://scenes/ability/manifest/pixelfx_shockwave_visual.tscn" id="14_h6teu"]
 
 [sub_resource type="Resource" id="Resource_b3qve"]
 script = ExtResource("12_8x1hi")
@@ -51,7 +51,7 @@ manifest_scene = ExtResource("14_h6teu")
 presentation_only = true
 scale_multiplier = 0.8
 use_directional_offset = true
-forward_offset = 20.0
+forward_offset = 0.0
 rotate_to_direction = false
 
 [node name="AbilityGetTargets" type="Node" parent="ShockWaveEffectGroup" unique_id=523910873]

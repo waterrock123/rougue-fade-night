@@ -267,7 +267,8 @@ func _check_panel() -> void:
 func _check_integration() -> void:
 	var run_source: String = FileAccess.get_file_as_string("res://scripts/run/run.gd")
 	var play_source: String = FileAccess.get_file_as_string("res://scripts/scenes/play_scene.gd")
-	_check(_function_source("res://scripts/run/run.gd", "_initialize_battle_statistics").contains("not OS.is_debug_build()"), "发布构建不创建模型和面板")
+	var init := _function_source("res://scripts/run/run.gd", "_initialize_battle_statistics")
+	_check(init.contains("not OS.is_debug_build()") and init.find("BattleStatisticsModel.new()") < init.find("not OS.is_debug_build()"), "正式版保留战报统计，仅开发版显示调试面板")
 	_check(run_source.find("_prepare_battle_statistics(play_scene)\n\t_replace_current_view(play_scene)") >= 0, "进场前注入共享模型")
 	_check(play_source.find("_initialize_battle_statistics()\n\tEventBus.is_battle_active = true") >= 0, "开始事件前绑定，捕获进场效果")
 	for method: String in ["_handle_game_over", "_handle_battle_completed", "_handle_battle_end_requested"]:

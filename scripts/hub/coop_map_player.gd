@@ -52,13 +52,19 @@ func _physics_process(_delta: float) -> void:
 	pass
 
 
-func step_authority(direction: Vector2, delta: float) -> void:
+func step_authority(direction: Vector2, delta: float, on_frost_ice: bool = false) -> void:
 	if not is_authority_body or downed:
 		velocity = Vector2.ZERO
 		return
 	var step: float = clampf(delta, 0.0001, 0.05)
 	var before: Vector2 = position
-	var motion: Vector2 = direction.limit_length(1.0) * move_speed * step
+	var movement_velocity: Vector2 = direction.limit_length(1.0) * move_speed
+	if on_frost_ice:
+		movement_velocity = Entity.step_terrain_velocity(
+			velocity, movement_velocity, step,
+			BattleMap.ICE_ACCELERATION, BattleMap.ICE_FRICTION, BattleMap.ICE_TURN_CONTROL
+		)
+	var motion: Vector2 = movement_velocity * step
 	# 与正式实体相同，使用CharacterBody2D滑动碰撞，不直接改坐标穿墙。
 	for slide: int in range(3):
 		if motion.is_zero_approx():

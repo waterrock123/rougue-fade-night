@@ -2,8 +2,90 @@
 
 [ext_resource type="PackedScene" path="res://scenes/battlemap/templates/grass_center_wall_01.tscn" id="1_base"]
 
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_snow.tres" id="snow"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_path.tres" id="path"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_detail.tres" id="detail"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_cliff.tres" id="cliff"]
+[ext_resource type="Material" path="res://scenes/battlemap/frost/frost_lake_material.tres" id="lake_material"]
+[ext_resource type="TileSet" path="res://scenes/battlemap/frost/frost_lake_tiles.tres" id="lake_tiles"]
+[ext_resource type="PackedScene" path="res://scenes/battlemap/frost/frost_pine.tscn" id="pine"]
+[ext_resource type="PackedScene" path="res://scenes/battlemap/frost/frost_snag.tscn" id="snag"]
+
 [node name="BattleMap" instance=ExtResource("1_base")]
-editor_description = "霜境战斗布局，暂用草原美术。清除模板预摆的危险地形，随机区域与地图标签联动保持原样。"
+editor_description = "霜岩回廊：环绕原有岩壁的通道与多处浅冰，保留掩体、地图物件及出生点。"
+ground_layer_paths = Array[NodePath]([NodePath("GroundLayer"), NodePath("RoadLayer"), NodePath("FrostIceLayer")])
+
+[node name="GroundLayer" parent="."]
+material = ExtResource("snow")
+
+[node name="RoadLayer" parent="."]
+material = ExtResource("path")
+
+[node name="DecorationLayer" parent="."]
+material = ExtResource("detail")
+
+[node name="ObstacleLayer" parent="."]
+material = ExtResource("cliff")
+
+[node name="FrostIceLayer" type="TileMapLayer" parent="."]
+z_index = -2
+texture_filter = 1
+material = ExtResource("lake_material")
+tile_map_data = PackedByteArray("AAD///L/AAAPAAAAAAABAPP/AAAJAAAAAAACAPP/AAADAAAAAAD+//T/AAAJAAAAAAD///T/AAAFAAAAAAAAAPT/AAAFAAAAAAABAPT/AAAEAAAAAAACAPT/AAAGAAAAAAD9//X/AAANAAAAAAD+//X/AAAGAAAAAAD/////AAAPAAAAAAD8/wEAAAAJAAAAAAD9/wEAAAABAAAAAAD+/wEAAAABAAAAAAD//wEAAAABAAAAAAAAAAEAAAAFAAAAAAABAAEAAAAHAAAAAAD8/wIAAAAMAAAAAAD9/wIAAAAAAAAAAAD+/wIAAAAAAAAAAAD//wIAAAACAAAAAAD9/wMAAAAMAAAAAAD+/wMAAAAEAAAAAAD//wMAAAAGAAAAAAD8/woAAAAJAAAAAAD9/woAAAABAAAAAAD+/woAAAABAAAAAAD//woAAAABAAAAAAAAAAoAAAABAAAAAAABAAoAAAABAAAAAAACAAoAAAABAAAAAAADAAoAAAAFAAAAAAAEAAoAAAAHAAAAAAD8/wsAAAAMAAAAAAD9/wsAAAAEAAAAAAD+/wsAAAAEAAAAAAD//wsAAAAEAAAAAAAAAAsAAAAEAAAAAAABAAsAAAAEAAAAAAACAAsAAAAGAAAAAAA=")
+tile_set = ExtResource("lake_tiles")
+collision_enabled = false
+navigation_enabled = false
+
+[node name="FrostScenery" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Tree01" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-200, -232)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree02" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-120, -200)
+scale = Vector2(-0.875, 0.875)
+
+[node name="Tree03" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(-72, -184)
+scale = Vector2(0.625, 0.625)
+
+[node name="Tree04" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(72, -216)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree05" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(200, -200)
+scale = Vector2(-0.75, 0.75)
+
+[node name="Tree06" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-168, 136)
+scale = Vector2(0.875, 0.875)
+
+[node name="Tree07" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(-104, 152)
+scale = Vector2(0.625, 0.625)
+
+[node name="Tree08" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(72, 152)
+scale = Vector2(-0.75, 0.75)
+
+[node name="Tree09" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(168, 136)
+scale = Vector2(0.75, 0.75)
+
+[node name="Tree10" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(-184, 232)
+scale = Vector2(0.875, 0.875)
+
+[node name="Tree11" parent="FrostScenery" instance=ExtResource("snag")]
+position = Vector2(-120, 232)
+scale = Vector2(-0.625, 0.625)
+
+[node name="Tree12" parent="FrostScenery" instance=ExtResource("pine")]
+position = Vector2(8, 232)
+scale = Vector2(0.75, 0.75)
 
 [node name="EffectLayer" parent="."]
 tile_map_data = PackedByteArray()

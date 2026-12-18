@@ -84,6 +84,7 @@ func _spawn_pet() -> void:
 	var upgraded: bool = relic_context.own_relic.leveltip == Relic.LevelTip.LEVELUP
 	pet.died.connect(_on_pet_died.bind(upgraded))
 	pets.append(pet)
+	EventBus.combat_item_triggered.emit(actor, relic_context.own_relic)
 	parent.add_child(pet)
 	pet.set_summoner(actor)
 	pet.play_spawn_animation()

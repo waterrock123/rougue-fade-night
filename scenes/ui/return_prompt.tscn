@@ -1,0 +1,152 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/return_prompt.gd" id="1_prompt"]
+[ext_resource type="Theme" path="res://scenes/ui/parchment_command_theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+bg_color = Color(0.973, 0.941, 0.855, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.62, 0.56, 0.40, 1)
+corner_radius_top_left = 7
+corner_radius_top_right = 7
+corner_radius_bottom_left = 7
+corner_radius_bottom_right = 7
+
+[sub_resource type="StyleBoxFlat" id="Mast"]
+content_margin_left = 22.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.302, 0.38, 0.251, 1)
+border_width_bottom = 2
+border_color = Color(0.65, 0.59, 0.41, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.79, 0.74, 0.62, 1)
+
+[node name="ReturnPrompt" type="Control"]
+process_mode = 3
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_prompt")
+
+[node name="Shade" type="ColorRect" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.10, 0.12, 0.09, 0.27)
+
+[node name="Center" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Card" type="PanelContainer" parent="Center"]
+custom_minimum_size = Vector2(510, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("Paper")
+
+[node name="Page" type="VBoxContainer" parent="Center/Card"]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="Mast" type="PanelContainer" parent="Center/Card/Page"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("Mast")
+
+[node name="Header" type="HBoxContainer" parent="Center/Card/Page/Mast"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Titles" type="VBoxContainer" parent="Center/Card/Page/Mast/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Context" type="Label" parent="Center/Card/Page/Mast/Header/Titles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.91, 0.90, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+text = "单人冒险"
+
+[node name="Heading" type="Label" parent="Center/Card/Page/Mast/Header/Titles"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.965, 0.859, 1)
+theme_override_font_sizes/font_size = 28
+text = "冒险已暂停"
+
+[node name="CloseButton" type="Button" parent="Center/Card/Page/Mast/Header"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(42, 42)
+layout_mode = 2
+size_flags_vertical = 4
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 24
+text = "×"
+tooltip_text = "关闭（Esc）"
+
+[node name="Margin" type="MarginContainer" parent="Center/Card/Page"]
+layout_mode = 2
+theme_override_constants/margin_left = 22
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 22
+theme_override_constants/margin_bottom = 16
+
+[node name="Body" type="VBoxContainer" parent="Center/Card/Page/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Detail" type="Label" parent="Center/Card/Page/Margin/Body"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.286, 0.337, 0.271, 1)
+theme_override_font_sizes/font_size = 17
+text = "可以继续当前冒险，也可以返回大厅。本局进度按检查点保留。"
+autowrap_mode = 3
+
+[node name="Rule" type="HSeparator" parent="Center/Card/Page/Margin/Body"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="Actions" type="HBoxContainer" parent="Center/Card/Page/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 2
+
+[node name="ReturnButton" type="Button" parent="Center/Card/Page/Margin/Body/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(142, 46)
+layout_mode = 2
+theme = ExtResource("2_theme")
+theme_override_font_sizes/font_size = 18
+text = "返回大厅"
+
+[node name="SafeButton" type="Button" parent="Center/Card/Page/Margin/Body/Actions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(142, 46)
+layout_mode = 2
+theme = ExtResource("2_theme")
+theme_type_variation = &"ParchmentPrimary"
+theme_override_font_sizes/font_size = 18
+text = "继续冒险"

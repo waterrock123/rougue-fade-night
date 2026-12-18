@@ -3,8 +3,9 @@ class_name CoopRelicMerge
 extends RefCounted
 
 
-static func receive(member: CoopRunMember, relic: Relic) -> bool:
+static func receive(member: CoopRunMember, relic: Relic, allow_overflow: bool = true) -> bool:
 	for locked: bool in [false, true]:
+		if locked and not allow_overflow: break
 		for index: int in range(member.inventory.slots.size()):
 			var slot: Slot = member.inventory.slots[index]
 			if slot.item == null and member.inventory.is_slot_locked_for_use(index) == locked and _accepts(slot, relic):

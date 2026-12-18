@@ -46,6 +46,7 @@ var wave_info: Dictionary = {}
 ## 各实体真实控制状态的同步投影，不依赖携带了哪一种技能执行器。
 var controls: Dictionary = {}
 var external_enemy_count: int = 0
+var bounty_enemies: Dictionary = {}
 
 
 func _init() -> void:
@@ -80,6 +81,7 @@ func begin(ids: Array, layouts: Dictionary = {}, authoritative: bool = true) -> 
 	wave_info.clear()
 	controls.clear()
 	external_enemy_count = 0
+	bounty_enemies.clear()
 	players.clear()
 	player_max_health.clear()
 	enemies.clear()
@@ -347,12 +349,19 @@ func apply_damage(to_player: bool, id: int, amount: float) -> float:
 	pool[id] = maxf(before - amount, 0.0)
 	if _all_down(players):
 		result = "失败"
-	elif (wave_info.is_empty() or int(wave_info["pending"]) == 0) and _all_down(enemies):
+	elif (wave_info.is_empty() or int(wave_info["pending"]) == 0) and required_enemies_alive() == 0:
 		result = "胜利"
 	for player_id: int in players.keys():
 		if float(players[player_id]) <= 0.0 or not result.is_empty():
 			cancel_actions(player_id)
 	return before - float(pool[id])
+
+
+func required_enemies_alive() -> int:
+	var count: int = 0
+	for id: int in enemies:
+		if not bounty_enemies.has(id) and float(enemies[id]) > 0.0: count += 1
+	return count
 
 
 func _all_down(pool: Dictionary) -> bool:
@@ -365,6 +374,8 @@ func _all_down(pool: Dictionary) -> bool:
 
 
 static func valid_snapshot(data: Dictionary, ids: Array, layouts: Dictionary = {}) -> bool:
+	if data.has("boss_intro") and not _health_valid(data["boss_intro"], 10.0):
+		return false
 	if data.has("pickups"):
 		var items: Variant = data["pickups"]
 		if not items is Dictionary or items.size() > 2: return false
@@ -431,7 +442,8 @@ static func _valid_enemy_rows(data: Dictionary, enemy_count: int, ids: Array) ->
 		if not _health_valid(maximum, 1000000.0) or float(maximum) <= 0.0: return false
 		if id < 0 or id >= enemy_count or seen.has(id) or not _point_valid(row.get("position")) or not _health_valid(row.get("health"), float(maximum)): return false
 		if data.has("waves") and not CoopJourneySnapshot.integer(row.get("kind"), 0, CoopEnemyCatalog.SCENES.size() - 1): return false
-		if data.has("waves") and data["result"] == "胜利" and float(row["health"]) > 0.0: return false
+		if row.has("bounty") and (row["bounty"] != true or row.get("kind") != CoopEnemyCatalog.BOUNTY_KNIGHT): return false
+		if data.has("waves") and data["result"] == "胜利" and not row.has("bounty") and float(row["health"]) > 0.0: return false
 		if typeof(row.get("animation")) != TYPE_STRING or str(row["animation"]).is_empty() or str(row["animation"]).length() > 64 or typeof(row.get("left")) != TYPE_BOOL: return false
 		if row.has("feedback") and not CoopEnemyFeedbackSnapshot.valid_snapshot(row["feedback"]): return false
 		if row.has("frozen") and not row["frozen"] is bool: return false

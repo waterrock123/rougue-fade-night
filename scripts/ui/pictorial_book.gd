@@ -19,19 +19,19 @@ const PASSIVE_SKILL_ITEM_SCENE := preload("res://scenes/ui/pictorial_passive_ski
 const EQUIPMENT_DETAIL_SCENE := preload("res://scenes/ui/equipment_book_detail_ui.tscn")
 const ACTIVE_SKILL_DETAIL_SCENE := preload("res://scenes/ui/active_skill_book_detail.tscn")
 const PASSIVE_SKILL_DETAIL_SCENE := preload("res://scenes/ui/passive_skill_book_detail.tscn")
-const BOOK_TYPE_ORDER: Array[int] = [BookType.EQUIPMENT, BookType.ACTIVE_SKILL, BookType.PASSIVE_SKILL, BookType.EVENT_RECORD]
 
 @export var relic_root_folder: String = "res://relics"
 @export var active_skill_folder: String = "res://activate_skill"
 @export var passive_skill_folder: String = "res://passive_skill"
 
-@onready var left_button: TextureButton = %LeftButton
-@onready var right_button: TextureButton = %RightButton
-@onready var type_label: Label = %DivideLabel
-@onready var grid_container: GridContainer = $Panel/PictorialBookBar/GridContainer
+@onready var chapter_tabs: HBoxContainer = %ChapterTabs
+@onready var index_title: Label = %IndexTitle
+@onready var index_count: Label = %IndexCount
+@onready var item_scroll: ScrollContainer = %PictorialBookBar
+@onready var item_list: VBoxContainer = %ItemList
 @onready var detail_container: MarginContainer = %DetailContainer
-@onready var exit_button: Button = $Panel2/ExitButton
-@onready var skill_tree_button: Button = $Panel2/SkillTreeButton
+@onready var exit_button: Button = %ExitButton
+@onready var skill_tree_button: Button = %SkillTreeButton
 @onready var skill_tree_panel: SkillTreePanel = $SkillTreePanel
 
 var current_type: int = BookType.EQUIPMENT
@@ -52,10 +52,9 @@ func _ready() -> void:
 
 
 func _connect_buttons() -> void:
-	if left_button != null and not left_button.pressed.is_connected(_on_left_button_pressed):
-		left_button.pressed.connect(_on_left_button_pressed)
-	if right_button != null and not right_button.pressed.is_connected(_on_right_button_pressed):
-		right_button.pressed.connect(_on_right_button_pressed)
+	for type: int in BookType.values():
+		var tab := chapter_tabs.get_child(type) as Button
+		tab.pressed.connect(_on_chapter_pressed.bind(type))
 	if exit_button != null and not exit_button.pressed.is_connected(_on_exit_button_pressed):
 		exit_button.pressed.connect(_on_exit_button_pressed)
 	if skill_tree_button != null and not skill_tree_button.pressed.is_connected(_on_skill_tree_button_pressed):
@@ -71,87 +70,98 @@ func _load_all_data() -> void:
 
 func _show_type(type: int) -> void:
 	current_type = type
-	_refresh_type_label()
-	_clear_grid()
+	_refresh_tabs()
+	_clear_list()
 	_clear_detail()
+	item_scroll.scroll_vertical = 0
 
 	match current_type:
 		BookType.EQUIPMENT:
-			_build_relic_grid()
+			_build_relic_list()
 		BookType.ACTIVE_SKILL:
-			_build_active_skill_grid()
+			_build_active_skill_list()
 		BookType.PASSIVE_SKILL:
-			_build_passive_skill_grid()
+			_build_passive_skill_list()
 		BookType.EVENT_RECORD:
-			_build_event_record_grid()
+			_build_event_record_list()
 
+	var tab := chapter_tabs.get_child(current_type) as Button
+	index_title.text = tab.text
+	index_count.text = "%d 条" % current_items.size()
 	_select_first_item()
 
 
-func _build_relic_grid() -> void:
+func _build_relic_list() -> void:
 	for relic in relics:
 		var item := EQUIPMENT_ITEM_SCENE.instantiate() as PictorialEquipmentUI
-		grid_container.add_child(item)
+		item_list.add_child(item)
 		item.setup(relic)
 		item.selected.connect(_on_relic_selected)
 		current_items.append(item)
 
 
-func _build_active_skill_grid() -> void:
+func _build_active_skill_list() -> void:
 	for skill_data in active_skills:
 		var item := ACTIVE_SKILL_ITEM_SCENE.instantiate() as PictorialSkillUI
-		grid_container.add_child(item)
+		item_list.add_child(item)
 		item.setup(skill_data)
 		item.selected.connect(_on_skill_selected)
 		current_items.append(item)
 
 
-func _build_passive_skill_grid() -> void:
+func _build_passive_skill_list() -> void:
 	for skill_data in passive_skills:
 		var item := PASSIVE_SKILL_ITEM_SCENE.instantiate() as PictorialSkillUI
-		grid_container.add_child(item)
+		item_list.add_child(item)
 		item.setup(skill_data)
 		item.selected.connect(_on_skill_selected)
 		current_items.append(item)
 
 
 ## 只展示已经完成的局外事件，让“收录”成为可见的长期进度。
-func _build_event_record_grid() -> void:
-	grid_container.columns = 1
+func _build_event_record_list() -> void:
 	var completed_events: Array[ProfileEventData] = ProfileManager.get_completed_events()
 	if completed_events.is_empty():
 		var empty_label := Label.new()
 		empty_label.text = "尚未收录任何事件记录。\n\n在大厅与可交互 NPC 对话后，新的记录会出现在这里。"
 		empty_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		empty_label.custom_minimum_size = Vector2(650.0, 150.0)
 		empty_label.add_theme_font_size_override("font_size", 26)
-		grid_container.add_child(empty_label)
+		item_list.add_child(empty_label)
 		return
 	for event_data: ProfileEventData in completed_events:
 		var record_button := Button.new()
 		record_button.text = "记录 · %s" % event_data.display_name
 		record_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		record_button.custom_minimum_size = Vector2(680.0, 78.0)
+		record_button.custom_minimum_size.y = 78.0
+		record_button.toggle_mode = true
+		record_button.theme_type_variation = &"ArchiveRow"
+		record_button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		record_button.add_theme_font_size_override("font_size", 24)
-		grid_container.add_child(record_button)
+		item_list.add_child(record_button)
 		record_button.pressed.connect(_on_event_record_selected.bind(record_button, event_data))
 		current_items.append(record_button)
 
 
 func _on_event_record_selected(record_button: Button, event_data: ProfileEventData) -> void:
-	for item: Control in current_items:
-		if item is Button:
-			(item as Button).button_pressed = item == record_button
+	_set_selected_item(record_button)
 	_clear_detail()
-	var detail_panel := PanelContainer.new()
-	detail_panel.custom_minimum_size = Vector2(720.0, 380.0)
-	detail_container.add_child(detail_panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	detail_container.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 20)
+	scroll.add_child(content)
+	var title := Label.new()
+	title.text = event_data.display_name
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.add_theme_font_size_override("font_size", 42)
+	content.add_child(title)
 	var detail_label := Label.new()
-	detail_label.text = "事件记录\n\n《%s》\n\n%s" % [event_data.display_name, event_data.description]
+	detail_label.text = event_data.description
 	detail_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail_label.add_theme_font_size_override("font_size", 28)
-	detail_label.add_theme_constant_override("outline_size", 2)
-	detail_panel.add_child(detail_label)
+	content.add_child(detail_label)
 
 
 func _select_first_item() -> void:
@@ -199,14 +209,15 @@ func _set_selected_item(selected_item: Control) -> void:
 			(item as PictorialEquipmentUI).set_selected(item == selected_item)
 		elif item is PictorialSkillUI:
 			(item as PictorialSkillUI).set_selected(item == selected_item)
+		elif item is Button:
+			(item as Button).set_pressed_no_signal(item == selected_item)
 
 
-func _on_left_button_pressed() -> void:
-	_show_type(_get_previous_type())
-
-
-func _on_right_button_pressed() -> void:
-	_show_type(_get_next_type())
+func _on_chapter_pressed(type: int) -> void:
+	if type == current_type:
+		_refresh_tabs()
+		return
+	_show_type(type)
 
 
 func _on_exit_button_pressed() -> void:
@@ -233,43 +244,16 @@ func _on_skill_tree_closed() -> void:
 	show()
 
 
-func _get_previous_type() -> int:
-	var current_index := BOOK_TYPE_ORDER.find(current_type)
-	if current_index < 0:
-		return BookType.EQUIPMENT
-	return BOOK_TYPE_ORDER[(current_index - 1 + BOOK_TYPE_ORDER.size()) % BOOK_TYPE_ORDER.size()]
+func _refresh_tabs() -> void:
+	for type: int in BookType.values():
+		var tab := chapter_tabs.get_child(type) as Button
+		tab.set_pressed_no_signal(type == current_type)
 
 
-func _get_next_type() -> int:
-	var current_index := BOOK_TYPE_ORDER.find(current_type)
-	if current_index < 0:
-		return BookType.EQUIPMENT
-	return BOOK_TYPE_ORDER[(current_index + 1) % BOOK_TYPE_ORDER.size()]
-
-
-func _refresh_type_label() -> void:
-	if type_label == null:
-		return
-
-	match current_type:
-		BookType.EQUIPMENT:
-			type_label.text = "装备"
-		BookType.ACTIVE_SKILL:
-			type_label.text = "主动技能"
-		BookType.PASSIVE_SKILL:
-			type_label.text = "被动技能"
-		BookType.EVENT_RECORD:
-			type_label.text = "事件记录"
-
-
-func _clear_grid() -> void:
+func _clear_list() -> void:
 	current_items.clear()
-	if grid_container == null:
-		return
-	grid_container.columns = 3
-
-	for child in grid_container.get_children():
-		grid_container.remove_child(child)
+	for child in item_list.get_children():
+		item_list.remove_child(child)
 		child.queue_free()
 
 

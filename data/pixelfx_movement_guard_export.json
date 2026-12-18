@@ -1,0 +1,4 @@
+[
+ {"key":"sidestep_wind","id":"status/haste","count":24,"end":1.2,"duration":1.2,"divisor":2,"loop":true,"animation":"active","fade":1.0},
+ {"key":"guard_block","id":"impacts/shield-block","count":12,"end":1.1,"duration":0.28,"divisor":2,"fade":0.85}
+]

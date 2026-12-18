@@ -14,8 +14,7 @@ static func build(seed_value: int, floor_index: int = 0) -> Array[Dictionary]:
 	random.seed = seed_value ^ (floor_index * 104729)
 	var floors: Array = generator.call("generate_combat_route", random)
 	var result: Array[Dictionary] = []
-	var event_random: RandomNumberGenerator = RandomNumberGenerator.new()
-	event_random.seed = seed_value ^ (floor_index * 104729) ^ 53291
+	var allow_events: bool = EVENTS.enabled and EVENTS.has_valid_options()
 	for floor_rooms: Array in floors:
 		for room: Room in floor_rooms:
 			var links: Array[int] = []
@@ -24,7 +23,7 @@ static func build(seed_value: int, floor_index: int = 0) -> Array[Dictionary]:
 			var battle: Resource = CoopCampaignRules.battle(floor_index, room.row, battle_index)
 			result.append({"id": room.row * 4 + room.column, "row": room.row, "column": room.column, "position": room.position, "next": links,
 				"map": CoopCampaignRules.map_for(floor_index, battle, random), "battle": battle_index, "boss": room.row == floors.size() - 1})
-			if EVENTS.enabled and room.row > 0 and room.row < floors.size() - 1 and event_random.randf() < EVENTS.room_chance:
+			if allow_events and room.row < floors.size() - 1 and CoopPublicEventState.ROOM_ROWS.has(room.row):
 				result.back()["event"] = CoopPublicEventState.KEY
 	generator.free()
 	return result

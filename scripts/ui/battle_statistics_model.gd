@@ -21,6 +21,8 @@ var enemies: Dictionary = {}
 var killed_enemies: int = 0
 var player_kills: int = 0
 var departed_enemies: int = 0
+var poise_breaks := 0
+var fatal_hit := ""
 
 
 func begin(details: Dictionary) -> void:
@@ -42,6 +44,8 @@ func begin(details: Dictionary) -> void:
 	killed_enemies = 0
 	player_kills = 0
 	departed_enemies = 0
+	poise_breaks = 0
+	fatal_hit = ""
 
 
 func advance(delta: float) -> void:

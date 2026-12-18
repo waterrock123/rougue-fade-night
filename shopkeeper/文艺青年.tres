@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://efp15spvv1rk" path="res://relic_pools/all_relic_pool.tres" id="6_oiumx"]
 [ext_resource type="Texture2D" uid="uid://bfaagl4mcf5rn" path="res://assets/商人立绘/张老师.png" id="7_01kpb"]
 [ext_resource type="Resource" uid="uid://jxnlxdxhnspq" path="res://relics/level_2/066_吉祥如意.tres" id="25_jsure"]
+[ext_resource type="Texture2D" uid="uid://chav10a0svtbk" path="res://assets/商人立绘/shop_portraits_pixel.png" id="99_pixel_portraits"]
 
 [sub_resource type="Resource" id="Resource_qyxhp"]
 script = ExtResource("5_6i865")
@@ -33,10 +34,17 @@ script = ExtResource("5_6i865")
 lines = Array[String](["不错物件，它值这个价钱", "这已经是我能给出最好的价格了，不能再多了哦", "这物件，让我涌现了创作的灵感！"])
 metadata/_custom_type_script = "uid://2d8755uj7qel"
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_shop_portrait"]
+atlas = ExtResource("99_pixel_portraits")
+region = Rect2(627, 627, 627, 627)
+filter_clip = true
+
 [resource]
 script = ExtResource("3_g23cf")
 name = "姓安的文艺青年"
 texture = ExtResource("7_01kpb")
+shop_portrait = SubResource("AtlasTexture_shop_portrait")
+shop_portrait_backdrop = Color(0.26, 0.21, 0.19, 1)
 havetag = Array[ExtResource("1_qbh2f")]([ExtResource("2_kib4a"), ExtResource("3_f00og"), ExtResource("4_h2d24")])
 shop_desc = "一个奇怪的男人，举手投足带着不协调感。
 “我姓安，你可以叫我安同学，我平时会写点东西，唱唱歌，有空一定要来给我捧场啊。”"

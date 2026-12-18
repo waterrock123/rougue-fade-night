@@ -13,7 +13,17 @@ func _ready() -> void:
 	_play_victory_sequence()
 
 
-# 通关界面只负责展示和离场；本局数据删除由 Run 先执行，这里再兜底删除一次也安全。
+func show_report(stats: RunStats, recovered: Array[Relic], effects: Array[Dictionary]) -> void:
+	if stats == null:
+		return
+	var report := preload("res://scripts/ui/adventure_report.gd").new()
+	report.name = "AdventureReport"
+	add_child(report)
+	report.setup(stats, true, recovered, effects, "")
+	report.home_requested.connect(_return_to_home)
+	report.hide()
+
+
 func _play_victory_sequence() -> void:
 	if background != null:
 		background.color.a = 0.0
@@ -31,17 +41,25 @@ func _play_victory_sequence() -> void:
 	if subtitle_label != null:
 		tween.tween_property(subtitle_label, "modulate:a", 1.0, 0.8).set_delay(0.75)
 
-	tween.chain().tween_interval(2.0)
+	tween.chain().tween_interval(0.65)
 	if title_label != null:
 		tween.tween_property(title_label, "modulate:a", 0.0, 0.8)
 	if subtitle_label != null:
 		tween.parallel().tween_property(subtitle_label, "modulate:a", 0.0, 0.8)
 	if background != null:
 		tween.parallel().tween_property(background, "color:a", 1.0, 0.8)
-	tween.chain().tween_callback(_return_to_home)
+	tween.chain().tween_callback(_reveal_report)
+
+
+func _reveal_report() -> void:
+	var report := get_node_or_null("AdventureReport") as Control
+	if report == null:
+		_return_to_home()
+		return
+	$CenterContainer.hide()
+	report.show()
 
 
 func _return_to_home() -> void:
 	Run.pending_startup = null
-	SaveManager.delete_save()
 	ResourceLocator.go_to_hub_scene(false)

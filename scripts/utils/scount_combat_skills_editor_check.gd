@@ -289,7 +289,7 @@ func _slide_helper() -> Node:
 	var body: String = _functions("res://scripts/ability/component/ability_move_then_trigger.gd", ["_activate", "_physics_process", "_finish", "_exit_tree"])
 	body = body.replace("AbilityContext", "RefCounted").replace(": Entity", ": Node2D")
 	body = body.replace(": AbilityController", ": Node").replace(" as AbilityController", " as Node")
-	body = body.replace("EventBus.is_battle_active", "battle_active").replace("child is AbilityComponent", "child.has_method(\"activate\")")
+	body = body.replace("EventBus.is_battle_active", "battle_active").replace("active_context.is_battle_active()", "battle_active").replace("child is AbilityComponent", "child.has_method(\"activate\")")
 	var header: String = "@tool\nextends Node\nvar distance: float = 90.0\nvar duration: float = 0.2\nvar block_other_abilities: bool = true\nvar active_context: RefCounted\nvar elapsed: float = 0.0\nvar lock_key: String\nvar controller: Node\nvar battle_active: bool = true\n"
 	var script: GDScript = _fixture(header + body)
 	return script.new() if script != null else null

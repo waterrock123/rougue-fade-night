@@ -42,7 +42,7 @@ func _checkpoint_data() -> Dictionary:
 
 
 func _memory_saver() -> RefCounted:
-	var source: String = "@tool\nextends RefCounted\nvar saved = {}\nvar writes = 0\nfunc load_save_data() -> Dictionary:\n\treturn saved.duplicate(true)\nfunc _write_save_data(data: Dictionary) -> bool:\n\tsaved = data.duplicate(true)\n\twrites += 1\n\treturn true\n"
+	var source: String = "@tool\nextends RefCounted\nvar saved = {}\nvar writes = 0\nfunc load_save_data(_boss_reward_test: bool = false) -> Dictionary:\n\treturn saved.duplicate(true)\nfunc _write_save_data(data: Dictionary, _boss_reward_test: bool = false) -> bool:\n\tsaved = data.duplicate(true)\n\twrites += 1\n\treturn true\n"
 	var script: GDScript = _fixture(source + _methods(SAVE_PATH, ["save_debug_battle_map_override"]))
 	if script == null:
 		return null
@@ -53,6 +53,7 @@ func _memory_saver() -> RefCounted:
 
 func _map_run(saver: RefCounted, training: bool = false) -> RefCounted:
 	var source: String = "@tool\nextends RefCounted\nvar debug_next_battle_map_template_path = \"\"\nvar save_manager\nvar run_stats = {\"gold\": 999, \"current_floor_index\": 0, \"current_battle_map_template_path\": \"\"}\nvar current_room = {\"row\": 0, \"column\": 1}\nvar event_entry_checkpoint\n"
+	source += "var boss_reward_test = false\n"
 	source += _methods(RUN_PATH, ["set_debug_next_battle_map_template", "clear_debug_next_battle_map_template", "get_debug_next_battle_map_template", "_persist_debug_battle_map_override", "_prepare_debug_battle_map_override", "get_event_checkpoint_save_data"]).replace("SaveManager.", "save_manager.")
 	source += _methods("res://scripts/hub/training_room.gd" if training else RUN_PATH, ["can_debug_battle_map_override"])
 	var script: GDScript = _fixture(source)

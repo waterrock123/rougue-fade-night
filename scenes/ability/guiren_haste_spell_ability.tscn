@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/ability/core/ability.gd" id="1"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_animation_runner.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ability/component/ability_channel.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ability/component/pixelfx_channel.gd" id="3"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_apply_status_to_caster.gd" id="4"]
 [ext_resource type="Resource" path="res://status/haste_spell.tres" id="5"]
 

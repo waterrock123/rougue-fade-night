@@ -1,5 +1,6 @@
 [gd_scene format=4 uid="uid://bbdg8f236d6tf"]
 
+[ext_resource type="Theme" path="res://scenes/hub/hub_paper_theme.tres" id="hub_paper"]
 [ext_resource type="Script" uid="uid://cvc74i7nko8lr" path="res://scripts/hub/main_home_map.gd" id="1_main_home"]
 [ext_resource type="Texture2D" uid="uid://grhnu3jfjh42" path="res://assets/tileset/Sprout Lands - Sprites - Basic pack/Sprout Lands - Sprites - Basic pack/Tilesets/Grass.png" id="2_oikfg"]
 [ext_resource type="Texture2D" uid="uid://cn8aomrba5afw" path="res://assets/tileset/Sprout Lands - Sprites - Basic pack/Sprout Lands - Sprites - Basic pack/Tilesets/Tilled Dirt.png" id="3_306ri"]
@@ -2382,6 +2383,8 @@ offset_left = 1690.0
 offset_top = 28.0
 offset_right = 1880.0
 offset_bottom = 88.0
+theme = ExtResource("hub_paper")
+theme_type_variation = &"HubPaperPrimary"
 theme_override_font_sizes/font_size = 22
 text = "大厅背包"
 
@@ -2393,6 +2396,7 @@ offset_left = 1480.0
 offset_top = 28.0
 offset_right = 1670.0
 offset_bottom = 88.0
+theme = ExtResource("hub_paper")
 theme_override_font_sizes/font_size = 22
 text = "新手教学"
 tooltip_text = "使用当前大厅角色练习移动、基础攻击和瞄准释放；不影响冒险存档。"

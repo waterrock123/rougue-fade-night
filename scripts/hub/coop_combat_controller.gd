@@ -23,6 +23,10 @@ var bullets: Dictionary = {}
 var bullet_visuals: Dictionary = {}
 var next_bullet: int = 0
 var started: bool = false
+const BossView := preload("res://scripts/ui/boss_encounter_view.gd")
+var boss_view: BossView
+var boss_id := -1
+var intro_left := 0.0
 var elapsed: float = 0.0
 var navigation: BattleMap
 var enemy_frames: SpriteFrames
@@ -49,6 +53,8 @@ var axe_presenter: CoopAxeStockPresenter = CoopAxeStockPresenter.new()
 var pickups: CoopBattlePickups = CoopBattlePickups.new()
 var pickup_presenter: CoopPickupPresenter = CoopPickupPresenter.new()
 var spawn_random: RandomNumberGenerator = RandomNumberGenerator.new()
+var vault_bounties_pending: int = 0
+var vault_bounty_retry: float = 0.0
 var summon_queue: Array[Dictionary] = []
 
 
@@ -122,6 +128,9 @@ func _start() -> void:
 	shared_runtime.player_hurt.connect(_player_hurt)
 	rescue.configure(world.avatars.keys())
 	_place_supply_pickups()
+	for member: CoopRunMember in shared_runtime.persistent_members.values():
+		vault_bounties_pending += member.vault_bounty_count
+		member.vault_bounty_count = 0
 
 
 func _place_supply_pickups() -> void:
@@ -162,6 +171,15 @@ func _create_enemy(id: int, point: Vector2, kind: int = 0) -> CoopCombatEnemy:
 	enemy.position = point
 	world.add_child(enemy)
 	enemies[id] = enemy
+	if enemy.boss_visual and boss_id < 0:
+		boss_id = id
+		var members: Array = session.departure.payload["players"]
+		var roll_seed := hash([int(session.departure.payload["seed"]), session.departure.ticket, id])
+		if session.mode == CoopLobbySession.Mode.HOSTING:
+			intro_left = BossView.duration_for(members.size())
+		boss_view = BossView.new()
+		add_child(boss_view)
+		boss_view.setup(enemy, original, intro_left, members, roll_seed)
 	var cues: CoopEnemyCuePresenter = CoopEnemyCuePresenter.new()
 	cues.world = world
 	cues.body = enemy
@@ -181,8 +199,7 @@ func _create_enemy(id: int, point: Vector2, kind: int = 0) -> CoopCombatEnemy:
 
 
 func _step_waves(delta: float) -> bool:
-	var alive: int = 0
-	for health: float in state.enemies.values(): alive += int(health > 0.0)
+	var alive: int = state.required_enemies_alive()
 	for row: Dictionary in schedule.advance(delta, alive):
 		if not _spawn_scheduled_enemy(row):
 			session.cancel_departure("敌人生成或原技能注册失败，已安全返回等候室。")
@@ -190,6 +207,55 @@ func _step_waves(delta: float) -> bool:
 	state.wave_info = schedule.snapshot(preview_encounter)
 	state.wave_info["total"] += state.external_enemy_count
 	return true
+
+
+func _spawn_vault_bounties(delta: float) -> void:
+	if vault_bounties_pending <= 0: return
+	vault_bounty_retry -= delta
+	if vault_bounty_retry > 0.0: return
+	vault_bounty_retry = 0.5
+	var kind: int = CoopEnemyCatalog.BOUNTY_KNIGHT
+	var scene: PackedScene = load(CoopEnemyCatalog.SCENES[kind]) as PackedScene
+	var bounty_gold: int = int(enemy_configs[kind].get("bounty_gold"))
+	var pool: BountyEnemyPool = load("res://custom_resource/default_bounty_enemy_pool.tres") as BountyEnemyPool
+	if pool != null:
+		for entry: BountyEnemyEntry in pool.entries:
+			if entry != null and CoopEnemyCatalog.kind(entry.enemy_scene) == kind:
+				bounty_gold = entry.bounty_gold
+				break
+	var reserved: Array[Vector2] = []
+	for body: CoopCombatEnemy in enemies.values():
+		if body.health > 0.0: reserved.append(body.position)
+	for player: CoopMapPlayer in world.avatars.values(): reserved.append(player.position)
+	var anchor: Vector2 = _scheduled_anchor(null)
+	while vault_bounties_pending > 0 and int(state.wave_info["total"]) < CoopWaveSchedule.MAX_ENEMIES:
+		var point: Variant = _enemy_spawn(anchor, reserved, kind, 12, 42.0)
+		if not point is Vector2: return
+		var id: int = state.enemies.size()
+		if not _register_spawn(scene, point, kind, true):
+			session.cancel_departure("悬赏精英配置无效，已返回等候室。")
+			return
+		state.bounty_enemies[id] = true
+		var body: CoopCombatEnemy = enemies[id]
+		body.set_meta("bounty_origin", point)
+		body.set_meta("bounty_gold", maxi(bounty_gold, 0))
+		body.show_bounty_marker()
+		shared_runtime.targets[id].damage_taken.connect(_bounty_hit.bind(id))
+		vault_bounties_pending -= 1
+		reserved.append(point)
+
+
+func _bounty_hit(data: DamageData, id: int) -> void:
+	var body: CoopCombatEnemy = enemies[id]
+	if not is_instance_valid(data.source) or not shared_runtime.players.values().has(data.source): return
+	if not body.has_meta("bounty_active"): body.route_timer = 0.0
+	body.set_meta("bounty_active", true)
+	if float(state.enemies[id]) > 0.0 or body.has_meta("bounty_paid"): return
+	body.set_meta("bounty_paid", true)
+	var member: CoopRunMember = shared_runtime.persistent_members.get(shared_runtime.players.find_key(data.source))
+	if member == null: return
+	member.gold = mini(member.gold + int(body.get_meta("bounty_gold", 0)), 1000000)
+	member.version += 1
 
 
 func _spawn_scheduled_enemy(row: Dictionary) -> bool:
@@ -394,9 +460,18 @@ func _physics_process(delta: float) -> void:
 		_begin_result_transition()
 		return
 	var step: float = minf(delta, 0.05)
+	if intro_left > 0.0:
+		_step_intro(step)
+		return
 	state.tick(step)
 	state.regenerate_energy(step)
+	_spawn_vault_bounties(step)
+	if session.departure.phase != CoopDepartureState.Phase.ACTIVE: return
 	if not _step_waves(step): return
+	if intro_left > 0.0:
+		shared_runtime.synchronize()
+		_step_intro(0.0)
+		return
 	_step_summons()
 	if session.departure.phase != CoopDepartureState.Phase.ACTIVE: return
 	shared_runtime.synchronize()
@@ -468,6 +543,9 @@ func _step_enemy(enemy: CoopCombatEnemy, delta: float) -> void:
 		enemy.velocity = Vector2.ZERO
 		enemy.display(float(state.enemies[enemy.net_id]), &"idle")
 		return
+	if state.bounty_enemies.has(enemy.net_id) and not bool(enemy.get_meta("bounty_active", false)):
+		_step_neutral_bounty(enemy, delta)
+		return
 	var target: CoopMapPlayer = _nearest_player(enemy, executor != null and executor.actor.anchored)
 	if executor != null and executor.actor.anchored:
 		enemy.velocity = Vector2.ZERO
@@ -500,6 +578,20 @@ func _step_enemy(enemy: CoopCombatEnemy, delta: float) -> void:
 		enemy.attack_target = target.peer_id
 		return
 	_move_enemy_towards(enemy, target, delta)
+
+
+func _step_neutral_bounty(enemy: CoopCombatEnemy, delta: float) -> void:
+	enemy.route_timer -= delta
+	if enemy.route_timer <= 0.0:
+		enemy.route_timer = 2.0
+		var origin: Vector2 = enemy.get_meta("bounty_origin", enemy.position)
+		var point: Vector2 = origin + Vector2.RIGHT.rotated(spawn_random.randf() * TAU) * 28.0
+		enemy.route = navigation.get_agent_navigation_path(enemy.position + enemy.navigation_offset, point + enemy.navigation_offset, enemy.navigation_half_extents)
+		for index: int in range(enemy.route.size()): enemy.route[index] -= enemy.navigation_offset
+	while not enemy.route.is_empty() and enemy.position.distance_to(enemy.route[0]) < 3.0: enemy.route.remove_at(0)
+	var direction: Vector2 = enemy.position.direction_to(enemy.route[0]) if not enemy.route.is_empty() else Vector2.ZERO
+	enemy.move_authority(direction, delta, shared_runtime.enemy_speed(enemy.net_id) * 0.45)
+	enemy.display(float(state.enemies[enemy.net_id]), &"walk" if not direction.is_zero_approx() else &"idle")
 
 
 func _move_enemy_towards(enemy: CoopCombatEnemy, target: CoopMapPlayer, delta: float) -> void:
@@ -547,6 +639,7 @@ func _resolve_melee(enemy: CoopCombatEnemy) -> void:
 
 
 func _action(id: int, slot: int, sequence: int, aim: Vector2, movement: Vector2) -> void:
+	if intro_left > 0.0: return
 	if state.rescuing.has(id): return
 	if not started or session.mode != CoopLobbySession.Mode.HOSTING or not world.avatars.has(id):
 		return
@@ -561,6 +654,7 @@ func _action(id: int, slot: int, sequence: int, aim: Vector2, movement: Vector2)
 
 ## 请求只含槽位和版本；物品与效果由房主该玩家的独立装备数据决定。
 func _use_consumable(id: int, slot: int, revision: int, aim: Vector2) -> void:
+	if intro_left > 0.0: return
 	if state.rescuing.has(id): return
 	if shared_runtime == null or session.mode != CoopLobbySession.Mode.HOSTING: return
 	shared_runtime.use_consumable(id, slot, revision, aim)
@@ -757,6 +851,7 @@ func _refresh_players() -> void:
 		actor.set_meta("coop_cast_phase", visual["phase"])
 		actor.set_meta("coop_basic_serial", int(state.basic.actions.get(id, {}).get("serial", 0)))
 		var facing_direction: Vector2 = visual["facing"]
+		PixelfxSidestepVisual.sync(actor, visual["phase"] == "slide" and not actor.downed and state.result.is_empty(), facing_direction)
 		if not is_zero_approx(facing_direction.x):
 			actor.facing = -1 if facing_direction.x < 0.0 else 1
 		if actor.downed or bool(visual["blocks_movement"]) or not state.result.is_empty():
@@ -765,12 +860,31 @@ func _refresh_players() -> void:
 		actor.animated_sprite.modulate = Color(0.5, 0.5, 0.5) if actor.downed else (Color(0.7, 0.88, 1.0, 0.65) if bool(visual["invulnerable"]) else Color.WHITE)
 
 
+## 演出期间只发送现有状态和剩余时间，不推进波次、行动、救援和伤害。
+func _step_intro(delta: float) -> void:
+	intro_left = maxf(0.0, intro_left - delta)
+	elapsed += delta
+	if delta > 0 and elapsed < 0.05 and intro_left > 0:
+		return
+	elapsed = 0.0
+	send_tick += 1
+	session.send_combat_snapshot(_snapshot(), send_tick, false)
+
+
 func _snapshot() -> Dictionary:
+	var snapshot := _battle_snapshot()
+	if intro_left > 0.0:
+		snapshot["boss_intro"] = intro_left
+	return snapshot
+
+
+func _battle_snapshot() -> Dictionary:
 	if shared_runtime != null: consumable_rows = shared_runtime.consumable_snapshot()
 	var rows: Array = []
 	for enemy: CoopCombatEnemy in enemies.values():
 		rows.append({"id": enemy.net_id, "position": enemy.position, "health": state.enemies[enemy.net_id], "max_health": state.enemy_max_health.get(enemy.net_id, CoopCombatState.ENEMY_HP), "animation": String(enemy.sprite.animation), "left": enemy.sprite.flip_h, "feedback": shared_runtime.feedback_snapshot(enemy.net_id), "frozen": not shared_runtime.targets[enemy.net_id].animation_pause_sources.is_empty()})
 		rows.back()["kind"] = int(enemy.get_meta("kind", 0))
+		if state.bounty_enemies.has(enemy.net_id): rows.back()["bounty"] = true
 		rows.back()["guarded"] = enemy.guarded
 		if enemy_abilities.has(enemy.net_id):
 			var executor: CoopEnemyAbilityRuntime = enemy_abilities[enemy.net_id]
@@ -784,6 +898,7 @@ func _receive(data: Dictionary) -> void:
 	if session.mode != CoopLobbySession.Mode.CONNECTED:
 		return
 	started = true
+	intro_left = float(data.get("boss_intro", 0.0))
 	state.wave_info = data.get("waves", {}).duplicate()
 	state.formations = data.get("formations", {}).duplicate(true)
 	state.axe_stock = data.get("axe_stock", {}).duplicate()
@@ -791,6 +906,7 @@ func _receive(data: Dictionary) -> void:
 	state.controls = data.get("controls", {}).duplicate(true)
 	state.enemies.clear()
 	state.enemy_max_health.clear()
+	state.bounty_enemies.clear()
 	state.players = data["players"].duplicate()
 	state.rescue_rows = data.get("rescue", []).duplicate(true)
 	state.revive_grace = data.get("revive_grace", {}).duplicate()
@@ -812,6 +928,9 @@ func _receive(data: Dictionary) -> void:
 		var enemy: CoopCombatEnemy = enemies.get(id) as CoopCombatEnemy
 		if enemy == null:
 			enemy = _create_enemy(id, row["position"], int(row.get("kind", 0)))
+		if row.has("bounty"):
+			state.bounty_enemies[id] = true
+			enemy.show_bounty_marker()
 		enemy_cue_presenters[id].push(row.get("cues", []) if state.result.is_empty() and float(row["health"]) > 0.0 else [])
 		enemy.target_position = row["position"]
 		# 死亡停在房主确认的位置，不继续追赶插值产生“尸体滑行”。
@@ -833,7 +952,29 @@ func _receive(data: Dictionary) -> void:
 	status_vfx_presenter.push(data.get("status_vfx", {}), world.avatars, enemies)
 
 
+func _refresh_boss_view(delta: float) -> void:
+	if not is_instance_valid(boss_view) or not state.enemies.has(boss_id):
+		return
+	if not state.result.is_empty():
+		boss_view.advance(0.0)
+		boss_view.hide()
+		return
+	# 客户端用快照校准进度，在两个包之间按本地帧插值。
+	if session.mode == CoopLobbySession.Mode.CONNECTED:
+		intro_left = maxf(0.0, intro_left - delta)
+	boss_view.advance(intro_left)
+	var poise: Node
+	if session.mode == CoopLobbySession.Mode.HOSTING:
+		var adapter: CoopEnemyFeedbackAdapter = shared_runtime.enemy_feedback.get(boss_id)
+		if adapter != null: poise = adapter.poise_controller
+	else:
+		var presenter: CoopEnemyFeedbackPresenter = feedback_presenters.get(boss_id)
+		if presenter != null: poise = presenter.poise_controller
+	boss_view.update_values(state.enemies[boss_id], state.enemy_max_health.get(boss_id, 0.0), poise)
+
+
 func _process(delta: float) -> void:
+	_refresh_boss_view(delta)
 	if world != null: formation_presenter.refresh(state.formations, world.avatars)
 	if world != null: axe_presenter.refresh(state.axe_stock, world.avatars, world, delta)
 	if world != null: pickup_presenter.refresh(pickups.rows, world, delta)

@@ -11,24 +11,29 @@ var drag_token: int = 0
 var source: Resource
 var caption: String = ""
 var description: String = ""
+var slot_number: int = 0
+var fixed: bool = false
+var unavailable: bool = false
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(92, 98)
+	custom_minimum_size = TravelerPackStyle.CARRIED_SKILL_SIZE if slot_number > 0 else TravelerPackStyle.RESERVE_SKILL_SIZE
 	focus_mode = Control.FOCUS_NONE
-	var native: Control = CoopSceneVisual.create("res://scenes/ui/skill_loadout_slot.tscn")
+	var native := CoopSceneVisual.create("res://scenes/ui/skill_loadout_slot.tscn") as PanelContainer
 	add_child(native)
 	native.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var icon: TextureRect = native.get_node("VBoxContainer/IconTexture")
-	icon.texture = source.get("icon") as Texture2D if source != null else null
-	(native.get_node("VBoxContainer/StateLabel") as Label).text = caption.get_slice("\n", 1) if caption.contains("\n") else caption
-	tooltip_text = " " if source != null else ""
+	var texture := source.get("icon") as Texture2D if source != null else null
+	TravelerPackStyle.configure_loadout_tile(native, texture, slot_number, fixed, unavailable)
+	tooltip_text = " " if source != null else ("技能槽尚未解锁" if unavailable else "")
 	pressed.connect(func() -> void:
 		if editable and owned_index >= 0: toggled_skill.emit(owned_index))
 
 
 func _make_custom_tooltip(_text: String) -> Object:
-	if source == null: return null
+	if source == null:
+		var hint := Label.new()
+		hint.text = _text
+		return hint
 	var entry: SkillEntry = SkillEntry.new()
 	entry.skill_data = source
 	var tooltip: SkillToolTipPanel = FloatText.SKILL_TOOL_TIP_PANEL.instantiate()

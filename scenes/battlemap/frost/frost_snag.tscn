@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/tileset/Pixel Crawler - Free Pack 2.11/Pixel Crawler - Free Pack/Environment/Props/Static/Trees/Model_01/Size_03.png" id="1"]
+
+[node name="FrostSnag" type="Sprite2D"]
+texture_filter = 1
+texture = ExtResource("1")
+offset = Vector2(0, -45)
+region_enabled = true
+region_rect = Rect2(144, 0, 48, 96)

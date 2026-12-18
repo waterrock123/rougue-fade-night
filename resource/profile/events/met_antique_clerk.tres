@@ -6,6 +6,6 @@
 script = ExtResource("1_event")
 event_id = &"met_antique_clerk"
 display_name = "古董店的见面礼"
-description = "你在大厅见到了热情的古董店女店员。她向你讲述了几件旧物的来历，并赠予你一枚小小的出发资助徽章。"
+description = "你在大厅见到了热情的古董店女店员小乐。她向你讲述了几件旧物的来历，并把她的信物「小乐的烙印」送给了你。"
 required_completed_event_ids = Array[StringName]([&"met_lost_recorder"])
-unlock_modifier_ids = Array[StringName]([&"antique_departure_grant"])
+unlock_modifier_ids = Array[StringName]([&"xiaole_mark"])

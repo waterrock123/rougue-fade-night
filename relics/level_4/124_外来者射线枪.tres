@@ -6,15 +6,16 @@
 [ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="3_awb24"]
 [ext_resource type="Resource" uid="uid://cjhagmgdk7yxr" path="res://relic_tags/灵动敏锐.tres" id="5_cfnc3"]
 [ext_resource type="Resource" uid="uid://be4tc32a2kaqa" path="res://relic_tags/凶器tag.tres" id="6_8cd3n"]
-
-[ext_resource type="Script" path="res://relic_effect/add_stats_effect.gd" id="7_stats"]
-[ext_resource type="Script" path="res://relic_effect/add_outgoing_damage_bonus_effect.gd" id="8_damage"]
-[ext_resource type="Script" path="res://relic_effect/projectile_launch_spawn_manifest_effect.gd" id="9_launch"]
-[ext_resource type="PackedScene" path="res://scenes/ability/manifest/alien_laser_manifest.tscn" id="10_laser"]
+[ext_resource type="Script" uid="uid://neet2irr2m2g" path="res://relic_effect/add_stats_effect.gd" id="7_stats"]
+[ext_resource type="Script" uid="uid://cfh8744clikxq" path="res://relic_effect/add_outgoing_damage_bonus_effect.gd" id="8_damage"]
+[ext_resource type="Script" uid="uid://6idcrnnawav6" path="res://relic_effect/projectile_launch_spawn_manifest_effect.gd" id="9_launch"]
+[ext_resource type="PackedScene" uid="uid://mhpn471wpt1x" path="res://scenes/ability/manifest/alien_laser_manifest.tscn" id="10_laser"]
 
 [sub_resource type="Resource" id="Resource_stats"]
 script = ExtResource("7_stats")
-add_stats = {"dexterity": 2}
+add_stats = {
+"dexterity": 2
+}
 
 [sub_resource type="Resource" id="Resource_damage"]
 script = ExtResource("8_damage")
@@ -24,8 +25,6 @@ flat_bonus = 2.0
 [sub_resource type="Resource" id="Resource_laser"]
 script = ExtResource("9_launch")
 manifest_scene = ExtResource("10_laser")
-chance = 0.05
-upgraded_chance = 0.1
 
 [resource]
 script = ExtResource("2_ali8w")

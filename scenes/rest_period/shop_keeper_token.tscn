@@ -3,11 +3,49 @@
 [ext_resource type="Texture2D" uid="uid://kd6fvrsfrcyi" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc131.png" id="1_3btcy"]
 [ext_resource type="Script" uid="uid://ch0xyu2exscq0" path="res://scripts/rest_period/shop_keeper_token.gd" id="1_xetfq"]
 [ext_resource type="Texture2D" uid="uid://bhbs4aswuifoi" path="res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc12.png" id="2_onbcb"]
-[ext_resource type="Texture2D" uid="uid://f3ys7sxf35ul" path="res://assets/商人立绘/甲画家.png" id="2_xetfq"]
 [ext_resource type="PackedScene" uid="uid://ben04n11ttuko" path="res://scenes/ui/dialogue_ui.tscn" id="5_uox1t"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_keeper"]
+content_margin_left = 8.0
+content_margin_top = 5.0
+content_margin_right = 8.0
+content_margin_bottom = 3.0
+bg_color = Color(0.21, 0.14, 0.1, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.72, 0.52, 0.33, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
+content_margin_left = 3.0
+content_margin_top = 2.0
+content_margin_right = 3.0
+content_margin_bottom = 1.0
+bg_color = Color(0.25, 0.18, 0.13, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.57, 0.39, 0.24, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
+content_margin_left = 6.0
+content_margin_right = 6.0
+bg_color = Color(0.36, 0.25, 0.17, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_left = 3
+corner_radius_bottom_right = 3
+
 [node name="ShopKeeperUI" type="Control" unique_id=1674262274]
-custom_minimum_size = Vector2(300, 300)
+custom_minimum_size = Vector2(300, 310)
 layout_mode = 3
 anchors_preset = 8
 anchor_left = 0.5
@@ -15,9 +53,9 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -150.0
-offset_top = -150.0
+offset_top = -155.0
 offset_right = 150.0
-offset_bottom = 150.0
+offset_bottom = 155.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_xetfq")
@@ -25,69 +63,127 @@ script = ExtResource("1_xetfq")
 [node name="PanelContainer" type="PanelContainer" parent="." unique_id=581687892]
 z_index = -1
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -150.0
-offset_top = -150.0
-offset_right = 150.0
-offset_bottom = 150.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_right = -3.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_keeper")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer" unique_id=1934175760]
 layout_mode = 2
-theme_override_constants/separation = 10
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="KeeperName" type="Label" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.93, 0.82, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+text_overrun_behavior = 3
+
+[node name="Portrait" type="PanelContainer" parent="PanelContainer/VBoxContainer" unique_id=1481208911]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+
+[node name="ShopKeeperTexture" type="TextureRect" parent="PanelContainer/VBoxContainer/Portrait" unique_id=320149646]
+layout_mode = 2
+texture_filter = 1
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Preferences" type="HBoxContainer" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 5
+
+[node name="Chip1" type="Label" parent="PanelContainer/VBoxContainer/Preferences"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_chip")
+horizontal_alignment = 1
+
+[node name="Chip2" type="Label" parent="PanelContainer/VBoxContainer/Preferences"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_chip")
+horizontal_alignment = 1
+
+[node name="Chip3" type="Label" parent="PanelContainer/VBoxContainer/Preferences"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94, 0.85, 0.74, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_chip")
+horizontal_alignment = 1
+
+[node name="Separator" type="HSeparator" parent="PanelContainer/VBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer/VBoxContainer" unique_id=2013392967]
 layout_mode = 2
+mouse_filter = 2
 alignment = 1
 
 [node name="GoldBar" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=276971716]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/HBoxContainer/GoldBar" unique_id=81851163]
+texture_filter = 1
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("1_3btcy")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="GoldLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/GoldBar" unique_id=1199970054]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "100"
+theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
+theme_override_font_sizes/font_size = 27
+text = "0"
+
+[node name="Divider" type="VSeparator" parent="PanelContainer/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="PanelContainer/VBoxContainer/HBoxContainer" unique_id=1698306957]
 layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 1
 
 [node name="TextureRect" type="TextureRect" parent="PanelContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=1723059708]
+texture_filter = 1
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
+mouse_filter = 2
 texture = ExtResource("2_onbcb")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="LevelLabel" type="Label" parent="PanelContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=731992740]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 40
-text = "Lv 5"
-
-[node name="HBoxContainer2" type="BoxContainer" parent="PanelContainer/VBoxContainer" unique_id=1481208911]
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 3
-vertical = true
-
-[node name="ShopKeeperTexture" type="TextureRect" parent="PanelContainer/VBoxContainer/HBoxContainer2" unique_id=320149646]
-unique_name_in_owner = true
-z_index = 1
-texture_filter = 1
-custom_minimum_size = Vector2(200, 200)
-layout_mode = 2
-size_flags_vertical = 3
-texture = ExtResource("2_xetfq")
-expand_mode = 4
-stretch_mode = 6
-flip_h = true
+theme_override_colors/font_color = Color(1, 0.89, 0.68, 1)
+theme_override_font_sizes/font_size = 27
+text = "Lv.1"
 
 [node name="DialogueUI" parent="." unique_id=930619154 instance=ExtResource("5_uox1t")]
 z_as_relative = false

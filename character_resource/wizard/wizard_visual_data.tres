@@ -2,9 +2,11 @@
 
 [ext_resource type="Script" path="res://custom_resource/character_visual_data.gd" id="1"]
 [ext_resource type="SpriteFrames" path="res://sprite_frames/guiren_05_sprite_frames.tres" id="2"]
+[ext_resource type="Texture2D" path="res://character_resource/wizard/portrait.png" id="3_portrait"]
 
 [resource]
 script = ExtResource("1")
+portrait = ExtResource("3_portrait")
 sprite_frames = ExtResource("2")
 default_animation = &"idle"
 default_facing_left = false

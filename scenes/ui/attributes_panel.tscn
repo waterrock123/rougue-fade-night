@@ -2,14 +2,9 @@
 
 [ext_resource type="PackedScene" uid="uid://5kdlknivjyn0" path="res://scenes/ui/attribute_ui.tscn" id="1_e10yu"]
 [ext_resource type="Script" uid="uid://e8qecnxcb7kg" path="res://scenes/ui/attributes_panel.gd" id="1_qught"]
-[ext_resource type="Texture2D" uid="uid://b0wglcdvhx7js" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb659.png" id="4_v5sqo"]
-[ext_resource type="Texture2D" uid="uid://diaj8y0kdtgit" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb657.png" id="5_cjbcj"]
-[ext_resource type="Texture2D" uid="uid://bjcbda46w5y17" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb1484.png" id="6_v5sqo"]
-[ext_resource type="Texture2D" uid="uid://1vxmg03rqjhw" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb594.png" id="7_bb3yk"]
-[ext_resource type="Texture2D" uid="uid://dcbm3ont3ojkb" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb658.png" id="8_dvuvp"]
-[ext_resource type="Texture2D" uid="uid://daodltieqya2o" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb661.png" id="9_r4meh"]
-[ext_resource type="Texture2D" uid="uid://blryv113np415" path="res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb668.png" id="10_c8o4a"]
+[ext_resource type="PackedScene" path="res://scenes/ui/primary_attribute_grid.tscn" id="13_primary_grid"]
 [ext_resource type="PackedScene" uid="uid://bc2scbgtba2vk" path="res://scenes/ui/player_health_bar.tscn" id="11_bb3yk"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pack_vitals.tscn" id="12_pack_vitals"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qught"]
 bg_color = Color(0.105, 0.073, 0.062, 0.97)
@@ -87,23 +82,17 @@ theme_override_font_sizes/font_size = 22
 text = "角色属性"
 vertical_alignment = 1
 
-[node name="Spacer" type="Control" parent="Panel/MarginContainer/VBoxContainer/Header" unique_id=866830616]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="Subtitle" type="Label" parent="Panel/MarginContainer/VBoxContainer/Header" unique_id=1036383404]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.58, 0.5, 1)
-theme_override_font_sizes/font_size = 11
-text = "BUILD STATUS"
-vertical_alignment = 1
-
 [node name="Divider" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer" unique_id=1630501905]
 layout_mode = 2
 theme_override_styles/separator = SubResource("StyleBoxLine_divider")
 
 [node name="PlayerHealthBar" parent="Panel/MarginContainer/VBoxContainer" unique_id=1722415680 instance=ExtResource("11_bb3yk")]
 custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+
+[node name="PackVitals" parent="Panel/MarginContainer/VBoxContainer" instance=ExtResource("12_pack_vitals")]
+unique_name_in_owner = true
+visible = false
 layout_mode = 2
 
 [node name="PrimaryTitle" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=2133369872]
@@ -114,61 +103,8 @@ theme_override_font_sizes/font_size = 16
 text = "一级属性"
 vertical_alignment = 1
 
-[node name="PrimaryGrid" type="GridContainer" parent="Panel/MarginContainer/VBoxContainer" unique_id=914198751]
+[node name="PrimaryGrid" parent="Panel/MarginContainer/VBoxContainer" unique_id=914198751 instance=ExtResource("13_primary_grid")]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/h_separation = 8
-theme_override_constants/v_separation = 4
-columns = 2
-
-[node name="ConstitutionUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=2114268439 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "体质：提高最大生命值，并影响战斗结束后的生命恢复。"
-icon = ExtResource("4_v5sqo")
-display_name = "体质"
-attribute = &"constitution"
-
-[node name="StrengthUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=1071656096 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "力量：通常增强近战、物理攻击与力量成长效果。"
-icon = ExtResource("5_cjbcj")
-display_name = "力量"
-attribute = &"strength"
-
-[node name="DexterityUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=182613022 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "敏捷：通常增强远程攻击与灵巧类技能。"
-icon = ExtResource("6_v5sqo")
-display_name = "敏捷"
-attribute = &"dexterity"
-
-[node name="IntelligenceUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=1626939705 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "智力：提高最大能量、能量恢复并影响法术效果。"
-icon = ExtResource("7_bb3yk")
-display_name = "智力"
-attribute = &"intelligence"
-
-[node name="SpeedUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=581965193 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "速度：提高移动速度，并提供少量冷却缩减与闪避率。"
-icon = ExtResource("8_dvuvp")
-display_name = "速度"
-attribute = &"speed"
-
-[node name="CharmUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=874660177 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "魅力：影响商店、社交和部分特殊装备效果。"
-icon = ExtResource("9_r4meh")
-display_name = "魅力"
-attribute = &"charm"
-
-[node name="LuckUI" parent="Panel/MarginContainer/VBoxContainer/PrimaryGrid" unique_id=1041694755 instance=ExtResource("1_e10yu")]
-layout_mode = 2
-tooltip_text = "幸运：影响暴击率以及各种概率事件。"
-icon = ExtResource("10_c8o4a")
-display_name = "幸运"
-attribute = &"luck"
 
 [node name="CombatTitle" type="Label" parent="Panel/MarginContainer/VBoxContainer" unique_id=1790103824]
 custom_minimum_size = Vector2(0, 20)

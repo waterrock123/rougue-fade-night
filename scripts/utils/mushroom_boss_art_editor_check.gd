@@ -41,7 +41,7 @@ func _check_animation(frames: SpriteFrames, name: StringName) -> void:
 	if not frames.has_animation(name):
 		return
 	var count: int = frames.get_frame_count(name)
-	_check(count >= 2, "动作具有真实多帧")
+	_check(count == 32, "每段动作包含32帧：" + name)
 	_check(frames.get_animation_loop(name) == (name == &"idle"), "仅待机循环")
 	var duration: float = 0.0
 	var valid: bool = true
@@ -52,7 +52,9 @@ func _check_animation(frames: SpriteFrames, name: StringName) -> void:
 			continue
 		valid = valid and texture.region.size == Vector2(192, 192)
 		valid = valid and texture.region.end.x <= texture.atlas.get_width()
-		valid = valid and texture.atlas.resource_path == "res://assets/enemy/mushroom_tree_boss/padded/%s.png" % name
+		valid = valid and texture.region.end.y <= texture.atlas.get_height()
+		valid = valid and texture.region.position == Vector2(index % 16, floori(index / 16.0)) * 192
+		valid = valid and texture.atlas.resource_path == "res://assets/enemy/mushroom_tree_boss/refined/%s.png" % name
 		duration += frames.get_frame_duration(name, index) / frames.get_animation_speed(name)
 	_check(valid, "192像素留白画布与图集引用正确")
 	var expected: float = 1.8 if name == &"attack" else 2.0

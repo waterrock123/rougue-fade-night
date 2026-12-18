@@ -52,6 +52,7 @@ func _exercise_boss() -> void:
 	await physics_frame
 	await physics_frame
 	_check(actor.anchored and executor.get("templates").size() == 4 and executor.get("relocation_index") == 3, "real four original skills and anchored proxy")
+	_check(is_equal_approx(body.get("sprite").scale.x, 1.6 * 0.70), "coop boss graphic is 30 percent smaller without shrinking its collider")
 	_check(actor.move_direct_with_physics(Vector2.RIGHT * 90.0) == Vector2.ZERO, "ordinary knockback cannot move boss")
 	_check(not executor.call("try_cast", player), "original opening delay is enforced")
 	executor.call("tick", 2.01)
@@ -75,6 +76,7 @@ func _exercise_boss() -> void:
 	_check(executor.get("completed_attacks") == 1, "one completed attack counted")
 	model.enemies[0] = actor.get_runtime_max_health() * 0.35
 	runtime.call("synchronize")
+	executor.set("relocation_health", actor.current_health)
 	executor.call("tick", 2.0)
 	_check(actor.encounter_phase == 2, "original health threshold starts phase two")
 	_check(executor.call("try_cast", player, false) and executor.get("template").id == &"SporeScatter", "scatter works without line of sight")
@@ -94,6 +96,10 @@ func _exercise_boss() -> void:
 	_check(player.current_health == health, "no flight damage")
 	manifests.call("tick", 0.06)
 	_check(player.current_health < health and player.status_controller.has_status(&"spore_slow"), "impact damage and slow apply: health %s -> %s" % [health, player.current_health])
+	shot_view.call("push", manifests.call("snapshot", runtime.get("players")))
+	shot_view.call("_process", 0.01)
+	var landed: Node = views[0]
+	_check(landed.get_node("AreaVisual/Sprite2D").texture != null and landed.get_node("LandingMarker").outline_width > 1.0, "landed hazard displays a real texture and strong boundary")
 	health = player.current_health
 	manifests.call("tick", 0.35)
 	_check(is_equal_approx(player.current_health, health), "ground pulses do not repeat damage")
@@ -108,19 +114,28 @@ func _exercise_boss() -> void:
 	_check(rings.any(func(row: Dictionary) -> bool: return row["shape"] == 2 and is_equal_approx(row["lifetime"], 0.65)), "second ring has its own warning")
 	_end_sequence(executor)
 	executor.call("tick", 4.0)
-	_check(executor.get("completed_attacks") == 3 and executor.call("try_cast", player, false), "three completed attacks queue relocation")
+	_check(executor.get("completed_attacks") == 3 and executor.call("_choose", player, false) != executor.get("relocation_index"), "three completed attacks alone do not trigger relocation")
 	var original_position: Vector2 = body.global_position
+	var maximum: float = actor.get_runtime_max_health()
+	executor.set("relocation_health", maximum)
+	model.enemies[0] = maximum * 0.72
+	runtime.call("synchronize")
+	var nearby: Vector2 = player.global_position + Vector2(-124, 0)
+	executor.get("anchors").assign([Vector2(210, 210), nearby])
+	_check(executor.call("try_cast", player, false) and executor.get("relocation_point") == nearby, "health loss triggers relocation and skips the off-screen anchor")
 	await create_timer(1.08).timeout
-	_check(body.global_position == Vector2(210, 210) and executor.get("teleport_sequence") == 1, "safe relocation moves the real body and increments teleport sequence")
+	_check(body.global_position == nearby and executor.get("teleport_sequence") == 1, "safe visible relocation moves the body and increments teleport sequence")
 	_end_sequence(executor)
 	_check(executor.get("completed_attacks") == 0, "relocation resets the completed count")
 	executor.call("tick", 5.0)
 	executor.set("completed_attacks", 3)
-	executor.get("anchors").assign([Vector2(-200, 210)])
-	_check(executor.call("try_cast", player), "second relocation starts")
-	player.body.global_position = Vector2(-200, 210)
+	model.enemies[0] = maximum * 0.43
+	runtime.call("synchronize")
+	executor.get("anchors").assign([Vector2(124, 0)])
+	_check(executor.call("try_cast", player) and executor.get("relocation_point") == Vector2(124, 0), "fresh damage permits a second relocation")
+	player.body.global_position = Vector2(0, 180)
 	await create_timer(1.08).timeout
-	_check(body.global_position != original_position and executor.get("teleport_sequence") == 1, "occupied destination aborts relocation after warning")
+	_check(body.global_position == nearby and body.global_position != original_position and executor.get("teleport_sequence") == 1, "destination leaving target's screen aborts relocation after warning")
 	actor.cancel_active_actions()
 	executor.call("tick", 0.01)
 	_check(executor.get("completed_attacks") == 3 and executor.get("rest_remaining") > 0.0, "interrupted sequence does not reset count")

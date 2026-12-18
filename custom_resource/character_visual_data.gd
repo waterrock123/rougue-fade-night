@@ -4,6 +4,10 @@ extends Resource
 ## 角色的运行时视觉配置。
 ## Character 只保存这份资源，Player 负责把它应用到 AnimatedSprite2D。
 
+@export_group("头像")
+## 小头像用于联机认领标记等界面，不替换角色立绘或动画。
+@export var portrait: Texture2D
+
 @export_group("动画资源")
 ## 当前角色使用的逐帧动画集合。动画名称需要遵守项目的通用动画约定。
 @export var sprite_frames: SpriteFrames

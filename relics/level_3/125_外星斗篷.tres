@@ -6,6 +6,8 @@
 [ext_resource type="Script" uid="uid://bts8j8jm6rdpv" path="res://custom_resource/tag.gd" id="3_se3et"]
 [ext_resource type="Script" uid="uid://neet2irr2m2g" path="res://relic_effect/add_stats_effect.gd" id="4_stats"]
 [ext_resource type="Script" uid="uid://b5hcwhdl1ke2k" path="res://relic_effect/damage_taken_invulnerability_effect.gd" id="5_invulnerability"]
+[ext_resource type="Resource" uid="uid://cfe7h01goi5di" path="res://relic_tags/守御tag.tres" id="7_54av4"]
+[ext_resource type="Resource" uid="uid://cjhagmgdk7yxr" path="res://relic_tags/灵动敏锐.tres" id="8_dhe7p"]
 
 [sub_resource type="Resource" id="AlienCloakStats"]
 script = ExtResource("4_stats")
@@ -26,6 +28,7 @@ tooltip = "敏捷+1，魅力+1，受到伤害后立即无敌0.2秒
 desc = "用特殊材料仿照外来者的皮肤制作的斗篷，被攻击后会启动应急应对机制"
 price = 4
 level = 3
+tags = Array[ExtResource("3_se3et")]([ExtResource("7_54av4"), ExtResource("8_dhe7p")])
 id = "125"
 effects = Array[ExtResource("1_8am51")]([SubResource("AlienCloakStats"), SubResource("AlienCloakInvulnerability")])
 metadata/_custom_type_script = "uid://cddtxdxbmfw5r"

@@ -3,6 +3,7 @@ extends Run
 
 ## 独立训练容器：复用 Run UI 接口，但不调用正式开局、存档或剧情结算。
 static var selected_character: Character
+const CONTROLS_PANEL := preload("res://scenes/hub/training_controls_panel.tscn")
 @export var dummy_health: float = 1000.0
 @export var dummy_armor: int = 0
 @export var dummy_poise: float = 10.0
@@ -11,7 +12,9 @@ var infinite_health: bool = true
 var infinite_energy: bool = true
 var no_cooldown: bool = false
 var saved_rng: Dictionary
-var controls: HBoxContainer
+var controls: TrainingControlsPanel
+const AnalysisPanel := preload("res://scripts/ui/training_statistics_panel.gd")
+var analysis: AnalysisPanel
 var dummy: Enemy
 var dummy_spawn_position: Vector2
 
@@ -107,39 +110,68 @@ func _process(_delta: float) -> void:
 
 
 func _create_training_controls() -> void:
-	controls = HBoxContainer.new()
-	controls.position = Vector2(24, 115)
-	controls.add_theme_constant_override("separation", 18)
+	controls = CONTROLS_PANEL.instantiate() as TrainingControlsPanel
 	top_bar.add_child(controls)
-	_add_switch("无限生命", true, func(value: bool) -> void: infinite_health = value)
-	_add_switch("无限能量", true, func(value: bool) -> void: infinite_energy = value)
-	_add_switch("无冷却（0.1秒）", false, _set_training_cooldown)
-	var reset: Button = Button.new()
-	reset.text = "重置训练"
-	reset.pressed.connect(restart_training)
-	controls.add_child(reset)
-	var settings: HBoxContainer = HBoxContainer.new()
-	settings.position = Vector2(24, 165)
-	top_bar.add_child(settings)
-	_add_number(settings, "假人生命", dummy_health, 1, 1000000, func(value: float) -> void: dummy_health = value)
-	_add_number(settings, "固定减伤", dummy_armor, 0, 10000, func(value: float) -> void: dummy_armor = int(value))
-	_add_number(settings, "韧性", dummy_poise, 1, 10000, func(value: float) -> void: dummy_poise = value)
-	var apply_button: Button = Button.new()
-	apply_button.text = "应用并重置假人"
-	apply_button.pressed.connect(_reset_dummy)
-	settings.add_child(apply_button)
+	controls.setup(dummy_health, dummy_armor, dummy_poise, infinite_health, infinite_energy, no_cooldown)
+	controls.infinite_health_toggled.connect(func(value: bool) -> void: infinite_health = value)
+	controls.infinite_energy_toggled.connect(func(value: bool) -> void: infinite_energy = value)
+	controls.short_cooldown_toggled.connect(_set_training_cooldown)
+	controls.dummy_reset_requested.connect(_apply_dummy_settings)
+	controls.training_reset_requested.connect(restart_training)
+	analysis = AnalysisPanel.new()
+	top_bar.add_child(analysis)
+	analysis.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	analysis.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	controls.resized.connect(_position_analysis)
+	_position_analysis()
+	EventBus.combat_damage_resolved.connect(_record_training_damage)
+	EventBus.enemy_poise_broken.connect(_record_training_break)
+	package_ui.visibility_changed.connect(_update_training_controls_visibility)
+	debug_console.visibility_changed.connect(_update_training_controls_visibility)
+	_update_training_controls_visibility()
 
 
-func _add_number(row: HBoxContainer, caption: String, value: float, minimum: float, maximum: float, callback: Callable) -> void:
-	var label: Label = Label.new()
-	label.text = caption
-	row.add_child(label)
-	var field: SpinBox = SpinBox.new()
-	field.min_value = minimum
-	field.max_value = maximum
-	field.value = value
-	field.value_changed.connect(callback)
-	row.add_child(field)
+func _update_training_controls_visibility() -> void:
+	controls.visible = not package_ui.visible and not debug_console.visible
+	analysis.visible = controls.visible
+
+
+func _position_analysis() -> void:
+	analysis.size = Vector2(controls.size.x, 0)
+	analysis.position = controls.position + Vector2(0, controls.size.y + 12)
+
+
+func _record_training_break(enemy: Entity, _breaker: Entity, _data: DamageData) -> void:
+	if is_instance_valid(dummy) and enemy == dummy:
+		analysis.stats.breaks += 1
+
+
+func _record_training_damage(data: DamageData, health_lost: float) -> void:
+	if not is_instance_valid(dummy) or data == null or data.target != dummy or health_lost <= 0:
+		return
+	analysis.stats.record(health_lost, data.is_crit, _training_source(data))
+
+
+func _training_source(data: DamageData) -> String:
+	var player := training_battle.player
+	if is_instance_valid(data.source) and data.source != player and data.source.is_player_side():
+		return "召唤物"
+	if data.source_ability_slot_index == 0:
+		return "基础攻击"
+	if data.source_ability_id != &"":
+		for ability: Ability in player.ability_controller.abilities:
+			if is_instance_valid(ability) and ability.id == data.source_ability_id:
+				return ability.ability_name
+	if data.source_ability_slot_index > 0:
+		return "主动技能 %d" % data.source_ability_slot_index
+	return "装备及其他"
+
+
+func _apply_dummy_settings(health: float, armor: int, poise: float) -> void:
+	dummy_health = health
+	dummy_armor = armor
+	dummy_poise = poise
+	_reset_dummy()
 
 
 func _reset_dummy() -> void:
@@ -148,14 +180,6 @@ func _reset_dummy() -> void:
 		dummy.queue_free()
 	dummy = null
 	_spawn_dummy()
-
-
-func _add_switch(label: String, initial: bool, callback: Callable) -> void:
-	var button: CheckButton = CheckButton.new()
-	button.text = label
-	button.button_pressed = initial
-	button.toggled.connect(callback)
-	controls.add_child(button)
 
 
 ## 只在切换时缩短已有计时，新施法由控制器设置真实的 0.1 秒冷却。

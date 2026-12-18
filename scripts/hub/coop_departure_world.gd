@@ -3,13 +3,14 @@ class_name CoopDepartureWorld
 extends Node2D
 
 const AVATAR: PackedScene = preload("res://scenes/hub/coop_map_player.tscn")
-const VISUAL_LAYERS: Array[String] = ["GroundLayer", "RoadLayer", "ObstacleLayer", "DecorationLayer"]
+const VISUAL_LAYERS: Array[String] = ["GroundLayer", "RoadLayer", "FrostIceLayer", "ObstacleLayer", "DecorationLayer"]
 var avatars: Dictionary = {}
 var session: CoopLobbySession
 var snapshot_elapsed: float = 0.0
 var map_ready: bool = false
 var map_bounds: Rect2
 var playable_cells: Dictionary = {}
+var frost_ice_layer: TileMapLayer
 var combat: CoopCombatController
 
 
@@ -30,6 +31,11 @@ func build_map(scene: PackedScene, members: Array, local_id: int) -> bool:
 			playable_cells[Vector2i(cell)] = true
 	var ground_found: bool = _extract_layers(template)
 	_extract_boundary(template)
+	var scenery: Node2D = template.get_node_or_null("FrostScenery") as Node2D
+	if scenery != null:
+		template.remove_child(scenery)
+		_clear_scene_ownership(scenery)
+		add_child(scenery)
 	var points: Node = template.get_node_or_null("SpawnPoints")
 	if points != null:
 		template.remove_child(points)
@@ -57,6 +63,8 @@ func _extract_layers(template: Node) -> bool:
 		layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		layer.y_sort_enabled = layer_name == "ObstacleLayer" or layer_name == "DecorationLayer"
 		add_child(layer)
+		if layer_name == "FrostIceLayer":
+			frost_ice_layer = layer
 		if is_inside_tree() and layer.collision_enabled:
 			layer.update_internals()
 	return ground_found
@@ -178,12 +186,14 @@ func _spawn_is_on_ground(candidate: Vector2) -> bool:
 func _physics_process(delta: float) -> void:
 	if not map_ready or session == null or session.mode != CoopLobbySession.Mode.HOSTING or session.departure.phase != CoopDepartureState.Phase.ACTIVE:
 		return
-	if combat != null and not combat.state.result.is_empty():
+	if combat != null and (combat.intro_left > 0.0 or not combat.state.result.is_empty()):
 		return
 	for id: int in avatars.keys():
+		var actor: CoopMapPlayer = avatars[id] as CoopMapPlayer
 		if combat != null and bool(combat.state.presentation(id).get("blocks_movement", false)):
+			actor.velocity = Vector2.ZERO
 			continue
-		(avatars[id] as CoopMapPlayer).step_authority(session.map_motion.get_direction(id, Time.get_ticks_msec()), delta)
+		actor.step_authority(session.map_motion.get_direction(id, Time.get_ticks_msec()), delta, is_on_frost_ice(actor.global_position))
 	snapshot_elapsed += delta
 	if snapshot_elapsed < CoopLobbyRules.SYNC_SECONDS:
 		return
@@ -192,6 +202,13 @@ func _physics_process(delta: float) -> void:
 	for actor: CoopMapPlayer in avatars.values():
 		entries.append(actor.motion_snapshot())
 	session.publish_map_motion(entries)
+
+
+func is_on_frost_ice(world_position: Vector2) -> bool:
+	if not is_instance_valid(frost_ice_layer):
+		return false
+	var cell: Vector2i = frost_ice_layer.local_to_map(frost_ice_layer.to_local(world_position))
+	return frost_ice_layer.get_cell_source_id(cell) >= 0
 
 
 func _apply_motion(entries: Array) -> void:

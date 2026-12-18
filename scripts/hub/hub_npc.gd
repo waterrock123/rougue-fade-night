@@ -15,6 +15,7 @@ var interaction_active: bool = false
 var ambient_bubbles_enabled: bool = true
 var ambient_bubble_timer: float = 0.0
 var active_dialogue_data: HubNpcInteractionData
+var bubble_head_anchor: Vector2 = Vector2(0, -16)
 
 
 func _ready() -> void:
@@ -37,6 +38,7 @@ func _process(delta: float) -> void:
 	var bubble_text: String = interaction_data.get_random_ambient_bubble()
 	if not bubble_text.is_empty() and dialogue_ui != null:
 		dialogue_ui.show_dialogue(interaction_data.display_name, bubble_text, interaction_data.ambient_bubble_duration)
+		_update_bubble_screen_position()
 	_schedule_next_ambient_bubble()
 
 
@@ -64,6 +66,18 @@ func _apply_visual() -> void:
 	animated_sprite.visible = true
 	if visual_data.has_default_animation():
 		animated_sprite.play(visual_data.default_animation)
+		_update_bubble_head_anchor(visual_data)
+
+
+func _update_bubble_head_anchor(visual_data: HubNpcVisualData) -> void:
+	# The idle reference frame keeps the anchor steady even when source frames differ in size.
+	var frames := visual_data.sprite_frames
+	var texture: Texture2D
+	if frames.get_frame_count(visual_data.default_animation) > 0:
+		texture = frames.get_frame_texture(visual_data.default_animation, 0)
+	var frame_size := texture.get_size() if texture != null else Vector2(32, 32)
+	var top_center := Vector2(0, -frame_size.y * 0.5) if animated_sprite.centered else Vector2(frame_size.x * 0.5, 0)
+	bubble_head_anchor = top_center + animated_sprite.offset + visual_data.bubble_head_offset
 
 
 func get_interaction_radius() -> float:
@@ -150,10 +164,11 @@ func _schedule_next_ambient_bubble() -> void:
 
 ## 环境气泡位于 CanvasLayer 中，需要持续同步 NPC 的屏幕坐标。
 func _update_bubble_screen_position() -> void:
-	if dialogue_ui == null:
+	if dialogue_ui == null or not dialogue_ui.visible:
 		return
-	var screen_position: Vector2 = get_global_transform_with_canvas().origin
-	dialogue_ui.position = (screen_position + Vector2(-100.0, -150.0)).round()
+	var sprite_transform := animated_sprite.get_global_transform_with_canvas()
+	var head := sprite_transform * bubble_head_anchor
+	dialogue_ui.position_over_head(head, get_viewport_rect())
 
 
 func update_prompt(focused: bool) -> void:

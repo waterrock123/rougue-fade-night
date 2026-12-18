@@ -58,21 +58,20 @@ func _make_custom_tooltip(_text: String) -> Object:
 
 func _setup_native_slot() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var background: ColorRect = get_node("SlotBackground") as ColorRect
 	var locked: bool = row.get("locked", false)
-	background.color = Color(0.24, 0.24, 0.26, 0.72) if locked else Color(0.674, 0.423, 0.271, 1.0)
-	if relic != null: background.color = Color(0.402, 0.547, 0.371, 0.8)
+	TravelerPackStyle.apply_item_slot(self, relic != null, locked, selected)
 	var disabled_icon: Control = get_node_or_null("SlotBackground/DisableIcon") as Control
 	if disabled_icon != null: disabled_icon.visible = locked
 	var icon: TextureRect = TextureRect.new()
 	icon.texture = relic.icon if relic != null else null
-	icon.custom_minimum_size = Vector2(64, 64)
+	var icon_side := clampf(custom_minimum_size.x - 10.0, 1.0, 64.0)
+	icon.size = Vector2.ONE * icon_side
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	get_node("SlotBackground/CenterContainer").add_child(icon)
+	icon.position = -icon.size * 0.5
 	tooltip_text = " " if relic != null else ""
-	modulate = Color(1.0, 0.84, 0.45) if selected else Color.WHITE
 
 
 func _get_drag_data(_position: Vector2) -> Variant:

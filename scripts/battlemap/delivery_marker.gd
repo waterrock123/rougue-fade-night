@@ -12,10 +12,6 @@ func _ready() -> void:
 	var sprite: Sprite2D = get_node_or_null("VisualRoot/Sprite2D") as Sprite2D
 	if not is_destination and sprite != null and cargo_icon != null:
 		sprite.texture = cargo_icon
-	if not is_destination and is_instance_valid(task) and task.chosen != null:
-		var effect_label: Label = get_node_or_null("EffectLabel") as Label
-		if effect_label != null:
-			effect_label.text = task.chosen.option_name
 	queue_redraw()
 
 

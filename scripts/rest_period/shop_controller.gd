@@ -36,6 +36,8 @@ var free_choice_status_label: Label
 
 
 func _ready() -> void:
+	ShopButtonSkin.set_freeze_state(freeze_button, false)
+	ShopButtonSkin.apply(refresh_button, ShopButtonSkin.Icon.REFRESH)
 	_setup_level_up_confirmation_ui()
 	_setup_free_choice_status()
 	_bind_runtime_data()
@@ -152,7 +154,7 @@ func refresh() -> void:
 		return
 
 	var refresh_cost := _get_refresh_cost()
-	if run_stats.shop_free_refresh_count > 0:
+	if run_stats.get_shop_free_refresh_count() > 0:
 		run_stats.spend_shop_free_refresh_count()
 	elif run_stats.gold < refresh_cost:
 		_show_shop_tip("金币不足，刷新需要%d金币" % refresh_cost, "shop:refresh:gold")
@@ -179,6 +181,7 @@ func frezee() -> void:
 	if is_free_choice_active:
 		AudioController.play_ui_sound(&"lock_item")
 		_toggle_free_choice_visual_freeze()
+		_refresh_freeze_button()
 		return
 
 	# 只让有商品的格子参与冻结判断，避免买空的格子把整体状态卡死。
@@ -201,6 +204,7 @@ func frezee() -> void:
 		if not slot_button.is_empty():
 			slot_button.set_frozen(should_freeze)
 			shop.set_slot_frozen(slot_button.slot_index, should_freeze)
+	_refresh_freeze_button()
 	_save_run_if_available()
 
 
@@ -294,6 +298,12 @@ func _connect_signals() -> void:
 	if not EventBus.gold_changed.is_connected(_update_shop_ui):
 		EventBus.gold_changed.connect(_update_shop_ui)
 
+	if not EventBus.attribute_update.is_connected(_sync_shop_affordability):
+		EventBus.attribute_update.connect(_sync_shop_affordability, CONNECT_DEFERRED)
+
+	if run_stats != null and not run_stats.shop_intelligence_payment_changed.is_connected(_sync_shop_affordability):
+		run_stats.shop_intelligence_payment_changed.connect(_sync_shop_affordability, CONNECT_DEFERRED)
+
 	if not EventBus.shop_free_refresh_changed.is_connected(_update_shop_ui):
 		EventBus.shop_free_refresh_changed.connect(_update_shop_ui)
 
@@ -360,11 +370,25 @@ func _sync_shop_ui() -> void:
 			slot_ = Slot.new()
 			shop.current_slot[slot_index] = slot_
 
-		shop_slots[slot_index].set_slot(slot_)
+		shop_slots[slot_index].set_slot(slot_, is_free_choice_active)
 		shop_slots[slot_index].set_frozen(shop.is_slot_frozen(slot_index))
 
 	_sync_shop_match_highlights()
-	_sync_pending_purchase_visuals()
+	_sync_shop_affordability()
+	_refresh_freeze_button()
+
+
+func _sync_shop_affordability() -> void:
+	if run_stats == null:
+		return
+	var intelligence_cost := run_stats.get_available_shop_intelligence_cost()
+	for card in shop_slots:
+		var shortage := 0
+		if not is_free_choice_active and not card.is_empty():
+			shortage = maxi(card.get_item().price, 0) - run_stats.gold
+		card.set_payment(shortage, intelligence_cost)
+		if card.slot_index == pending_purchase_slot_index and (card.is_empty() or not card.can_afford()):
+			pending_purchase_slot_index = -1
 
 
 func _on_shop_inventory_update() -> void:
@@ -396,6 +420,8 @@ func _roll_slots(start_index: int) -> void:
 
 
 func _update_shop_ui() -> void:
+	_sync_shop_affordability()
+	_refresh_freeze_button()
 	if money_token != null:
 		money_token.updata_ui()
 
@@ -410,10 +436,24 @@ func _update_shop_ui() -> void:
 	if refresh_button != null:
 		refresh_button.disabled = run_stats != null and run_stats.is_shop_refresh_disabled()
 		refresh_button.tooltip_text = "当前效果禁止刷新商店" if refresh_button.disabled else ("刷新会放弃当前免费三选一机会，并刷新普通货架" if is_free_choice_active else "刷新普通货架，解除冻结")
+		if not refresh_button.disabled and run_stats != null and run_stats.boss_rewards.rest_refreshes_remaining > 0:
+			refresh_button.tooltip_text += "\n置换手套：本期还有 %d 次额外免费刷新。" % run_stats.boss_rewards.rest_refreshes_remaining
 	_refresh_level_up_button()
 	if free_choice_status_label != null:
 		free_choice_status_label.visible = is_free_choice_active
 		free_choice_status_label.text = "合成奖励 · 免费三选一（Lv.%d）\n仅选1件，领取后恢复普通货架" % free_choice_level
+
+
+func _refresh_freeze_button() -> void:
+	var has_goods := false
+	for card in shop_slots:
+		if card.is_empty():
+			continue
+		has_goods = true
+		if not card.is_frozen:
+			ShopButtonSkin.set_freeze_state(freeze_button, false)
+			return
+	ShopButtonSkin.set_freeze_state(freeze_button, has_goods)
 
 
 func _get_available_relics() -> Array[Relic]:
@@ -448,7 +488,7 @@ func _has_free_refresh_count() -> bool:
 func _get_free_refresh_count() -> int:
 	if run_stats == null:
 		return 0
-	return max(run_stats.shop_free_refresh_count, 0)
+	return run_stats.get_shop_free_refresh_count()
 
 
 func _pick_random_relic(candidate_relics: Array[Relic]) -> Relic:
@@ -588,6 +628,11 @@ func _on_shop_slot_purchase_focus_requested(slot_index: int) -> void:
 	var slot_button := shop_slots[slot_index]
 	if slot_button == null or slot_button.is_empty():
 		_clear_pending_purchase()
+		return
+
+	if not slot_button.can_afford():
+		_clear_pending_purchase()
+		_show_shop_tip(_purchase_failure_reason(slot_button.get_item()), "shop:buy:gold")
 		return
 
 	pending_purchase_slot_index = slot_index
@@ -846,7 +891,7 @@ func _sync_shop_match_highlights() -> void:
 		if slot_button == null:
 			continue
 
-		var relic := slot_button._get_slot_relic_data()
+		var relic := slot_button.get_item()
 		var has_match := relic != null and owned_relic_ids.has(relic.id)
 		slot_button.set_owned_match_highlight(has_match)
 

@@ -1,142 +1,314 @@
 [gd_scene format=3 uid="uid://fvn5k47cufng"]
 
-[ext_resource type="FontFile" uid="uid://ehcx8jaw4rmu" path="res://assets/字体/Minecraft.ttf" id="1_7h20h"]
-[ext_resource type="Texture2D" uid="uid://bprxjcouww8e6" path="res://assets/ai art/Tag效果设置界面.png" id="1_ew0kv"]
-[ext_resource type="PackedScene" uid="uid://biv1hiflg8g33" path="res://scenes/tag_effect_show_button.tscn" id="2_dkmin"]
-[ext_resource type="Script" uid="uid://b51q1k037cb0e" path="res://scripts/tag_effect/tag_effect_chose_panel.gd" id="2_panel_script"]
-[ext_resource type="PackedScene" uid="uid://dmd7mos7q5ews" path="res://scenes/effect_detail_ui.tscn" id="4_wwb8y"]
+[ext_resource type="Script" path="res://scripts/tag_effect/tag_effect_chose_panel.gd" id="1_panel"]
+[ext_resource type="Shader" path="res://shaders/reward_archive_paper.gdshader" id="2_paper"]
+[ext_resource type="Theme" path="res://scenes/ui/pictorial_archive_theme.tres" id="3_archive"]
+[ext_resource type="PackedScene" path="res://scenes/tooltip/tag_ui.tscn" id="4_tag"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wwb8y"]
-bg_color = Color(0.80714, 0.5766774, 0.5730574, 0.43400002)
+[sub_resource type="ShaderMaterial" id="Paper"]
+shader = ExtResource("2_paper")
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dkmin"]
-bg_color = Color(0.9310191, 0.42078656, 0.33767915, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
-
-[sub_resource type="LabelSettings" id="LabelSettings_ew0kv"]
-font = ExtResource("1_7h20h")
-font_size = 64
-
-[sub_resource type="LabelSettings" id="LabelSettings_wwb8y"]
-font_size = 64
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_34tw0"]
-bg_color = Color(0.57263106, 0.5938226, 0.7035021, 0.44313726)
+[sub_resource type="StyleBoxFlat" id="Index"]
+bg_color = Color(0.9529, 0.9373, 0.8706, 1)
+border_color = Color(0.6667, 0.6431, 0.5373, 1)
 border_width_left = 2
+content_margin_left = 18.0
 border_width_top = 2
+content_margin_top = 18.0
 border_width_right = 2
+content_margin_right = 18.0
 border_width_bottom = 2
-border_color = Color(1.92523e-06, 0.695593, 0.7770371, 1)
-corner_radius_top_left = 20
-corner_radius_top_right = 20
-corner_radius_bottom_right = 20
-corner_radius_bottom_left = 20
+content_margin_bottom = 18.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="Detail"]
+bg_color = Color(0.9882, 0.9725, 0.9216, 1)
+border_color = Color(0.6667, 0.6431, 0.5373, 1)
+border_width_left = 2
+content_margin_left = 26.0
+border_width_top = 2
+content_margin_top = 24.0
+border_width_right = 2
+content_margin_right = 26.0
+border_width_bottom = 2
+content_margin_bottom = 24.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
+
+[sub_resource type="StyleBoxFlat" id="IconTile"]
+bg_color = Color(0.9294, 0.9098, 0.8431, 1)
+border_color = Color(0.6667, 0.6431, 0.5373, 1)
+border_width_left = 2
+content_margin_left = 0.0
+border_width_top = 2
+content_margin_top = 0.0
+border_width_right = 2
+content_margin_right = 0.0
+border_width_bottom = 2
+content_margin_bottom = 0.0
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_left = 4
+corner_radius_bottom_right = 4
 
 [node name="TagEffectChosePanel" type="Control" unique_id=705049281]
 layout_mode = 3
-anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-script = ExtResource("2_panel_script")
+theme = ExtResource("3_archive")
+script = ExtResource("1_panel")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=500083263]
+[node name="Paper" type="ColorRect" parent="."]
 layout_mode = 1
-anchors_preset = 15
+anchor_left = 0.0
+anchor_top = 0.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("1_ew0kv")
+mouse_filter = 2
+material = SubResource("Paper")
 
-[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1286122290]
+[node name="Page" type="VBoxContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 0.35900003
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_right = 32.71997
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 50.0
+offset_top = 43.0
+offset_right = -50.0
+offset_bottom = -43.0
+mouse_filter = 2
+theme_override_constants/separation = 19
 
-[node name="Panel" type="Panel" parent="CenterContainer" unique_id=1999769869]
-custom_minimum_size = Vector2(689, 1080)
+[node name="Header" type="HBoxContainer" parent="Page"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_wwb8y")
+theme_override_constants/separation = 16
 
-[node name="TagList" type="VBoxContainer" parent="CenterContainer" unique_id=1338363024]
-custom_minimum_size = Vector2(689, 1080)
+[node name="Heading" type="VBoxContainer" parent="Page/Header"]
 layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
 
-[node name="Label" type="Label" parent="CenterContainer/TagList" unique_id=586803012]
+[node name="Kicker" type="Label" parent="Page/Header/Heading"]
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxFlat_dkmin")
-text = "Tag列表"
-label_settings = SubResource("LabelSettings_ew0kv")
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.5333, 0.2745, 0.2000, 1)
+text = "勘探档案馆 · 套装卷宗"
 
-[node name="ScrollContainer" type="ScrollContainer" parent="CenterContainer/TagList" unique_id=851977914]
-custom_minimum_size = Vector2(0, 989)
+[node name="Title" type="Label" parent="Page/Header/Heading"]
 layout_mode = 2
-scroll_hint_mode = 3
+theme_override_font_sizes/font_size = 62
+text = "套装效果"
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer/TagList/ScrollContainer" unique_id=1870101729]
+[node name="ExitButton" type="Button" parent="Page/Header" unique_id=1749368261]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 5
+custom_minimum_size = Vector2(142, 54)
+size_flags_vertical = 8
+theme_override_font_sizes/font_size = 25
+text = "‹ 返回"
 
-[node name="TagEffectShowButton" parent="CenterContainer/TagList/ScrollContainer/VBoxContainer" unique_id=1454295476 instance=ExtResource("2_dkmin")]
+[node name="HeaderRule" type="ColorRect" parent="Page"]
 layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.7686, 0.7373, 0.6431, 1)
 
-[node name="TagEffectShowButton2" parent="CenterContainer/TagList/ScrollContainer/VBoxContainer" unique_id=1602139779 instance=ExtResource("2_dkmin")]
+[node name="Body" type="HBoxContainer" parent="Page"]
 layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 22
 
-[node name="TagEffectShowButton3" parent="CenterContainer/TagList/ScrollContainer/VBoxContainer" unique_id=378233794 instance=ExtResource("2_dkmin")]
+[node name="Index" type="PanelContainer" parent="Page/Body"]
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 0.68
+theme_override_styles/panel = SubResource("Index")
 
-[node name="ExitButton" type="Button" parent="." unique_id=1749368261]
-layout_mode = 0
-offset_left = 1690.0
-offset_top = 39.0
-offset_right = 1883.0
-offset_bottom = 135.0
-theme_override_font_sizes/font_size = 64
-text = "退出"
+[node name="IndexContent" type="VBoxContainer" parent="Page/Body/Index"]
+layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="Label" type="Label" parent="." unique_id=142693785]
-layout_mode = 0
-offset_left = 1116.0
-offset_top = 108.0
-offset_right = 1500.0
-offset_bottom = 196.0
-text = "对应效果选择"
-label_settings = SubResource("LabelSettings_wwb8y")
+[node name="IndexHeader" type="HBoxContainer" parent="Page/Body/Index/IndexContent"]
+layout_mode = 2
+theme_override_constants/separation = 10
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=535421497]
+[node name="IndexTitle" type="Label" parent="Page/Body/Index/IndexContent/IndexHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = "套装标签"
+size_flags_horizontal = 3
+
+[node name="TagCount" type="Label" parent="Page/Body/Index/IndexContent/IndexHeader"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)
+vertical_alignment = 1
+
+[node name="TagScroll" type="ScrollContainer" parent="Page/Body/Index/IndexContent"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="TagList" type="VBoxContainer" parent="Page/Body/Index/IndexContent/TagScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="Detail" type="PanelContainer" parent="Page/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("Detail")
+
+[node name="DetailScroll" type="ScrollContainer" parent="Page/Body/Detail"]
+unique_name_in_owner = true
+layout_mode = 2
+horizontal_scroll_mode = 0
+follow_focus = true
+
+[node name="DetailContent" type="VBoxContainer" parent="Page/Body/Detail/DetailScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 15
+
+[node name="Identity" type="HBoxContainer" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+layout_mode = 2
+theme_override_constants/separation = 24
+
+[node name="IconTile" type="Panel" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity"]
+layout_mode = 2
+custom_minimum_size = Vector2(132, 132)
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_styles/panel = SubResource("IconTile")
+
+[node name="EffectIcon" type="TextureRect" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IconTile"]
+unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = -1
-offset_left = 726.0
-offset_top = 220.0
-offset_right = 1905.0
-offset_bottom = 1068.0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+offset_left = 14.0
+offset_top = 14.0
+offset_right = -14.0
+offset_bottom = -14.0
+custom_minimum_size = Vector2(0, 0)
+mouse_filter = 2
+texture_filter = 1
+expand_mode = 1
+stretch_mode = 5
 
-[node name="Panel" type="Panel" parent="MarginContainer" unique_id=279452775]
-custom_minimum_size = Vector2(1179, 848)
+[node name="IdentityCopy" type="VBoxContainer" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_34tw0")
+size_flags_horizontal = 3
+alignment = 1
+theme_override_constants/separation = 4
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer" unique_id=512455720]
+[node name="IdentityLine" type="HBoxContainer" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IdentityCopy"]
 layout_mode = 2
+theme_override_constants/separation = 9
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/ScrollContainer" unique_id=1409396953]
+[node name="CurrentTag" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IdentityCopy/IdentityLine" instance=ExtResource("4_tag")]
+unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 20
+size_flags_vertical = 4
 
-[node name="EffectDetail" parent="MarginContainer/ScrollContainer/VBoxContainer" unique_id=1011377350 instance=ExtResource("4_wwb8y")]
+[node name="CurrentLabel" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IdentityCopy/IdentityLine"]
 layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.5333, 0.2745, 0.2000, 1)
+text = "当前选用"
 
-[node name="EffectDetail2" parent="MarginContainer/ScrollContainer/VBoxContainer" unique_id=1734899212 instance=ExtResource("4_wwb8y")]
+[node name="EffectName" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IdentityCopy"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 46
+autowrap_mode = 3
 
-[node name="EffectDetail3" parent="MarginContainer/ScrollContainer/VBoxContainer" unique_id=2036156262 instance=ExtResource("4_wwb8y")]
+[node name="EffectRequirement" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent/Identity/IdentityCopy"]
+unique_name_in_owner = true
 layout_mode = 2
+theme_override_font_sizes/font_size = 23
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)
+autowrap_mode = 3
+
+[node name="IdentityRule" type="ColorRect" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.7686, 0.7373, 0.6431, 1)
+
+[node name="DescriptionTitle" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.5333, 0.2745, 0.2000, 1)
+text = "效果说明"
+
+[node name="EffectDescription" type="RichTextLabel" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+mouse_filter = 1
+bbcode_enabled = true
+fit_content = true
+scroll_active = false
+autowrap_mode = 3
+theme_override_font_sizes/normal_font_size = 27
+theme_override_constants/line_separation = 7
+
+[node name="DescriptionRule" type="ColorRect" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 2)
+mouse_filter = 2
+color = Color(0.7686, 0.7373, 0.6431, 1)
+
+[node name="OptionsHeader" type="HBoxContainer" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="OptionsTitle" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent/OptionsHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+text = "可选效果"
+size_flags_horizontal = 3
+
+[node name="OptionsConstraint" type="Label" parent="Page/Body/Detail/DetailScroll/DetailContent/OptionsHeader"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)
+text = "同一标签只选一项"
+vertical_alignment = 1
+
+[node name="EffectOptions" type="VBoxContainer" parent="Page/Body/Detail/DetailScroll/DetailContent"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 9
+
+[node name="EmptyState" type="Label" parent="Page/Body/Detail/DetailScroll"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 27
+theme_override_colors/font_color = Color(0.3137, 0.3529, 0.2863, 1)
+text = "暂无可配置的套装效果。"
+size_flags_horizontal = 3
+visible = false

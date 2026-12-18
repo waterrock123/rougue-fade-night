@@ -3,6 +3,10 @@
 class_name CoopSkillProgression
 extends RefCounted
 
+const ACTIVE_OWNED_LIMIT := 6
+const ACTIVE_EQUIPPED_LIMIT := 4
+const PASSIVE_LIMIT := 2
+
 const PASSIVES: Dictionary = {
 	"002": "res://passive_skill/002_strong_body.tres",
 	"003": "res://passive_skill/003_healthy.tres",
@@ -49,7 +53,7 @@ func configure(key: String) -> void:
 func layout() -> Dictionary:
 	var result: Dictionary = {0: CoopSkillCatalog.character_loadout(character_id)[0]}
 	for index: int in range(equipped.size()): result[index + 1] = StringName(equipped[index])
-	var extra_slot: int = 5
+	var extra_slot: int = ACTIVE_EQUIPPED_LIMIT + 1
 	for key: String in extra:
 		if equipped.has(key): continue
 		if extra_slot >= CoopSkillCatalog.MAX_SLOTS: break
@@ -89,7 +93,7 @@ func set_equipment(gear: Resource) -> void:
 
 
 func move_equipped(owned_index: int, target: int) -> bool:
-	if owned_index < 0 or owned_index >= owned.size() or target < 0 or target >= 4: return false
+	if owned_index < 0 or owned_index >= owned.size() or target < 0 or target >= ACTIVE_EQUIPPED_LIMIT: return false
 	var key: String = owned[owned_index]
 	var current: int = equipped.find(key)
 	if current >= 0:
@@ -98,7 +102,7 @@ func move_equipped(owned_index: int, target: int) -> bool:
 		equipped[target] = key
 		equipped[current] = swapped
 	elif target < equipped.size(): equipped[target] = key
-	elif equipped.size() < 4: equipped.append(key)
+	elif equipped.size() < ACTIVE_EQUIPPED_LIMIT: equipped.append(key)
 	else: return false
 	return true
 
@@ -115,8 +119,8 @@ func options(round_index: int, random: RandomNumberGenerator, count: int, exclud
 				if PASSIVES.has(target) and _passive_allowed(target) and not passives.has(target) and not result.has("passive:" + target): result.append("passive:" + target)
 		for key: String in PASSIVES:
 			if excluded_passives.has(key): continue
-			if _passive_allowed(key) and not passives.has(key) and not bool(passive(key).get("is_upgrade_skill")) and (passives.size() < 2 or _all_final()): pool.append("passive:" + key)
-	elif round_index % 3 == 1 and owned.size() < 6:
+			if _passive_allowed(key) and not passives.has(key) and not bool(passive(key).get("is_upgrade_skill")) and (passives.size() < PASSIVE_LIMIT or _all_final()): pool.append("passive:" + key)
+	elif round_index % 3 == 1 and owned.size() < ACTIVE_OWNED_LIMIT:
 		for entry: CoopSkillDefinition in CoopSkillCatalog.all_definitions():
 			if entry.is_basic or owned.has(String(entry.skill_id)): continue
 			var data: Resource = entry.source_data()
@@ -140,13 +144,13 @@ func options(round_index: int, random: RandomNumberGenerator, count: int, exclud
 func acquire(key: String) -> bool:
 	if key.begins_with("active:"):
 		var id: String = key.trim_prefix("active:")
-		if not valid_reward(key) or owned.has(id) or owned.size() >= 6: return false
+		if not valid_reward(key) or owned.has(id) or owned.size() >= ACTIVE_OWNED_LIMIT: return false
 		var data: Resource = CoopSkillCatalog.definition(StringName(id)).source_data()
 		if data == null: return false
 		var allowed: Array = data.get("allowed_character_ids")
 		if not allowed.is_empty() and not allowed.has(StringName(character_id)): return false
 		owned.append(id)
-		if equipped.size() < 4: equipped.append(id)
+		if equipped.size() < ACTIVE_EQUIPPED_LIMIT: equipped.append(id)
 		return true
 	var id: String = key.trim_prefix("passive:")
 	if not key.begins_with("passive:") or not PASSIVES.has(id) or passives.has(id): return false
@@ -157,7 +161,7 @@ func acquire(key: String) -> bool:
 				passives[index] = id
 				return true
 	if bool(passive(id).get("is_upgrade_skill")): return false
-	if passives.size() >= 2:
+	if passives.size() >= PASSIVE_LIMIT:
 		if not _all_final(): return false
 		passives.pop_front()
 	passives.append(id)
@@ -168,7 +172,7 @@ func toggle(index: int) -> bool:
 	if index < 0 or index >= owned.size(): return false
 	var key: String = owned[index]
 	if equipped.has(key): equipped.erase(key)
-	elif equipped.size() < 4: equipped.append(key)
+	elif equipped.size() < ACTIVE_EQUIPPED_LIMIT: equipped.append(key)
 	else: return false
 	return true
 

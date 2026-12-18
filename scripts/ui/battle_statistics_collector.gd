@@ -21,6 +21,7 @@ func start(data: BattleStatisticsModel, scene: Node, actor: Entity, spawner: Ene
 	EventBus.direct_health_lost.connect(_on_direct_health_lost)
 	EventBus.enemy_spawned.connect(_on_enemy_spawned)
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.enemy_poise_broken.connect(_on_break)
 	if is_instance_valid(player):
 		ability_controller = player.get_node_or_null("AbilityController") as AbilityController
 		if ability_controller != null:
@@ -47,6 +48,8 @@ func finish(result: String) -> void:
 
 func _exit_tree() -> void:
 	finish("中途离开")
+	if EventBus.enemy_poise_broken.is_connected(_on_break):
+		EventBus.enemy_poise_broken.disconnect(_on_break)
 	if EventBus.combat_damage_resolved.is_connected(_on_damage_resolved):
 		EventBus.combat_damage_resolved.disconnect(_on_damage_resolved)
 	if EventBus.direct_health_lost.is_connected(_on_direct_health_lost):
@@ -70,6 +73,8 @@ func _on_damage_resolved(data: DamageData, health_lost: float) -> void:
 		return
 	if data.target == player:
 		model.record_received(health_lost)
+		if health_lost > 0 and player.current_health <= 0:
+			model.fatal_hit = _fatal_description(data)
 	if not data.target.is_in_group("enemy") or data.target.is_player_side():
 		return
 	if data.source == player and is_instance_valid(player):
@@ -81,6 +86,32 @@ func _on_damage_resolved(data: DamageData, health_lost: float) -> void:
 func _on_direct_health_lost(actor: Entity, amount: float, reason: StringName) -> void:
 	if model != null and model.running and is_instance_valid(actor) and actor == player:
 		model.record_health_loss(amount, str(reason))
+		if amount > 0 and actor.current_health <= 0:
+			model.fatal_hit = "生命流失"
+
+
+func _on_break(enemy: Entity, breaker: Entity, _data: DamageData) -> void:
+	if model.running and _belongs_to_battle(enemy) and (breaker == player or _is_owned_summon(breaker)):
+		model.poise_breaks += 1
+
+
+func _fatal_description(data: DamageData) -> String:
+	var source := data.source
+	if not is_instance_valid(source):
+		return "伤害来源不明"
+	var label := "敌方单位" if source.is_enemy_side() else "其他伤害"
+	if source == player:
+		label = "自身伤害"
+	elif source.stats_controller != null and source.stats_controller.stats_data != null:
+		var enemy_name := source.stats_controller.stats_data.entity_name
+		if not enemy_name.is_empty():
+			label = enemy_name
+	var controller := source.get_node_or_null("AbilityController") as AbilityController
+	if controller != null and data.source_ability_id != &"":
+		for ability: Ability in controller.abilities:
+			if is_instance_valid(ability) and ability.id == data.source_ability_id and not ability.ability_name.is_empty():
+				return "%s · %s" % [label, ability.ability_name]
+	return label
 
 
 ## 沿召唤者链追溯到本玩家，不把地图动物、其他友军或敌人自伤记作玩家输出。

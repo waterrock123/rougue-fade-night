@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://b02h6qj2wbwhf"]
 
 [ext_resource type="Script" uid="uid://bgs00078kyktg" path="res://scripts/hub/hub_npc.gd" id="1_npc"]
-[ext_resource type="PackedScene" uid="uid://ben04n11ttuko" path="res://scenes/ui/dialogue_ui.tscn" id="2_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/hub/hub_npc_bubble.tscn" id="2_dialogue"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_npc"]
 radius = 36.0
@@ -32,8 +32,3 @@ theme_override_font_sizes/font_size = 22
 horizontal_alignment = 1
 
 [node name="DialogueUI" parent="CanvasLayer" unique_id=1437997505 instance=ExtResource("2_dialogue")]
-offset_left = -100.0
-offset_top = -150.0
-offset_right = -100.0
-offset_bottom = -150.0
-mouse_filter = 2

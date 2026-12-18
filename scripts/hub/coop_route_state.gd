@@ -75,7 +75,7 @@ static func valid(data: Variant, members: Array) -> bool:
 		if row.get("id") != row["row"] * 4 + row["column"] or known.has(row["id"]): return false
 		if not row.get("position") is Vector2 or not row["position"].is_finite() or row["position"].length() > 20000: return false
 		if not MAPS.has(row.get("map")) or not row.get("next") is Array or row["next"].size() > 4: return false
-		if row.has("event") and (row["event"] != CoopPublicEventState.KEY or row["row"] <= 0 or row.get("boss", false) or row["next"].is_empty()): return false
+		if row.has("event") and (row["event"] != CoopPublicEventState.KEY or not CoopPublicEventState.ROOM_ROWS.has(row["row"]) or row.get("boss", false) or row["next"].is_empty()): return false
 		if row.has("battle"):
 			if row["row"] >= CoopCampaignRules.column_count(data.get("floor_index", 0)): return false
 			if not row["battle"] is int or CoopCampaignRules.battle(data.get("floor_index", 0), row["row"], row["battle"]) == null: return false

@@ -126,6 +126,8 @@ func refresh() -> void:
 	var active: bool = session.departure.phase == CoopDepartureState.Phase.ACTIVE
 	var resting: bool = session.departure.phase == CoopDepartureState.Phase.INTERMISSION
 	if resting:
+		if is_instance_valid(bag_button) and not bag_button.has_meta(ShopButtonSkin.ACTIVE_META):
+			ShopButtonSkin.apply(bag_button, ShopButtonSkin.Icon.BAG)
 		_cancel_preview()
 		world.process_mode = Node.PROCESS_MODE_DISABLED
 		if not is_instance_valid(intermission):
@@ -139,6 +141,8 @@ func refresh() -> void:
 		move_child(return_button, get_child_count() - 1)
 		# 背包关闭后入口仍在整备视口之上；不能被新创建的全屏面板盖住。
 		move_child(bag_button, get_child_count() - 1)
+	else:
+		ShopButtonSkin.restore(bag_button)
 	(viewport.get_parent() as Control).visible = not resting
 	status.visible = not active
 	if resting: status.hide()
@@ -154,7 +158,10 @@ func refresh() -> void:
 func _physics_process(delta: float) -> void:
 	if not map_ready or session.departure.phase != CoopDepartureState.Phase.ACTIVE:
 		return
-	if not bag.visible: _update_combat_input(delta)
+	if not bag.visible:
+		_update_combat_input(delta)
+	else:
+		_basic_armed = false
 	var direction: Vector2 = Vector2.ZERO
 	var focus: Control = get_viewport().gui_get_focus_owner()
 	if not bag.visible and get_window().has_focus() and not focus is LineEdit and not focus is TextEdit:
@@ -167,7 +174,13 @@ func _physics_process(delta: float) -> void:
 	session.submit_map_input(direction)
 
 
+var _basic_armed := false
+
+
 func _update_combat_input(delta: float) -> void:
+	# Any UI/aiming early return disarms held fire until a new world press.
+	var was_armed := _basic_armed
+	_basic_armed = false
 	if _update_rescue_input(delta):
 		_cancel_preview()
 		return
@@ -200,10 +213,11 @@ func _update_combat_input(delta: float) -> void:
 	if aim.is_zero_approx():
 		_cancel_preview()
 		return
+	var basic: CoopSkillDefinition = CoopSkillCatalog.definition(local_loadout[CoopSkillCatalog.BASIC_SLOT])
+	_basic_armed = Input.is_action_pressed(basic.input_action) and (was_armed or Input.is_action_just_pressed(basic.input_action))
 	if _request_active_input(aim):
 		return
-	var basic: CoopSkillDefinition = CoopSkillCatalog.definition(local_loadout[CoopSkillCatalog.BASIC_SLOT])
-	if not Input.is_action_pressed(basic.input_action) or attack_elapsed > 0.0:
+	if not _basic_armed or attack_elapsed > 0.0:
 		return
 	# 这里只节流长按采样，实际冷却由房主按真实属性决定，不能被客户端基础CD限制。
 	attack_elapsed = minf(basic.cooldown_seconds(), 0.05)
@@ -326,7 +340,7 @@ func _hud_skill(slot: int, pressed: bool) -> void:
 			preview.configure_skill(entry)
 			preview.z_index = -5
 			world.add_child(preview)
-		else:
+		elif hud_aiming and aiming_slot == slot and is_instance_valid(preview):
 			session.request_combat_action(slot, aim)
 			_cancel_preview()
 	elif pressed:

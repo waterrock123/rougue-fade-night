@@ -3,10 +3,9 @@
 [ext_resource type="PackedScene" uid="uid://c84ugt0cixq4v" path="res://scenes/ui/reward_chose_button.tscn" id="1_ffqgm"]
 [ext_resource type="PackedScene" uid="uid://xg2yg0ufepbu" path="res://scenes/ui/attributes_panel.tscn" id="2_15pu7"]
 [ext_resource type="Script" uid="uid://dct0g75cglshw" path="res://scripts/level_up/level_up_reward.gd" id="2_w2dlv"]
-[ext_resource type="PackedScene" uid="uid://dsq14t67lvr70" path="res://scenes/ui/spell_ui.tscn" id="3_fobpd"]
 [ext_resource type="Script" uid="uid://dedmh70pdbkgs" path="res://scripts/level_up/level_up_reward_pool.gd" id="3_xdrav"]
 [ext_resource type="Script" uid="uid://bu2h2b334tpo0" path="res://scripts/level_up/reward_grant_active_skill.gd" id="4_ahb88"]
-[ext_resource type="Texture2D" uid="uid://c4uka7tqkr1yj" path="res://assets/ai art/暖色调升级.png" id="4_mdcxe"]
+[ext_resource type="Shader" path="res://shaders/reward_archive_paper.gdshader" id="4_archive"]
 [ext_resource type="Script" uid="uid://vhoi2g57lqd2" path="res://scripts/level_up/level_up_controller.gd" id="5_15pu7"]
 [ext_resource type="Resource" uid="uid://by16sebcpmgr2" path="res://activate_skill/102_dash.tres" id="5_ysuf8"]
 [ext_resource type="Resource" uid="uid://cvhamncq0ivuv" path="res://activate_skill/103_throw_axe.tres" id="6_wpsi4"]
@@ -290,26 +289,55 @@ script = ExtResource("3_xdrav")
 rewards = Array[ExtResource("2_w2dlv")]([SubResource("Resource_774n4"), SubResource("Resource_stheq"), SubResource("Resource_fb6j1"), SubResource("Resource_8buaq"), SubResource("Resource_atphq"), SubResource("Resource_8p3ql"), SubResource("Resource_jysh7"), SubResource("Resource_pica_reward"), SubResource("Resource_boss_tyrant_reward"), SubResource("Resource_strength_faction_reward"), SubResource("Resource_bloodlust_reward"), SubResource("Resource_252cq"), SubResource("Resource_reserve_ammo_reward"), SubResource("Resource_trace_reward"), SubResource("Resource_treasure_reward"), SubResource("Resource_channel_reward"), SubResource("Resource_ammo_barrage_reward"), SubResource("Resource_missile_reward"), SubResource("Resource_immunity_reward"), SubResource("Resource_fireball_reward"), SubResource("Resource_lightning_reward"), SubResource("Resource_shield_reward"), SubResource("Resource_haste_reward"), SubResource("Reward_117_frost_star_ring"), SubResource("Reward_118_lightning_circle"), SubResource("Reward_119_arcane_step"), SubResource("Reward_120_biphasic_collapse"), SubResource("Reward_025_element_weaving"), SubResource("Reward_027_undying_embers"), SubResource("Reward_029_thunder_echo"), SubResource("Reward_031_composed_casting"), SubResource("Reward_121_piercing_shot"), SubResource("Reward_122_sidestep_shot"), SubResource("Reward_123_bounty_mark"), SubResource("Reward_033_spent_rounds"), SubResource("Reward_035_seize_opportunity"), SubResource("Reward_124_bouncing_shot"), SubResource("Reward_037_guerrilla_shooter"), SubResource("Reward_039_hidden_magazine"), SubResource("Reward_125_leap_slam"), SubResource("Reward_126_iron_counter"), SubResource("Reward_041_formation_breaker")])
 metadata/_custom_type_script = "uid://dedmh70pdbkgs"
 
-[sub_resource type="LabelSettings" id="LabelSettings_ffqgm"]
-font_size = 36
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_paper"]
+shader = ExtResource("4_archive")
 
-[sub_resource type="LabelSettings" id="LabelSettings_fobpd"]
-font_size = 48
-
-[sub_resource type="LabelSettings" id="LabelSettings_fb6j1"]
-font_size = 32
-font_color = Color(0, 0, 0, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_8buaq"]
-bg_color = Color(0.98005956, 0.8875993, 0.8757823, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_paper"]
+bg_color = Color(0.985, 0.97, 0.916, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
+border_color = Color(0.58, 0.54, 0.41, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
-corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+corner_radius_bottom_right = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_refresh"]
+bg_color = Color(0.91, 0.90, 0.83, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.58, 0.54, 0.41, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_refresh_hover"]
+bg_color = Color(0.98, 0.96, 0.88, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.40, 0.46, 0.34, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_left = 5
+corner_radius_bottom_right = 5
+
+[sub_resource type="Gradient" id="Gradient_preview_shadow"]
+colors = PackedColorArray(0.31, 0.27, 0.16, 0.30, 0.31, 0.27, 0.16, 0)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture_preview_shadow"]
+gradient = SubResource("Gradient_preview_shadow")
+width = 224
+height = 38
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.5, 0.0)
 
 [node name="LevelUPController" type="Control" unique_id=919070801]
 layout_mode = 3
@@ -321,7 +349,8 @@ grow_vertical = 2
 script = ExtResource("5_15pu7")
 reward_pool = SubResource("Resource_vgdht")
 
-[node name="TextureRect" type="TextureRect" parent="." unique_id=594043257]
+[node name="TextureRect" type="ColorRect" parent="." unique_id=594043257]
+material = SubResource("ShaderMaterial_paper")
 z_index = -3
 z_as_relative = false
 layout_mode = 1
@@ -330,229 +359,314 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-texture = ExtResource("4_mdcxe")
+mouse_filter = 2
+color = Color(0.95, 0.92, 0.84, 1)
 
-[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1848763250]
+[node name="Panel" type="Control" parent="." unique_id=1705889484]
 layout_mode = 1
-anchors_preset = -1
-anchor_top = 0.625
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = 0.0
-offset_bottom = -16.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=227065793]
-custom_minimum_size = Vector2(0, 360)
-layout_mode = 2
-theme_override_constants/separation = 20
-alignment = 1
-
-[node name="RewardChoseButton" parent="MarginContainer/HBoxContainer" unique_id=39256168 instance=ExtResource("1_ffqgm")]
-layout_mode = 2
-
-[node name="RewardChoseButton2" parent="MarginContainer/HBoxContainer" unique_id=1243934123 instance=ExtResource("1_ffqgm")]
-layout_mode = 2
-
-[node name="RewardChoseButton3" parent="MarginContainer/HBoxContainer" unique_id=624233376 instance=ExtResource("1_ffqgm")]
-layout_mode = 2
-
-[node name="RewardChoseButton4" parent="MarginContainer/HBoxContainer" unique_id=233649349 instance=ExtResource("1_ffqgm")]
-layout_mode = 2
-
-[node name="RewardChoseButton5" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
-layout_mode = 2
-
-[node name="Panel" type="Panel" parent="." unique_id=1705889484]
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 472.0
-offset_right = -384.0
-offset_bottom = 177.0
-grow_horizontal = 2
-
-[node name="Label" type="Label" parent="Panel" unique_id=1547139131]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.48200002
-anchor_top = 0.36200002
-anchor_right = 0.48200002
-anchor_bottom = 0.36200002
-offset_left = -300.84802
-offset_top = -25.074005
-offset_right = 300.15198
-offset_bottom = 24.925995
 grow_horizontal = 2
 grow_vertical = 2
-text = "你升级了！"
-label_settings = SubResource("LabelSettings_ffqgm")
-horizontal_alignment = 1
+mouse_filter = 2
+
+[node name="Kicker" type="Label" parent="Panel"]
+layout_mode = 0
+offset_left = 48.0
+offset_top = 24.0
+offset_right = 285.0
+offset_bottom = 49.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 19
+text = "成长档案"
+
+[node name="Label" type="Label" parent="Panel" unique_id=1547139131]
+layout_mode = 0
+offset_left = 46.0
+offset_top = 48.0
+offset_right = 777.0
+offset_bottom = 116.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_font_sizes/font_size = 48
+text = "战斗胜利"
 vertical_alignment = 1
+
+[node name="HeadingRule" type="ColorRect" parent="Panel"]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 48.0
+offset_top = 128.0
+offset_right = -48.0
+offset_bottom = 131.0
+mouse_filter = 2
+color = Color(0.4, 0.46, 0.34, 0.9)
+
+[node name="DetailPaper" type="Panel" parent="Panel"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -146.0
+offset_right = -48.0
+offset_bottom = -24.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
+
+[node name="DetailTitle" type="Label" parent="Panel"]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 65.0
+offset_top = -135.0
+offset_right = 244.0
+offset_bottom = -108.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 20
+text = "奖励详情"
 
 [node name="TooltipLabel" type="RichTextLabel" parent="Panel" unique_id=234065031]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.48200002
-anchor_top = 0.36200002
-anchor_right = 0.48200002
-anchor_bottom = 0.36200002
-offset_left = -300.84802
-offset_top = 36.925995
-offset_right = 300.15198
-offset_bottom = 86.925995
-grow_horizontal = 2
-grow_vertical = 2
-text = "你现在到达{0}级,获得{1}点{2}"
-fit_content = true
-scroll_active = false
-autowrap_mode = 2
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 65.0
+offset_top = -103.0
+offset_right = -65.0
+offset_bottom = -34.0
+mouse_filter = 1
+theme_override_colors/default_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_font_sizes/normal_font_size = 20
+bbcode_enabled = true
+scroll_active = true
+autowrap_mode = 3
 
 [node name="AttributesPanel" parent="." unique_id=51568401 instance=ExtResource("2_15pu7")]
 layout_mode = 1
-offset_left = -904.0
-offset_top = -407.0
-offset_right = -561.0
-offset_bottom = 54.0
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 48.0
+offset_top = 155.0
+offset_right = 488.0
+offset_bottom = 616.0
 
-[node name="SkillContainer" type="MarginContainer" parent="." unique_id=936160843]
+[node name="CharacterPreview" type="Control" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 518.0
+offset_top = 182.0
+offset_right = 894.0
+offset_bottom = 570.0
+mouse_filter = 2
+
+[node name="GroundShadow" type="TextureRect" parent="CharacterPreview"]
+layout_mode = 0
+offset_left = 76.0
+offset_top = 296.0
+offset_right = 300.0
+offset_bottom = 334.0
+mouse_filter = 2
+texture = SubResource("GradientTexture_preview_shadow")
+expand_mode = 1
+
+[node name="IdleSprite" type="AnimatedSprite2D" parent="CharacterPreview"]
+texture_filter = 1
+position = Vector2(188, 315)
+
+[node name="CharacterName" type="Label" parent="CharacterPreview"]
+layout_mode = 0
+offset_top = 349.0
+offset_right = 376.0
+offset_bottom = 385.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+
+[node name="SkillsPaper" type="Panel" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_left = 0.45400003
-anchor_top = 0.22000001
-anchor_right = 0.97400004
-anchor_bottom = 0.53900003
-offset_left = -0.6800537
-offset_top = 12.399979
-offset_right = 4.919922
-offset_bottom = 27.879944
-
-[node name="HBoxContainer" type="HBoxContainer" parent="SkillContainer" unique_id=905852890]
-layout_mode = 2
-
-[node name="ActiveSkill" type="MarginContainer" parent="SkillContainer/HBoxContainer" unique_id=1753498616]
-layout_mode = 2
-
-[node name="GridContainer" type="GridContainer" parent="SkillContainer/HBoxContainer/ActiveSkill" unique_id=1544775005]
-custom_minimum_size = Vector2(500, 0)
-layout_mode = 2
-theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 10
-columns = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer" unique_id=323972538]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer/MarginContainer" unique_id=1619124122 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer2" type="MarginContainer" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer" unique_id=1428316481]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer/MarginContainer2" unique_id=509561302 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer3" type="MarginContainer" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer" unique_id=450455146]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer/MarginContainer3" unique_id=276664168 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer4" type="MarginContainer" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer" unique_id=1697270883]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/ActiveSkill/GridContainer/MarginContainer4" unique_id=797897182 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="PassiveSkill" type="MarginContainer" parent="SkillContainer/HBoxContainer" unique_id=1176698802]
-layout_mode = 2
-
-[node name="GridContainer" type="GridContainer" parent="SkillContainer/HBoxContainer/PassiveSkill" unique_id=1949269528]
-custom_minimum_size = Vector2(500, 0)
-layout_mode = 2
-columns = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer" unique_id=2014396707]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer/MarginContainer" unique_id=364713512 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer2" type="MarginContainer" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer" unique_id=824825940]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer/MarginContainer2" unique_id=436228534 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer3" type="MarginContainer" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer" unique_id=656172713]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer/MarginContainer3" unique_id=395473288 instance=ExtResource("3_fobpd")]
-layout_mode = 2
-
-[node name="MarginContainer4" type="MarginContainer" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer" unique_id=840070546]
-custom_minimum_size = Vector2(175, 175)
-layout_mode = 2
-
-[node name="SpellUI" parent="SkillContainer/HBoxContainer/PassiveSkill/GridContainer/MarginContainer4" unique_id=1866768723 instance=ExtResource("3_fobpd")]
-layout_mode = 2
+anchor_right = 1.0
+offset_left = 930.0
+offset_top = 210.0
+offset_right = -48.0
+offset_bottom = 614.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_paper")
 
 [node name="Label" type="Label" parent="." unique_id=117289743]
 layout_mode = 0
-offset_left = 946.0
-offset_top = 180.0
-offset_right = 1152.0
-offset_bottom = 247.0
+offset_left = 952.0
+offset_top = 225.0
+offset_right = 1120.0
+offset_bottom = 258.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 24
 text = "主动技能"
-label_settings = SubResource("LabelSettings_fobpd")
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Label2" type="Label" parent="." unique_id=857724978]
 layout_mode = 0
-offset_left = 1455.0
-offset_top = 196.0
-offset_right = 1661.0
-offset_bottom = 263.0
+offset_left = 952.0
+offset_top = 467.0
+offset_right = 1120.0
+offset_bottom = 500.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.53, 0.27, 0.2, 1)
+theme_override_font_sizes/font_size = 24
 text = "被动技能"
-label_settings = SubResource("LabelSettings_fobpd")
-horizontal_alignment = 1
-vertical_alignment = 1
 
-[node name="HBoxContainer2" type="VBoxContainer" parent="." unique_id=989084714]
-layout_mode = 0
-offset_left = 459.0
-offset_top = 419.0
-offset_right = 769.0
-offset_bottom = 483.0
+[node name="SkillContainer" type="MarginContainer" parent="." unique_id=936160843]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 952.0
+offset_top = 266.0
+offset_right = -72.0
+offset_bottom = 586.0
+mouse_filter = 2
+
+[node name="HBoxContainer" type="VBoxContainer" parent="SkillContainer" unique_id=905852890]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 57
+
+[node name="ActiveSkill" type="ScrollContainer" parent="SkillContainer/HBoxContainer" unique_id=1753498616]
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="GridContainer" type="GridContainer" parent="SkillContainer/HBoxContainer/ActiveSkill" unique_id=1544775005]
+layout_mode = 2
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 7
+columns = 3
+
+[node name="PassiveSkill" type="ScrollContainer" parent="SkillContainer/HBoxContainer" unique_id=1176698802]
+custom_minimum_size = Vector2(0, 86)
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="GridContainer" type="GridContainer" parent="SkillContainer/HBoxContainer/PassiveSkill" unique_id=1949269528]
+layout_mode = 2
+theme_override_constants/h_separation = 9
+theme_override_constants/v_separation = 7
+columns = 3
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="." unique_id=989084714]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -444.0
+offset_top = 151.0
+offset_right = -48.0
+offset_bottom = 194.0
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 2
 
 [node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer2" unique_id=200886639]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
 
 [node name="TextureRect" type="TextureRect" parent="HBoxContainer2/HBoxContainer" unique_id=1322663583]
+custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
+size_flags_vertical = 4
+texture_filter = 1
+mouse_filter = 2
 texture = ExtResource("24_stheq")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="RefreshLabel" type="Label" parent="HBoxContainer2/HBoxContainer" unique_id=722615082]
 layout_mode = 2
-text = "剩余刷新次数：1"
-label_settings = SubResource("LabelSettings_fb6j1")
+theme_override_colors/font_color = Color(0.31, 0.35, 0.28, 1)
+theme_override_font_sizes/font_size = 20
+text = "剩余次数：1"
 
 [node name="RefreshButton" type="Button" parent="HBoxContainer2" unique_id=249338837]
-custom_minimum_size = Vector2(150, 80)
+custom_minimum_size = Vector2(113, 40)
 layout_mode = 2
-size_flags_horizontal = 4
 size_flags_vertical = 4
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 32
-theme_override_styles/normal = SubResource("StyleBoxFlat_8buaq")
-text = "刷新"
+theme_override_colors/font_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_colors/font_hover_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_colors/font_pressed_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_colors/font_focus_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_colors/font_disabled_color = Color(0.37, 0.37, 0.32, 1)
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_refresh")
+theme_override_styles/hover = SubResource("StyleBoxFlat_refresh_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_refresh")
+theme_override_styles/disabled = SubResource("StyleBoxFlat_refresh")
+text = "刷新奖励"
+
+[node name="ChoiceHeading" type="Label" parent="."]
+layout_mode = 1
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -450.0
+offset_right = 284.0
+offset_bottom = -417.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.16, 0.21, 0.16, 1)
+theme_override_font_sizes/font_size = 26
+text = "本次奖励"
+
+[node name="ChoiceHint" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -420.0
+offset_top = -448.0
+offset_right = -48.0
+offset_bottom = -417.0
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.31, 0.35, 0.28, 1)
+theme_override_font_sizes/font_size = 18
+text = "选择一项"
+horizontal_alignment = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=1848763250]
+layout_mode = 1
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_top = -412.0
+offset_right = -48.0
+offset_bottom = -160.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer" unique_id=227065793]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="RewardChoseButton" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
+layout_mode = 2
+
+[node name="RewardChoseButton2" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
+layout_mode = 2
+
+[node name="RewardChoseButton3" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
+layout_mode = 2
+
+[node name="RewardChoseButton4" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
+layout_mode = 2
+
+[node name="RewardChoseButton5" parent="MarginContainer/HBoxContainer" instance=ExtResource("1_ffqgm")]
+layout_mode = 2

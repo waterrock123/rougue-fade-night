@@ -3,7 +3,7 @@
 class_name CoopLobbyRules
 extends RefCounted
 
-const PROTOCOL: int = 51
+const PROTOCOL: int = 57
 const MIN_PLAYERS: int = 2
 const MAX_PLAYERS: int = 4
 const DEFAULT_PORT: int = 28080

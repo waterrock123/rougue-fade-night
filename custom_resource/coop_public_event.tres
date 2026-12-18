@@ -4,3 +4,59 @@
 
 [resource]
 script = ExtResource("1")
+options = Array[Dictionary]([{
+"id": "dexterity",
+"title": "灵巧之手",
+"text": "基础敏捷 +2，获得一件比当前商店高一阶的灵动敏锐装备。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc2171.png"
+}, {
+"id": "speed",
+"title": "迅疾之靴",
+"text": "基础速度 +2，获得一件比当前商店高一阶的灵动敏锐装备。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc1952.png"
+}, {
+"id": "cleanse",
+"title": "洗髓药",
+"text": "随机一项基础属性 +1，获得 3 次技能奖励刷新机会。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc267.png"
+}, {
+"id": "strength",
+"title": "屠魔刀",
+"text": "基础力量 +2，获得一件比当前商店高一阶的凶器装备。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc1448.png"
+}, {
+"id": "compound",
+"title": "化合物Y",
+"text": "立即回满生命。下一场战斗中，全部基础属性 +2。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb286.png"
+}, {
+"id": "luck",
+"title": "开光神石",
+"text": "基础幸运 +2，获得一件不限等阶的随机贵人装备。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/32x32/fb29.png"
+}, {
+"id": "cornucopia",
+"title": "聚宝盆",
+"text": "立即获得 2 金币；接下来两次进入休整期时，各额外获得 1 金币。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc6.png"
+}, {
+"id": "bounty",
+"title": "神秘胆汁",
+"text": "下一场战斗必定额外出现 1 只悬赏精英，有 50% 概率变为 2 只。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc400.png"
+}, {
+"id": "coins",
+"title": "金币袋",
+"text": "你与所有队友各获得 1 金币。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc112.png"
+}, {
+"id": "puzzle",
+"title": "七巧板",
+"text": "优先获得一件能补齐标签条件且不重复的装备，否则获得一件带有你拥有最多的标签的随机装备。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc13.png"
+}, {
+"id": "cross",
+"title": "十字护符",
+"text": "基础体质 +2，获得一件不超过商店等阶的疗愈装备；下一场战斗免疫负面状态。",
+"icon": "res://assets/Free - Raven Fantasy Icons/Separated Files/64x64/fc23.png"
+}])

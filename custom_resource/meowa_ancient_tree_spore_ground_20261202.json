@@ -1,0 +1,13 @@
+{
+  "kind": "pixel",
+  "fields": {
+    "template_name": "24px_icon",
+    "requirement": "单个24像素游戏地面孢子危险标记，俯视角：深墨绿色的不规则小菌毯，上有三个黄绿色发光的圆囊，囊顶浅黄色高光，外轮廓深紫黑。尽量使用大而清晰的像素块，在浅绿色草地上也很醒目。正方形画布居中，边缘留空透明，只有一个图形。不要卡框、人物、背景场景、文字、箭头或圆形描边。",
+    "aspect_ratio": "1:1",
+    "template_config": {
+      "target_count": 1,
+      "remove_bg_method": "standard"
+    }
+  },
+  "reference_file": ""
+}

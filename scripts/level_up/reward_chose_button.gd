@@ -22,16 +22,29 @@ func setup(new_reward: LevelUpReward) -> void:
 	if reward == null:
 		return
 
-	name_label.text = reward.get_display_title()
+	name_label.text = reward.get_display_title().trim_prefix("获得被动：").trim_prefix("获得技能：")
+	var kind := "奖励"
+	if reward is RewardIncreaseStat:
+		kind = "属性"
+	elif reward is RewardUpgradeSkill:
+		kind = "技能升级"
+	elif reward is RewardGrantActiveSkill:
+		kind = "主动"
+	elif reward is RewardGrantPassiveSkill:
+		kind = "被动"
+	($MarginContainer/VBoxContainer/KindLabel as Label).text = kind
 	_set_rich_desc(reward.get_display_desc())
 	icon_texture.texture = reward.get_display_icon()
 
 
 func _ready() -> void:
+	($IndexLabel as Label).text = "%02d" % (get_index() + 1)
 	if not pressed.is_connected(_on_pressed):
 		pressed.connect(_on_pressed)
 	if not mouse_entered.is_connected(_on_mouse_entered):
 		mouse_entered.connect(_on_mouse_entered)
+	if not focus_entered.is_connected(_on_mouse_entered):
+		focus_entered.connect(_on_mouse_entered)
 	_set_child_mouse_filter_ignore(self)
 
 
@@ -63,6 +76,6 @@ func _set_rich_desc(raw_desc: String) -> void:
 	if desc_label == null:
 		return
 
-	var result := KeywordTextFormatter.format_text(raw_desc, keyword_database)
+	var result := KeywordTextFormatter.format_text(raw_desc, keyword_database, true)
 	desc_label.clear()
 	desc_label.append_text(result.bbcode_text)

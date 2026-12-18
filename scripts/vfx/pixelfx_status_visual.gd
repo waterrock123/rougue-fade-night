@@ -19,6 +19,11 @@ func _process(_delta: float) -> void:
 		queue_free()
 		return
 	global_position = anchor.global_position
+	if effect_key == "spell_charge":
+		var facing: Vector2 = Vector2.RIGHT
+		if anchor.has_method("get_facing_direction"): facing = anchor.call("get_facing_direction")
+		elif "facing" in anchor: facing = anchor.get("facing")
+		scale.x = -1.0 if facing.x < 0.0 else 1.0
 
 
 func _dead_anchor() -> bool:

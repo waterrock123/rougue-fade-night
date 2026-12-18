@@ -36,7 +36,8 @@ func push(data: Array, enemies: Array) -> void:
 		if row.has("impact"): _show_impact(row)
 		if not popup_receiver.is_null():
 			if popup_receiver.is_valid(): popup_receiver.call(row["text"], row["position"], row["color"])
-		elif not Engine.is_editor_hint(): FloatText.show_damage_text(row["text"], row["position"], row["color"], world)
+		elif not Engine.is_editor_hint():
+			FloatText.show_damage_text(row["text"], row["position"], row["color"], world, row.get("impact", "") == "critical_hit")
 		if row["flash"] and avatars.has(row["target"]) and row["elapsed"] < 0.2:
 			flashes[row["target"]] = float(row["elapsed"])
 

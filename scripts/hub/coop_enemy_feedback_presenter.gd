@@ -75,6 +75,8 @@ func _setup_local_ui() -> void:
 		health_bar.texture_over = source_bar.texture_over
 		if always_show_health:
 			health_bar.position = source_bar.position
+			if int(body.get_meta("kind", -1)) == CoopEnemyCatalog.ANCIENT_TREE:
+				health_bar.position.y *= CoopCombatEnemy.TREE_VISUAL_SCALE
 			health_bar.size = source_bar.size
 			health_bar.nine_patch_stretch = source_bar.nine_patch_stretch
 	body.add_child(health_bar)

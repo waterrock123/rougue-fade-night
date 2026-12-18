@@ -1,26 +1,28 @@
 [gd_scene format=3 uid="uid://b51prlgv3i56c"]
 
 [ext_resource type="Script" path="res://scripts/utils/skill_overview_panel.gd" id="1_skill_overview"]
-[ext_resource type="PackedScene" path="res://scenes/ui/passive_skill_ui.tscn" id="2_skill_ui"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.08, 0.1, 0.14, 0.96)
+bg_color = Color(0.9804, 0.9529, 0.8745, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.43, 0.87, 1, 0.72)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
+border_color = Color(0.6627, 0.6157, 0.4902, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 22
-font_color = Color(0.88, 0.93, 0.85, 1)
+font_color = Color(0.3294, 0.4431, 0.2863, 1)
+
+[sub_resource type="StyleBoxLine" id="Rule"]
+color = Color(0.6627, 0.6157, 0.4902, 0.7)
 
 [node name="SkillOverviewPanel" type="PanelContainer"]
-custom_minimum_size = Vector2(610, 450)
+custom_minimum_size = Vector2(0, 0)
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 script = ExtResource("1_skill_overview")
 
@@ -35,24 +37,63 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="ActiveLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="PanelTitle" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "已携带主动技能（基础攻击固定）"
+theme_override_colors/font_color = Color(0.157, 0.216, 0.169, 1)
+theme_override_font_sizes/font_size = 25
+text = "技能栏"
+
+[node name="TitleRule" type="HSeparator" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="ActiveHeader" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="ActiveLabel" type="Label" parent="MarginContainer/VBoxContainer/ActiveHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "已携带主动技能"
 label_settings = SubResource("LabelSettings_title")
 
-[node name="CarriedSkillContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="BasicHint" type="Label" parent="MarginContainer/VBoxContainer/ActiveHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.349, 0.396, 0.310, 1)
+theme_override_font_sizes/font_size = 17
+text = "基础攻击固定"
+
+[node name="CarriedScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 106)
+layout_mode = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="CarriedSkillContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/CarriedScroll"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 102)
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="UncarriedLabel" type="Label" parent="MarginContainer/VBoxContainer"]
+[node name="ReserveRule" type="HSeparator" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
-text = "未携带主动技能（右键或拖拽调整）"
+theme_override_styles/separator = SubResource("Rule")
+
+[node name="ReserveHeader" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="UncarriedLabel" type="Label" parent="MarginContainer/VBoxContainer/ReserveHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "未携带主动技能"
 label_settings = SubResource("LabelSettings_title")
+
+[node name="RearrangeHint" type="Label" parent="MarginContainer/VBoxContainer/ReserveHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.349, 0.396, 0.310, 1)
+theme_override_font_sizes/font_size = 17
+text = "右键或拖拽调整"
 
 [node name="UncarriedSkillScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(0, 108)
+custom_minimum_size = Vector2(0, 130)
 layout_mode = 2
 horizontal_scroll_mode = 1
 vertical_scroll_mode = 0
@@ -60,15 +101,24 @@ vertical_scroll_mode = 0
 [node name="UncarriedSkillContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/UncarriedSkillScroll"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
+
+[node name="PassiveRule" type="HSeparator" parent="MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("Rule")
 
 [node name="PassiveLabel" type="Label" parent="MarginContainer/VBoxContainer"]
 layout_mode = 2
 text = "被动技能"
 label_settings = SubResource("LabelSettings_title")
 
-[node name="PassiveSkillContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer"]
+[node name="PassiveScroll" type="ScrollContainer" parent="MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 0
+
+[node name="PassiveSkillContainer" type="HBoxContainer" parent="MarginContainer/VBoxContainer/PassiveScroll"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(0, 58)
 layout_mode = 2
 theme_override_constants/separation = 8

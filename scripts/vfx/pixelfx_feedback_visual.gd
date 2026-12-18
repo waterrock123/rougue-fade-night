@@ -10,7 +10,14 @@ var tracked_target: Node2D
 
 static func play(parent: Node, key: String, point: Vector2, age: float = 0.0, facing: int = 1) -> PixelfxFeedbackVisual:
 	if not is_instance_valid(parent) or not parent.is_inside_tree() or not PixelfxLibrary.enabled(key): return null
+	# 同一世界最多16份暴击装饰，避免密集攻击遮挡。
+	if key == "critical_hit":
+		var count: int = 0
+		for child: Node in parent.get_children():
+			if child.get_meta("pixelfx_key", "") == key and not child.is_queued_for_deletion(): count += 1
+		if count >= 16: return null
 	var visual: PixelfxFeedbackVisual = new()
+	visual.set_meta("pixelfx_key", key)
 	visual.duration = float(PixelfxLibrary.definition(key)["duration"])
 	visual.elapsed = maxf(age, 0.0)
 	visual.sprite = AnimatedSprite2D.new()
@@ -50,6 +57,13 @@ func _process(delta: float) -> void:
 		return
 	if is_instance_valid(tracked_target): global_position = tracked_target.global_position
 	_sample()
+
+
+static func revive(target: Node2D) -> PixelfxFeedbackVisual:
+	if not is_instance_valid(target): return null
+	var visual: PixelfxFeedbackVisual = play(target, "revive_wings", target.global_position)
+	if visual != null: visual.tracked_target = target
+	return visual
 
 
 func _target_finished() -> bool:

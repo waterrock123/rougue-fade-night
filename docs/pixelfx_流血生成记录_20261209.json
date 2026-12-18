@@ -1,0 +1,48 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"animation": "active",
+			"count": 48.0,
+			"divisor": 2.0,
+			"duration": 2.4,
+			"end": 2.4,
+			"export_ms": 357,
+			"fade": 1.0,
+			"frame_size": [
+				30,
+				28
+			],
+			"id": "status/bleeding",
+			"key": "bleeding",
+			"loop": true,
+			"palette": [
+				"#350711",
+				"#5e0c1b",
+				"#931327",
+				"#c71e33",
+				"#f2384a",
+				"#ff8a7a"
+			],
+			"pivot": [
+				15.0,
+				23.0
+			],
+			"seed": 5,
+			"sheet_sha256": "393600717357456df0fc456e9d56e753f14fff8ceac6b88c5ec368eef2921436"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

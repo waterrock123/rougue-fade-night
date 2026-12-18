@@ -1,0 +1,79 @@
+{
+	"commit": "620f7556f13be39724998ef5cb2157074d5940c1",
+	"effects": [
+		{
+			"animation": "active",
+			"count": 24.0,
+			"divisor": 2.0,
+			"duration": 1.2,
+			"end": 1.2,
+			"export_ms": 661,
+			"fade": 1.0,
+			"frame_size": [
+				50,
+				28
+			],
+			"id": "status/haste",
+			"key": "sidestep_wind",
+			"loop": true,
+			"palette": [
+				"#4c25ab",
+				"#773ae4",
+				"#5b6cff",
+				"#5eb0ff",
+				"#a3dcff",
+				"#ccf6ff",
+				"#ffffff"
+			],
+			"pivot": [
+				32.0,
+				24.0
+			],
+			"seed": 4,
+			"sheet_sha256": "8cdcd906b574b30ca302669f40bef2c2640b48ff10dc7d99df95bf55867919f2"
+		},
+		{
+			"count": 12.0,
+			"divisor": 2.0,
+			"duration": 0.28,
+			"end": 1.1,
+			"export_ms": 1679,
+			"fade": 0.85,
+			"frame_size": [
+				74,
+				52
+			],
+			"id": "impacts/shield-block",
+			"key": "guard_block",
+			"palette": [
+				"#151a3d",
+				"#212f6b",
+				"#2c58aa",
+				"#3a8bd8",
+				"#62c8f4",
+				"#a6ecff",
+				"#dcfbff",
+				"#ffffff"
+			],
+			"pivot": [
+				20.0,
+				44.0
+			],
+			"seed": 12,
+			"sheet_sha256": "d32af7a039035599b168513e809bd9733ec980f2cb23feeb944df434d79bd22d"
+		}
+	],
+	"engine": {
+		"build": "official",
+		"hash": "71f334935c000924d403448e698df4441130df18",
+		"hex": 263682,
+		"major": 4,
+		"minor": 6,
+		"patch": 2,
+		"status": "stable",
+		"string": "4.6.2-stable (official)",
+		"timestamp": 0
+	},
+	"exporter": "scripts/utils/pixelfx_offline_export.gd (run in isolated upstream godot directory)",
+	"repository": "https://github.com/winkidney/pixelfx-godot"
+}

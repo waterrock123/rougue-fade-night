@@ -28,6 +28,7 @@ func on_activate(relic_context: RelicContext, effect_key) -> void:
 	var callback: Callable = Callable(self, "_on_enemy_poise_broken").bind(effect_owner, key, is_levelup)
 	EventBus.enemy_poise_broken.connect(callback)
 	_active_connections[key] = {
+		"item": relic_context.own_relic,
 		"owner": effect_owner,
 		"callback": callback,
 	}
@@ -62,7 +63,10 @@ func _on_enemy_poise_broken(
 	if require_owner_as_breaker and breaker != effect_owner:
 		return
 
-	apply_poise_break_effect(effect_owner, broken_enemy, damage_data, effect_key, is_levelup)
+	var item: Relic = _active_connections.get(effect_key, {}).get("item")
+	var applied := apply_poise_break_effect(effect_owner, broken_enemy, damage_data, effect_key, is_levelup)
+	if applied and item != null:
+		EventBus.combat_item_triggered.emit(effect_owner, item)
 
 
 ## 子类覆写此方法，实现各自独立的破韧收益。
@@ -72,8 +76,8 @@ func apply_poise_break_effect(
 	_damage_data: DamageData,
 	_effect_key: String,
 	_is_levelup: bool
-) -> void:
-	pass
+) -> bool:
+	return false
 
 
 func _get_owner_entity(relic_context: RelicContext) -> Entity:

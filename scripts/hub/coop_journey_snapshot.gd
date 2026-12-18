@@ -12,6 +12,7 @@ static func valid(data: Variant, ids: Array, local_id: int) -> bool:
 	if not valid_shared(data): return false
 	if data.has("display_stats") and not valid_display_stats(data["display_stats"]): return false
 	if data.has("opening") and not data["opening"] is bool: return false
+	if data.has("shopkeeper_name") and (not data["shopkeeper_name"] is String or data["shopkeeper_name"].length() > 64): return false
 	for key: String in ["serial", "ticket", "round", "version"]:
 		if not integer(data.get(key), 1, 2147483647): return false
 	if data.get("phase") not in ["reward", "waiting", "rest"] or not data.get("ready") is bool or not data.get("can_advance") is bool: return false

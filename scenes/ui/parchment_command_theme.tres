@@ -1,0 +1,156 @@
+[gd_resource type="Theme" format=3 uid="uid://cb6opyi513ekc"]
+
+[sub_resource type="StyleBoxFlat" id="Disabled"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.86, 0.83, 0.73, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.59, 0.54, 0.42, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.77, 0.64, 0.35, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="Hover"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.99, 0.96, 0.86, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.31, 0.41, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="Pressed"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.9, 0.86, 0.74, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.31, 0.41, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="Paper"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.97, 0.93, 0.82, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.59, 0.54, 0.42, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="MossHover"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.36, 0.46, 0.29, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.23, 0.31, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="MossPressed"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.24, 0.33, 0.19, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.23, 0.31, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="Moss"]
+content_margin_left = 10.0
+content_margin_right = 10.0
+bg_color = Color(0.31, 0.41, 0.25, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.23, 0.31, 0.18, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.16, 0.19, 0.1, 0.25)
+shadow_size = 2
+shadow_offset = Vector2(0, 2)
+
+[resource]
+Button/colors/font_color = Color(0.16, 0.22, 0.17, 1)
+Button/colors/font_disabled_color = Color(0.39, 0.39, 0.34, 1)
+Button/colors/font_focus_color = Color(0.16, 0.22, 0.17, 1)
+Button/colors/font_hover_color = Color(0.16, 0.22, 0.17, 1)
+Button/colors/font_hover_pressed_color = Color(0.16, 0.22, 0.17, 1)
+Button/colors/font_pressed_color = Color(0.16, 0.22, 0.17, 1)
+Button/styles/disabled = SubResource("Disabled")
+Button/styles/focus = SubResource("Focus")
+Button/styles/hover = SubResource("Hover")
+Button/styles/hover_pressed = SubResource("Pressed")
+Button/styles/normal = SubResource("Paper")
+Button/styles/pressed = SubResource("Pressed")
+ParchmentPrimary/base_type = &"Button"
+ParchmentPrimary/colors/font_color = Color(0.99, 0.96, 0.87, 1)
+ParchmentPrimary/colors/font_disabled_color = Color(0.39, 0.39, 0.34, 1)
+ParchmentPrimary/colors/font_focus_color = Color(0.99, 0.96, 0.87, 1)
+ParchmentPrimary/colors/font_hover_color = Color(0.99, 0.96, 0.87, 1)
+ParchmentPrimary/colors/font_hover_pressed_color = Color(0.99, 0.96, 0.87, 1)
+ParchmentPrimary/colors/font_pressed_color = Color(0.99, 0.96, 0.87, 1)
+ParchmentPrimary/styles/disabled = SubResource("Disabled")
+ParchmentPrimary/styles/focus = SubResource("Focus")
+ParchmentPrimary/styles/hover = SubResource("MossHover")
+ParchmentPrimary/styles/hover_pressed = SubResource("MossPressed")
+ParchmentPrimary/styles/normal = SubResource("Moss")
+ParchmentPrimary/styles/pressed = SubResource("MossPressed")

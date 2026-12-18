@@ -41,7 +41,7 @@ func _refresh_static_info() -> void:
 	if status_icon != null and status_data.icon != null:
 		status_icon.texture = status_data.icon
 
-	var desc := status_data.desc.strip_edges()
+	var desc := KeywordTextFormatter.format_text_plain(status_data.desc.strip_edges())
 	if desc.is_empty():
 		tooltip_text = status_data.status_name
 	else:

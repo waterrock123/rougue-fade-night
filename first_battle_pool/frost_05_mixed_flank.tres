@@ -16,8 +16,8 @@ spawn_batch_size = 2
 [sub_resource type="Resource" id="Entry_0_1"]
 script = ExtResource("3_entry")
 enemy_scene = ExtResource("enemy_0")
-count = 2
-spawn_batch_size = 2
+count = 3
+spawn_batch_size = 3
 
 [sub_resource type="Resource" id="Wave_0"]
 resource_name = "夹击混编 · 第1波"
@@ -35,10 +35,14 @@ enemy_scene = ExtResource("enemy_0")
 count = 2
 spawn_batch_size = 2
 
+[sub_resource type="Resource" id="Entry_1_2"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("enemy_1")
+
 [sub_resource type="Resource" id="Wave_1"]
 resource_name = "夹击混编 · 第2波"
 script = ExtResource("2_wave")
-fixed_spawns = Array[ExtResource("3_entry")]([SubResource("Entry_1_0"), SubResource("Entry_1_1")])
+fixed_spawns = Array[ExtResource("3_entry")]([SubResource("Entry_1_0"), SubResource("Entry_1_1"), SubResource("Entry_1_2")])
 
 [resource]
 resource_name = "夹击混编"

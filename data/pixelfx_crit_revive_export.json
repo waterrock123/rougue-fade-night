@@ -1,0 +1,4 @@
+[
+ {"key":"critical_hit","id":"impacts/crit-hit","count":12,"end":0.9,"duration":0.35,"divisor":2,"fade":0.8},
+ {"key":"revive_wings","id":"holy/resurrection","count":32,"start":0.9,"end":4.8,"duration":1.2,"divisor":2,"fade":0.9}
+]

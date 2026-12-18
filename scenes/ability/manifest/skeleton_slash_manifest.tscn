@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bf47dlny011na"]
 
+[ext_resource type="Shader" path="res://shaders/skeleton_blade.gdshader" id="BladeShader"]
+
 [ext_resource type="Texture2D" uid="uid://bapt2lcul6oo1" path="res://assets/特效/Pixel Art Animations - Warrior (FREE)/VFX 1/sprite-sheet.png" id="2_2khw6"]
 [ext_resource type="AudioStream" uid="uid://cqxc2cx4bdue1" path="res://assets/Sound/Sword Impact Hit 3.wav" id="2_r83gm"]
 [ext_resource type="Script" uid="uid://csx5cflg0vbtm" path="res://scripts/ability/manifest/animated_hitbox_manifest.gd" id="2_script"]
@@ -11,8 +13,9 @@ script = ExtResource("4_7ieo2")
 audio_streams = Array[AudioStream]([ExtResource("2_r83gm"), ExtResource("3_tsjmr")])
 metadata/_custom_type_script = "uid://cfgrgm03strrd"
 
-[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_2khw6"]
-blend_mode = 2
+[sub_resource type="ShaderMaterial" id="CanvasItemMaterial_2khw6"]
+shader = ExtResource("BladeShader")
+intensity = 1.1
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_qpn3o"]
 atlas = ExtResource("2_2khw6")

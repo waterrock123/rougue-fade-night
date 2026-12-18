@@ -4,35 +4,21 @@ extends PanelContainer
 signal toggle_requested(entry: SkillEntry)
 signal drop_requested(entry: SkillEntry, should_equip: bool)
 
-@onready var icon_texture: TextureRect = %IconTexture
-@onready var state_label: Label = %StateLabel
-
 var skill_entry: SkillEntry
 var target_is_equipped: bool = false
 var locked: bool = false
+var accepts_drop: bool = true
 
 
 ## 设置技能图标、携带状态和当前槽位是否允许调整。
-func setup(new_entry: SkillEntry, is_equipped_slot: bool, is_locked: bool = false) -> void:
+func setup(new_entry: SkillEntry, is_equipped_slot: bool, is_locked: bool = false, number: int = 0, unavailable: bool = false, passive: bool = false) -> void:
 	skill_entry = new_entry
 	target_is_equipped = is_equipped_slot
-	locked = is_locked
-
-	if skill_entry == null or skill_entry.skill_data == null:
-		icon_texture.texture = null
-		state_label.text = "空位"
-		modulate = Color(1.0, 1.0, 1.0, 0.45)
-		tooltip_text = ""
-		return
-
-	icon_texture.texture = skill_entry.skill_data.icon
-	state_label.text = "已携带" if is_equipped_slot else "未携带"
-	if locked:
-		state_label.text = "固定"
-		modulate = Color(0.72, 0.78, 0.82, 1.0)
-	else:
-		modulate = Color.WHITE
-	tooltip_text = " "
+	locked = is_locked or unavailable or passive
+	accepts_drop = not unavailable and not passive
+	var occupied := skill_entry != null and skill_entry.skill_data != null
+	TravelerPackStyle.configure_loadout_tile(self, skill_entry.skill_data.icon if occupied else null, number, is_locked, unavailable)
+	tooltip_text = " " if occupied else ("技能槽尚未解锁" if unavailable else "")
 
 
 func _ready() -> void:
@@ -65,7 +51,7 @@ func _get_drag_data(_at_position: Vector2) -> Variant:
 
 
 func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
-	if not data is Dictionary:
+	if not accepts_drop or not data is Dictionary:
 		return false
 	var data_dict: Dictionary = data
 	return data_dict.get("type", "") == "skill_loadout" and data_dict.get("entry") is SkillEntry
@@ -82,7 +68,9 @@ func _drop_data(_at_position: Vector2, data: Variant) -> void:
 
 func _make_custom_tooltip(_for_text: String) -> Object:
 	if skill_entry == null or skill_entry.skill_data == null:
-		return null
+		var hint := Label.new()
+		hint.text = _for_text
+		return hint
 	var tooltip := FloatText.SKILL_TOOL_TIP_PANEL.instantiate() as SkillToolTipPanel
 	tooltip.set_skill(skill_entry)
 	return tooltip

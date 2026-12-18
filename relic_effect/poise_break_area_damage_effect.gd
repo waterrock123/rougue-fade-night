@@ -26,13 +26,14 @@ func apply_poise_break_effect(
 	_damage_data: DamageData,
 	_effect_key: String,
 	_is_levelup: bool
-) -> void:
+) -> bool:
 	var resolved_damage: float = _get_damage(owner)
 	if resolved_damage <= 0.0 or radius <= 0.0:
-		return
+		return false
 	if broken_enemy.get_tree() == null:
-		return
+		return false
 
+	var hit := false
 	for node: Node in broken_enemy.get_tree().get_nodes_in_group("enemy"):
 		if not (node is Entity):
 			continue
@@ -57,6 +58,8 @@ func apply_poise_break_effect(
 			poise_damage
 		)
 		target.call_deferred("apply_damage", area_damage)
+		hit = true
+	return hit
 
 
 func _get_damage(owner: Entity) -> float:

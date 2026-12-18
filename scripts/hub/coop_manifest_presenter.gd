@@ -87,6 +87,13 @@ func _process(delta: float) -> void:
 			if profile.get("is_rotate", false): node.rotation += row["elapsed"] * profile.get("rotate_speed", 0.0)
 			if row["kind"] == 7: node.rotation += float(id % 32) * 0.73
 		_sample_animation(node, profile, row)
+		if row["kind"] == 2:
+			var lance: AnimatedSprite2D = node.get_node_or_null("PixelfxIceLance") as AnimatedSprite2D
+			var original: AnimatedSprite2D = node.get_node("AnimatedSprite2D") as AnimatedSprite2D
+			if lance != null:
+				lance.visible = row["phase"] == "fly" and PixelfxLibrary.enabled("ice_lance")
+				original.self_modulate.a = 0.0 if lance.visible else 1.0
+				CoopManifestVisual.sample(lance, fmod(float(row["elapsed"]), 0.8) / 0.8)
 
 
 func _sample_landing(node: Node2D, row: Dictionary, profile: Dictionary) -> void:
@@ -99,8 +106,11 @@ func _sample_landing(node: Node2D, row: Dictionary, profile: Dictionary) -> void
 	area.visible = not flying
 	warning.duration = maxf(profile.get("flight_time" if flying else "area_duration", 1.0), 0.01)
 	warning.elapsed = row["elapsed"]
-	warning.color = Color(1.0, 0.12, 0.05, 0.22) if flying else Color(0.65, 0.8, 0.3, 0.12)
-	warning.modulate.a = 1.0 if flying else clampf((warning.duration - warning.elapsed) / 0.8, 0.0, 1.0)
+	warning.color = Color(1.0, 0.21, 0.07, 0.25) if flying else LandingStatusAreaManifest.HAZARD_FILL
+	warning.outline_color = LandingStatusAreaManifest.HAZARD_OUTLINE
+	warning.outline_width = 0.7 if flying else 1.5
+	warning.modulate.a = 1.0 if flying else clampf((warning.duration - warning.elapsed) / 0.24, 0.0, 1.0)
+	if not flying: node.global_position = row["target"]
 	warning.queue_redraw()
 	pivot.position.y = -sin(clampf(warning.elapsed / warning.duration, 0.0, 1.0) * PI) * profile.get("arc_height", 0.0)
 	area.modulate.a = warning.modulate.a

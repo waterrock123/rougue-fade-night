@@ -1,0 +1,5 @@
+[
+ {"key":"divine_shield","id":"holy/divine-shield","count":32,"end":2.4,"duration":2.4,"divisor":2,"fade":1.0,"loop":true,"animation":"active"},
+ {"key":"ice_lance","id":"ice/ice-lance","count":16,"end":0.8,"duration":0.8,"divisor":2,"fade":1.0,"loop":true},
+ {"key":"spell_charge","id":"arcane/spell-charge","count":32,"end":1.6,"duration":1.6,"divisor":2,"fade":1.0,"loop":true,"animation":"active"}
+]

@@ -7,6 +7,7 @@
 
 [resource]
 script = ExtResource("1_dltl2")
+damage = 2.0
 orbit_radius = 56.0
 orbit_speed = 2.15
 id = &"fly_sword"

@@ -6,14 +6,12 @@
 [ext_resource type="Resource" uid="uid://ba8bqffo5j43c" path="res://relic_tags/诅咒tag.tres" id="4_fh28j"]
 [ext_resource type="Resource" uid="uid://be4tc32a2kaqa" path="res://relic_tags/凶器tag.tres" id="5_7qkmo"]
 [ext_resource type="Resource" uid="uid://c550wl6lihytk" path="res://relic_tags/佳肴tag.tres" id="6_7qkmo"]
-
-[ext_resource type="Script" path="res://relic_effect/add_status_effect.gd" id="7_status"]
-[ext_resource type="Resource" path="res://status/armor.tres" id="8_armor"]
-[ext_resource type="Resource" path="res://status/cursed_mooncake_poison.tres" id="9_poison"]
-[ext_resource type="Script" path="res://relic_effect/use_health_loss_effect.gd" id="10_loss"]
-[ext_resource type="Script" path="res://relic_effect/periodic_self_damage_by_stat_effect.gd" id="11_periodic"]
-
-[ext_resource type="Texture2D" path="res://assets/ai art/装备icon/completion_20261012/139_cursed_mooncake.png" id="Icon_completion_20261012"]
+[ext_resource type="Script" uid="uid://ckyvmmqeo6o6e" path="res://relic_effect/add_status_effect.gd" id="7_status"]
+[ext_resource type="Resource" uid="uid://c43k3mp74tpqd" path="res://status/armor.tres" id="8_armor"]
+[ext_resource type="Resource" uid="uid://gtce3fhdr0m8" path="res://status/cursed_mooncake_poison.tres" id="9_poison"]
+[ext_resource type="Script" uid="uid://cb3n6cin88lvr" path="res://relic_effect/use_health_loss_effect.gd" id="10_loss"]
+[ext_resource type="Script" uid="uid://wg6y0dh7quxl" path="res://relic_effect/periodic_self_damage_by_stat_effect.gd" id="11_periodic"]
+[ext_resource type="Texture2D" uid="uid://ci5qthyjbbh42" path="res://assets/ai art/装备icon/completion_20261012/139_cursed_mooncake.png" id="Icon_completion_20261012"]
 
 [sub_resource type="Resource" id="Resource_armor"]
 script = ExtResource("7_status")
@@ -26,7 +24,6 @@ status_data = ExtResource("9_poison")
 
 [sub_resource type="Resource" id="Resource_loss"]
 script = ExtResource("10_loss")
-health_loss = 5.0
 
 [sub_resource type="Resource" id="Resource_periodic"]
 script = ExtResource("11_periodic")
@@ -41,7 +38,7 @@ icon = ExtResource("Icon_completion_20261012")
 tooltip = "{armor}+3，技能（含基础攻击）命中时附加本次实际伤害30%的毒属性基础伤害，使用后流失5点生命值
 升级：装备后会每5秒受到一次1点伤害的攻击"
 desc = "该死的月饼，又硬又难吃，还会让人肚子疼，我恨透这款月饼了"
-price = 2
+price = 4
 level = 6
 tags = Array[ExtResource("3_fh28j")]([ExtResource("4_fh28j"), ExtResource("5_7qkmo"), ExtResource("6_7qkmo")])
 id = "139"

@@ -1,0 +1,5 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_preview.gd" id="1"]
+[node name="GuardIceChargePreview" type="Node2D"]
+script = ExtResource("1")
+guard_ice_charge = true

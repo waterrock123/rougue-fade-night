@@ -1,4 +1,11 @@
 extends Node
+
+const AUDIO_SETTINGS_PATH := "user://audio_settings.cfg"
+const VOLUME_BUSES: Array[StringName] = [&"music", &"sfx"]
+
+var volume_levels: Dictionary = {}
+var default_bus_volumes: Dictionary = {}
+var save_timer: Timer
 #音频控制器
 #音频流缓冲区
 var buffer_size = 5
@@ -25,11 +32,62 @@ var ui_sounds: Dictionary = {
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	_load_volume_settings()
+	save_timer = Timer.new()
+	save_timer.one_shot = true
+	save_timer.wait_time = 0.25
+	save_timer.timeout.connect(save_volume_settings)
+	add_child(save_timer)
 	_setup_audio_players()
 	# 背景音乐不应随角色坐标衰减；空间定位只用于技能音效。
 	bg_music_player = AudioStreamPlayer.new()
 	bg_music_player.name = "BGMusicPlayer"
 	add_child(bg_music_player)
+
+
+func get_volume_percent(bus: StringName) -> int:
+	return int(volume_levels.get(bus, 100))
+
+
+func set_volume_percent(bus: StringName, percent: int) -> void:
+	if not VOLUME_BUSES.has(bus):
+		return
+	percent = clampi(percent, 0, 100)
+	if get_volume_percent(bus) == percent:
+		return
+	volume_levels[bus] = percent
+	_apply_bus_volume(bus)
+	save_timer.start()
+
+
+func _load_volume_settings() -> void:
+	var config := ConfigFile.new()
+	config.load(AUDIO_SETTINGS_PATH)
+	for bus: StringName in VOLUME_BUSES:
+		var index := AudioServer.get_bus_index(bus)
+		if index < 0:
+			continue
+		default_bus_volumes[bus] = AudioServer.get_bus_volume_db(index)
+		volume_levels[bus] = clampi(int(config.get_value("volume", String(bus), 100)), 0, 100)
+		_apply_bus_volume(bus)
+
+
+func _apply_bus_volume(bus: StringName) -> void:
+	var index := AudioServer.get_bus_index(bus)
+	if index < 0:
+		return
+	var percent: int = get_volume_percent(bus)
+	AudioServer.set_bus_mute(index, percent == 0)
+	if percent > 0:
+		AudioServer.set_bus_volume_db(index, float(default_bus_volumes.get(bus, 0.0)) + linear_to_db(percent / 100.0))
+
+
+func save_volume_settings() -> void:
+	var config := ConfigFile.new()
+	for bus: StringName in VOLUME_BUSES:
+		config.set_value("volume", String(bus), get_volume_percent(bus))
+	if config.save(AUDIO_SETTINGS_PATH) != OK:
+		push_warning("Could not save audio settings.")
 	
 func _setup_audio_players():
 	for i in range(buffer_size):
@@ -82,7 +140,7 @@ func play(clip_config: AudiioConfig,global_pos = Vector2.INF):
 	audio_player.volume_db = clip_config.volume_db
 	audio_player.max_distance = clip_config.max_distance
 	audio_player.stream = clip_config.audio_streams[random_idx]
-	audio_player.bus = clip_config.bus
+	audio_player.bus = &"sfx" if clip_config.bus == &"Master" else clip_config.bus
 	audio_player.play()
 	
 	return audio_player 

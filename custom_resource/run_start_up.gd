@@ -1,15 +1,16 @@
 class_name RunStartup
 extends Resource
 
-enum Type { NEW_RUN, CONTINUED_RUN }
+enum Type { NEW_RUN, CONTINUED_RUN, BOSS_REWARD_TEST, CONTINUED_BOSS_REWARD_TEST }
 
 @export var type: Type = Type.NEW_RUN
 @export var picked_character: Character
+var boss_reward_test_key: String = ""
 
 
 # 判断这份启动数据是否足以开始一局新游戏。
 func can_start_new_run() -> bool:
-	return type == Type.NEW_RUN and picked_character != null
+	return (type == Type.NEW_RUN or type == Type.BOSS_REWARD_TEST) and picked_character != null
 
 
 # 根据角色资源创建这一局要使用的玩家构筑数据。

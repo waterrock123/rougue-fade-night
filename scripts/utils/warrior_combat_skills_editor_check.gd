@@ -129,7 +129,7 @@ func _check_guard_directions() -> void:
 
 func _receive_fixture() -> Node2D:
 	var body: String = _functions("res://scripts/entity/entity.gd", ["apply_damage", "_subtract_health_damage", "_notify_damage_applied"])
-	body = "var health_loss_blocked: bool = false\n" + body.replace("DamageData", "Resource")
+	body = "var health_loss_blocked: bool = false\nfunc _try_prevent_lethal_hit() -> bool:\n\treturn false\n" + body.replace("DamageData", "Resource")
 	body = body.replace("if EventBus.combat_damage_resolved.has_connections():", "if false:")
 	var header: String = "@tool\nextends Node2D\nsignal damage_receive_prepared(data: Resource)\nsignal damage_taken(data: Resource)\nsignal damage_dealt(data: Resource)\nsignal damage_evaded(data: Resource)\nvar current_health: float = 100.0\nvar is_dead: bool = false\nvar stats_controller: Node\nvar invulnerable: bool = false\nfunc _normalize_damage_event(data: Resource) -> Resource:\n\treturn data\nfunc is_invulnerable() -> bool:\n\treturn invulnerable\nfunc _show_damage_taken_effect() -> void:\n\tpass\nfunc show_damage_popup(_data: Resource) -> void:\n\tpass\nfunc _handle_damage_callback(_data: Resource) -> void:\n\tpass\nfunc _die() -> void:\n\tis_dead = true\n"
 	var script: GDScript = _fixture(header + body)

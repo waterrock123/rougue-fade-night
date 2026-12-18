@@ -84,7 +84,41 @@ func _process(delta: float) -> void:
 	_handle_animation() 
 	
 
+var _combat_presses: Dictionary = {}
+
+
+## Only a press not consumed by the GUI may start a cast or arm auto-fire.
+func _unhandled_input(event: InputEvent) -> void:
+	if not (event is InputEventKey or event is InputEventMouseButton or event is InputEventJoypadButton or event is InputEventAction):
+		return
+	if not event.is_pressed() or event.is_echo() or is_dead:
+		return
+	if _editing_text() or (event is InputEventMouseButton and _pointer_over_ui()):
+		return
+	var slot := 1
+	while InputMap.has_action("ability_%d" % slot):
+		var action := StringName("ability_%d" % slot)
+		if event.is_action_pressed(action):
+			_combat_presses[action] = event is InputEventMouseButton
+		slot += 1
+
+
+func _editing_text() -> bool:
+	var focus := get_viewport().gui_get_focus_owner()
+	return focus is LineEdit or focus is TextEdit
+
+
+func _pointer_over_ui() -> bool:
+	var hovered := get_viewport().gui_get_hovered_control()
+	return hovered != null and not (hovered is SubViewportContainer)
+
+
 func _handle_ability_input() -> void:
+	if _editing_text() or not get_window().has_focus():
+		_combat_presses.clear()
+		if is_instance_valid(ability_controller.previewing_ability):
+			ability_controller.cancel_ability_preview()
+		return
 	# ability_1 永远对应技能槽 1，ability_2 对应技能槽 2，以此类推。
 	# 一个 action 可以绑定多个按键，例如 ability_1 同时绑定鼠标左键和键盘 1。
 	var action_number := 1
@@ -98,6 +132,19 @@ func _handle_ability_input() -> void:
 		action_number += 1
 
 func _handle_ability_action(action_name: StringName, ability_index: int) -> void:
+	if not _combat_presses.has(action_name):
+		return
+	var over_ui: bool = _combat_presses[action_name] and _pointer_over_ui()
+	var released := Input.is_action_just_released(action_name) or not Input.is_action_pressed(action_name)
+	if released:
+		_combat_presses.erase(action_name)
+	if over_ui or (released and not Input.is_action_just_released(action_name)):
+		if released and ability_index < ability_controller.abilities.size():
+			var preview := ability_controller.previewing_ability
+			if is_instance_valid(preview) and preview == ability_controller.abilities[ability_index]:
+				ability_controller.cancel_ability_preview()
+				FloatText.show_action_tip("已取消施法", "skill:cancelled")
+		return
 	if Input.is_action_just_pressed(action_name):
 		ability_controller.begin_ability_preview_by_idx(ability_index)
 	# 第一个技能槽固定为基础攻击。按住时会持续尝试释放，实际频率仍由技能冷却控制。

@@ -10,10 +10,12 @@
 [ext_resource type="Resource" path="res://first_battle_pool/frost_column_05_pool.tres" id="8_column_05"]
 [ext_resource type="Resource" path="res://first_battle_pool/frost_column_06_pool.tres" id="9_column_06"]
 [ext_resource type="Resource" path="res://first_battle_pool/frost_column_07_pool.tres" id="10_column_07"]
+[ext_resource type="Texture2D" path="res://assets/ai art/frost_route_background.png" id="11_route_background"]
 
 [resource]
 script = ExtResource("1_config")
 display_name = "冰原 · 霜境"
+route_background = ExtResource("11_route_background")
 column_count = 7
 battle_pool = ExtResource("2_frost_pool")
 column_battle_pools = Array[ExtResource("3_pool_script")]([ExtResource("4_column_01"), ExtResource("5_column_02"), ExtResource("6_column_03"), ExtResource("7_column_04"), ExtResource("8_column_05"), ExtResource("9_column_06"), ExtResource("10_column_07")])

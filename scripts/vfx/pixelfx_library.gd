@@ -45,7 +45,9 @@ static func is_gun_projectile(tags: Array) -> bool:
 static func damage_effect(data: Resource) -> String:
 	if data == null or bool(data.get("is_miss")) or float(data.get("final_damage")) <= 0.0: return ""
 	var damage_tags: Array = data.get("tags")
+	if damage_tags.has("paralysis") and damage_tags.has("status"): return "paralysis_strike"
 	if damage_tags.has("status") or damage_tags.has("periodic"): return ""
+	if bool(data.get("is_crit")) and enabled("critical_hit"): return "critical_hit"
 	var skill: String = str(data.get("source_ability_id"))
 	if skill == "114": return "zap_hit"
 	if skill in ["108", "121", "122", "124"]: return "bullet_impact"

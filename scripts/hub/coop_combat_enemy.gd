@@ -2,6 +2,7 @@
 class_name CoopCombatEnemy
 extends CharacterBody2D
 
+const TREE_VISUAL_SCALE: float = 0.70
 var net_id: int
 var sprite: AnimatedSprite2D
 var label: Label
@@ -19,6 +20,7 @@ var navigation_half_extents: Vector2 = Vector2(6, 6)
 var navigation_offset: Vector2 = Vector2.ZERO
 var committed_animation: StringName = &""
 var defeated: bool = false
+var boss_visual := false
 var defeat_finished: bool = false
 var retreat_distance: float = 0.0
 var stop_distance: float = 18.0
@@ -43,6 +45,7 @@ func configure(id: int, frames: SpriteFrames) -> void:
 	collider.shape = shape
 	add_child(collider)
 	sprite = AnimatedSprite2D.new()
+	sprite.name = "AnimatedSprite2D"
 	sprite.sprite_frames = frames
 	sprite.scale = Vector2(0.6, 0.6)
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -58,6 +61,7 @@ func configure(id: int, frames: SpriteFrames) -> void:
 
 ## 原碰撞形状与美术只读复用；身体仍是联机壳，不引入原Enemy的全局组、掉落和奖励逻辑。
 func apply_original_config(original: Node2D) -> void:
+	boss_visual = original.is_in_group("boss")
 	if original.has_method("get_combat_ability_scenes"):
 		combat_facing_enabled = true
 		retreat_distance = maxf(float(original.get("retreat_distance")), 0.0)
@@ -65,6 +69,9 @@ func apply_original_config(original: Node2D) -> void:
 	var visual: AnimatedSprite2D = original.get_node("AnimatedSprite2D") as AnimatedSprite2D
 	sprite.scale = visual.scale * original.scale
 	sprite.position = visual.position * original.scale
+	if original is AnchoredEncounterBoss:
+		sprite.scale *= TREE_VISUAL_SCALE
+		sprite.position *= TREE_VISUAL_SCALE
 	faces_left_by_default = bool(original.get("sprite_faces_left_by_default")) if "sprite_faces_left_by_default" in original else false
 	var source: CollisionShape2D = original.get_node_or_null("BodyCollisionShape2D") as CollisionShape2D
 	if source == null or source.shape == null: return
@@ -91,6 +98,19 @@ func display(value: float, anim: StringName) -> void:
 	show()
 
 
+func show_bounty_marker() -> void:
+	if has_node("BountyMarker"): return
+	var marker: Label = Label.new()
+	marker.name = "BountyMarker"
+	marker.text = "悬赏"
+	marker.position = Vector2(-19, -50)
+	marker.add_theme_font_size_override("font_size", 13)
+	marker.add_theme_color_override("font_color", Color(1.0, 0.78, 0.3))
+	marker.add_theme_constant_override("outline_size", 4)
+	marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(marker)
+
+
 ## 出招一旦开始，动画优先级保留至播完；脱离距离不是取消条件。
 func play_committed_attack(anim: StringName) -> void:
 	if defeated or not _can_play(anim): return
@@ -113,6 +133,8 @@ func _can_play(anim: StringName) -> bool:
 
 func _begin_defeat() -> void:
 	defeated = true
+	if boss_visual or has_node("BountyMarker"):
+		preload("res://scripts/vfx/combat_burst.gd").play(self, true, boss_visual)
 	show_guard(false)
 	committed_animation = &""
 	velocity = Vector2.ZERO

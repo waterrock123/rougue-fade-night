@@ -22,6 +22,22 @@ spawn_batch_size = 2
 resource_name = "掩体交锋 · 第1波"
 script = ExtResource("2_wave")
 fixed_spawns = Array[ExtResource("3_entry")]([SubResource("Entry_0_0"), SubResource("Entry_0_1")])
+next_wave_delay = 2.0
+
+[sub_resource type="Resource" id="Entry_1_0"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("enemy_1")
+count = 3
+spawn_batch_size = 3
+
+[sub_resource type="Resource" id="Entry_1_1"]
+script = ExtResource("3_entry")
+enemy_scene = ExtResource("enemy_0")
+
+[sub_resource type="Resource" id="Wave_1"]
+resource_name = "掩体交锋 · 第2波"
+script = ExtResource("2_wave")
+fixed_spawns = Array[ExtResource("3_entry")]([SubResource("Entry_1_0"), SubResource("Entry_1_1")])
 
 [resource]
 resource_name = "掩体交锋"
@@ -29,4 +45,4 @@ script = ExtResource("1_battle")
 battle_tier = 1
 weight = 1.0
 battle_map_template_path = "res://scenes/battlemap/templates/frost_cover_01.tscn"
-waves = Array[ExtResource("2_wave")]([SubResource("Wave_0")])
+waves = Array[ExtResource("2_wave")]([SubResource("Wave_0"), SubResource("Wave_1")])

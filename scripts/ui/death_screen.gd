@@ -17,6 +17,15 @@ func _ready() -> void:
 		home_button.pressed.connect(_on_home_button_pressed)
 
 
+func show_report(stats: RunStats, recovered: Array[Relic], effects: Array[Dictionary]) -> void:
+	$CenterContainer.hide()
+	var report := preload("res://scripts/ui/adventure_report.gd").new()
+	add_child(report)
+	report.setup(stats, false, recovered, effects, salvage_label.text)
+	report.home_requested.connect(_on_home_button_pressed)
+	report.restart_requested.connect(_on_restart_button_pressed)
+
+
 func show_recovered_relic(relic: Relic, warehouse_unlocked: bool, warehouse_full: bool = false) -> void:
 	var relics: Array[Relic] = []
 	if relic != null:

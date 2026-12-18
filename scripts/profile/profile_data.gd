@@ -1,6 +1,8 @@
 class_name ProfileData
 extends Resource
 
+const MODIFIER_ID_ALIASES := {&"antique_departure_grant": &"xiaole_mark"}
+
 ## 玩家局外档案：只保存跨局长期进度，绝不混入当前 RunStats。
 var completed_event_ids: Array[StringName] = []
 var event_completion_counts: Dictionary = {}
@@ -74,8 +76,9 @@ func load_from_dictionary(data: Dictionary) -> void:
 	npc_service_state = (raw_services as Dictionary).duplicate(true) if raw_services is Dictionary else {}
 	completed_event_ids = _to_string_name_array(data.get("completed_event_ids", []))
 	unlocked_content_ids = _to_string_name_array(data.get("unlocked_content_ids", []))
-	unlocked_modifier_ids = _to_string_name_array(data.get("unlocked_modifier_ids", []))
-	equipped_token_modifier_ids = _to_string_name_array(data.get("equipped_token_modifier_ids", []))
+	# Resolve legacy token IDs before deduplication so both names count as one reward.
+	unlocked_modifier_ids = _to_string_name_array(data.get("unlocked_modifier_ids", []), MODIFIER_ID_ALIASES)
+	equipped_token_modifier_ids = _to_string_name_array(data.get("equipped_token_modifier_ids", []), MODIFIER_ID_ALIASES)
 	relic_warehouse_entries = _to_dictionary_array(data.get("relic_warehouse_entries", []))
 	# 旧存档没有 locked 字段时默认未锁定，保持向后兼容。
 	for index: int in range(relic_warehouse_entries.size()):
@@ -122,11 +125,12 @@ func _to_dictionary_array(values: Variant) -> Array[Dictionary]:
 	return result
 
 
-func _to_string_name_array(values: Variant) -> Array[StringName]:
+func _to_string_name_array(values: Variant, aliases: Dictionary = {}) -> Array[StringName]:
 	var result: Array[StringName] = []
 	if values is Array:
 		for value: Variant in values:
 			var id: StringName = StringName(str(value))
+			id = aliases.get(id, id)
 			if id != &"" and not result.has(id):
 				result.append(id)
 	return result

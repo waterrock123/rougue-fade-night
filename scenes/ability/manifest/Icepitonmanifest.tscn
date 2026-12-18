@@ -1,5 +1,8 @@
 [gd_scene format=3 uid="uid://dhdokw7plwdkw"]
 
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_ice_lance_visual.gd" id="LanceScript"]
+[ext_resource type="SpriteFrames" path="res://sprite_frames/pixelfx_ice_lance.tres" id="LanceFrames"]
+
 [ext_resource type="Script" uid="uid://haxj03uhi7y7" path="res://scripts/ability/manifest/animated_projectile_manifest.gd" id="1_bjfit"]
 [ext_resource type="Texture2D" uid="uid://b2fbbdpakshj" path="res://assets/Ice Effect 01/Ice Effect 01/Ice VFX 1/Ice VFX 1 Hit.png" id="2_smrcy"]
 [ext_resource type="Texture2D" uid="uid://qs8ix0meb1fa" path="res://assets/Ice Effect 01/Ice Effect 01/Ice VFX 1/IceVFX 1 Repeatable.png" id="3_4mfv8"]
@@ -195,3 +198,10 @@ frame_progress = 1.0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=147456712]
 position = Vector2(-0.5, 0)
 shape = SubResource("RectangleShape2D_icepiton")
+
+[node name="PixelfxIceLance" type="AnimatedSprite2D" parent="."]
+texture_filter = 1
+script = ExtResource("LanceScript")
+sprite_frames = ExtResource("LanceFrames")
+centered = false
+position = Vector2(-63, -16)

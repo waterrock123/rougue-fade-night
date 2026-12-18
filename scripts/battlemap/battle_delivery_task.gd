@@ -6,6 +6,8 @@ extends Node
 signal stage_changed(stage: int)
 enum Stage { WAITING, CARRYING, COMPLETED, CANCELLED }
 
+const DIRECTIONS := ["东", "东南", "南", "西南", "西", "西北", "北", "东北"]
+
 var configuration: BattleDeliveryEffect
 var context: RelicContext
 var equipped: bool = true
@@ -16,8 +18,8 @@ var destination: DeliveryMarker
 var chosen: WeightedRelicEffectOption
 var scene: PlayScene
 var target_position: Vector2
-var hint: Label
-var tracking_hint: Label
+var marker_hint: ScreenSpaceWorldHint
+var tracking_hint: ScreenSpaceWorldHint
 var effect_active: bool = false
 var retry_timer: float = 0.0
 
@@ -64,7 +66,9 @@ func start() -> void:
 	if cargo == null:
 		return
 	started = true
-	_create_tracking_hint()
+	tracking_hint = _create_hint(context.owner as Node2D, "", Vector2(42.0, -32.0), true)
+	marker_hint = _create_hint(cargo, "配送货物 · %s" % chosen.option_name, Vector2(18.0, -36.0))
+	_update_hint()
 	_message("配送货物已出现，请前往取货。")
 
 
@@ -126,6 +130,10 @@ func collect_cargo() -> void:
 		cancel()
 		return
 	stage = Stage.CARRYING
+	if is_instance_valid(marker_hint):
+		marker_hint.queue_free()
+	marker_hint = _create_hint(destination, "配送目标", Vector2(24.0, -46.0))
+	_update_hint()
 	effect_active = true
 	_apply_effects(true)
 	stage_changed.emit(stage)
@@ -184,7 +192,7 @@ func _clear_objects_and_effects() -> void:
 	if effect_active:
 		effect_active = false
 		_apply_effects(false)
-	for object: Node in [cargo, destination, tracking_hint]:
+	for object: Node in [cargo, destination, marker_hint, tracking_hint]:
 		if is_instance_valid(object) and not object.is_queued_for_deletion():
 			object.queue_free()
 
@@ -195,31 +203,26 @@ func _exit_tree() -> void:
 
 func _update_hint() -> void:
 	var marker: DeliveryMarker = cargo if stage == Stage.WAITING else destination
-	if not is_instance_valid(marker) or not is_instance_valid(context.owner):
-		return
-	hint = marker.get_node_or_null("Hint") as Label
-	if hint == null:
+	if not is_instance_valid(tracking_hint) or not is_instance_valid(marker) or not is_instance_valid(context.owner):
 		return
 	var offset: Vector2 = marker.global_position - (context.owner as Entity).global_position
-	var directions: Array[String] = ["东", "东南", "南", "西南", "西", "西北", "北", "东北"]
 	var direction_index: int = posmod(roundi(offset.angle() / (PI / 4.0)), 8)
-	# 提示随玩家移动更新，关卡消息只在状态切换时添加，避免刷屏。
-	hint.text = "%s：%s方 %d" % ["取货" if stage == Stage.WAITING else "送达", directions[direction_index], roundi(offset.length())]
-	if is_instance_valid(tracking_hint):
-		tracking_hint.text = hint.text
+	var hint_text: String = "%s：%s方 · %d" % ["取货" if stage == Stage.WAITING else "送达", DIRECTIONS[direction_index], roundi(offset.length())]
+	if tracking_hint.text != hint_text:
+		tracking_hint.text = hint_text
 
 
-func _create_tracking_hint() -> void:
-	# 简单文字导航不依赖货物是否在视野内，也不虚构货物美术。
-	tracking_hint = Label.new()
-	tracking_hint.position = Vector2(-85.0, -65.0)
-	tracking_hint.size = Vector2(170.0, 20.0)
-	tracking_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	tracking_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tracking_hint.add_theme_font_size_override("font_size", 12)
-	tracking_hint.add_theme_constant_override("outline_size", 3)
-	tracking_hint.add_theme_color_override("font_outline_color", Color.BLACK)
-	add_child(tracking_hint)
+func _create_hint(target: Node2D, message: String, offset: Vector2, always_visible: bool = false) -> ScreenSpaceWorldHint:
+	var hud: Control = scene.get_node_or_null("CanvasLayer/UI") as Control
+	if hud == null:
+		return null
+	var label := ScreenSpaceWorldHint.new()
+	label.target = target
+	label.text = message
+	label.screen_offset = offset
+	label.clamp_to_viewport = always_visible
+	hud.add_child(label)
+	return label
 
 
 func _message(text: String) -> void:

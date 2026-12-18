@@ -79,6 +79,7 @@ func refresh(data: Dictionary) -> void:
 
 
 func _build_map(data: Dictionary) -> void:
+	map_view.apply_route_background(CoopCampaignRules.floor_config(int(data.get("floor_index", 0))) as RunFloorConfig)
 	var floors: Array[Array] = []
 	for row: Dictionary in data["nodes"]:
 		while floors.size() <= int(row["row"]): floors.append([])
@@ -97,6 +98,17 @@ func _build_map(data: Dictionary) -> void:
 	map_view.show_map()
 	map_view.condition_ui_layer.hide()
 	for icon: MapRoom in map_view.rooms.get_children():
+		if icon.room.type == Room.Type.TREASURE:
+			var title: Label = Label.new()
+			title.position = Vector2(-80, -55)
+			title.size.x = 160.0
+			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			title.text = "公共宝库"
+			title.add_theme_font_size_override("font_size", 24)
+			title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.48))
+			title.add_theme_constant_override("outline_size", 6)
+			title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			icon.add_child(title)
 		var label: Label = Label.new()
 		label.name = "Votes"
 		label.position = Vector2(-75, 45)

@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/frost_map_palette.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/shadow_tint = Color(0.23, 0.27, 0.4, 1)
+shader_parameter/mid_tint = Color(0.48, 0.47, 0.64, 1)
+shader_parameter/light_tint = Color(0.86, 0.91, 0.96, 1)
+shader_parameter/levels = Vector2(0.26, 0.75)
+shader_parameter/preserve_warm = 0.00

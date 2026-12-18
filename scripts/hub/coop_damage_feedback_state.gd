@@ -34,7 +34,7 @@ static func valid(data: Variant, players: Array, enemies: Array) -> bool:
 	for row: Variant in data:
 		if not row is Dictionary or row.size() not in [8, 10]: return false
 		if row.size() == 10:
-			if row.get("kind") != "damage" or row.get("impact") not in ["bullet_impact", "zap_hit"]: return false
+			if row.get("kind") != "damage" or row.get("impact") not in ["bullet_impact", "zap_hit", "paralysis_strike", "critical_hit"]: return false
 			if not row.get("facing") is int or row["facing"] not in [-1, 1] or row.get("text") == "miss": return false
 		elif row.has("impact") or row.has("facing"): return false
 		if not row.get("id") is int or row["id"] <= previous or row["id"] > 2147483647: return false

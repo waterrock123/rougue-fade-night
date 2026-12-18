@@ -413,8 +413,11 @@ func _handle_damage_callback(damage_data: DamageData) -> void:
 
 
 func _die() -> void:
+	var highlight := not is_dead and (is_bounty_elite or is_in_group("boss"))
 	var should_grant_bounty: bool = is_bounty_elite and bounty_gold > 0 and _is_player_side_source(last_damage_source)
 	super._die()
+	if highlight and is_dead:
+		preload("res://scripts/vfx/combat_burst.gd").play(self, true, is_in_group("boss"))
 	if should_grant_bounty:
 		EventBus.bounty_enemy_killed.emit(self, last_damage_source, bounty_gold)
 

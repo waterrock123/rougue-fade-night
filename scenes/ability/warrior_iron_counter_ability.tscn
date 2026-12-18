@@ -1,7 +1,7 @@
 [gd_scene format=3]
 [ext_resource type="Script" path="res://scripts/ability/core/ability.gd" id="Ability"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_turn_to_mouse.gd" id="Aim"]
-[ext_resource type="Script" path="res://scripts/ability/component/ability_directional_guard.gd" id="Guard"]
+[ext_resource type="Script" path="res://scripts/ability/component/pixelfx_directional_guard.gd" id="Guard"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_get_combat_targets.gd" id="Query"]
 [ext_resource type="Script" path="res://scripts/ability/component/ability_deal_damage.gd" id="Damage"]
 [ext_resource type="Script" path="res://scripts/stats/damage_scaling_rule.gd" id="Rule"]

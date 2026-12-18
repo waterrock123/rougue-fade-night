@@ -1,0 +1,13 @@
+[gd_scene format=3]
+[ext_resource type="Script" path="res://scripts/vfx/pixelfx_status_visual.gd" id="1"]
+[ext_resource type="SpriteFrames" path="res://sprite_frames/pixelfx_bleeding.tres" id="2"]
+[node name="PixelfxBleeding" type="Node2D"]
+script = ExtResource("1")
+effect_key = "bleeding"
+z_index = 2
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+sprite_frames = ExtResource("2")
+animation = &"active"
+texture_filter = 1
+centered = false
+position = Vector2(-15, -23)

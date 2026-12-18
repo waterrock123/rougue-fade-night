@@ -6,6 +6,11 @@ extends RefCounted
 static func refresh(panel: Control, data: Dictionary) -> void:
 	var values: Dictionary = data.get("display_stats", {})
 	_fill_attributes(panel, values)
+	var vitals := panel.get_node("Panel/MarginContainer/VBoxContainer/PackVitals") as Control
+	if vitals.visible:
+		TravelerPackStyle.update_meter(vitals.get_node("Life") as ProgressBar, "生命", float(data.get("health", 0.0)), float(data.get("max_health", 0.0)))
+		TravelerPackStyle.update_meter(vitals.get_node("Energy") as ProgressBar, "能量", float(data.get("energy", 0.0)), float(data.get("max_energy", 0.0)))
+		return
 	var bar: TextureProgressBar = panel.get_node("Panel/MarginContainer/VBoxContainer/PlayerHealthBar")
 	var maximum: float = float(data.get("max_health", 0.0))
 	var health: float = float(data.get("health", 0.0))
@@ -32,25 +37,14 @@ static func _fill_attributes(node: Node, values: Dictionary) -> void:
 
 
 static func skill_grid(grid: GridContainer, sources: Array) -> void:
-	for child: Node in grid.get_children():
-		grid.remove_child(child)
-		child.queue_free()
-	grid.columns = 3 if sources.size() > 4 else 2
-	for index: int in range(maxi(sources.size(), 4)):
-		var icon: Control = CoopSceneVisual.create_with_script("res://scenes/ui/spell_ui.tscn", load("res://scripts/level_up/spell_ui.gd"))
-		icon.mouse_filter = Control.MOUSE_FILTER_STOP
-		if sources.size() > 4:
-			icon.custom_minimum_size = Vector2(140, 140)
-			for child: Control in icon.get_children():
-				child.custom_minimum_size = Vector2.ZERO
-				child.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-				if child is TextureRect: child.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		grid.add_child(icon)
-		var entry: SkillEntry = null
-		if index < sources.size():
-			entry = SkillEntry.new()
-			entry.skill_data = sources[index]
-		icon.call("setup", entry)
+	var entries: Array[SkillEntry] = []
+	for source in sources:
+		if source == null:
+			continue
+		var entry := SkillEntry.new()
+		entry.skill_data = source
+		entries.append(entry)
+	RewardArchiveView.display_skills(grid, entries)
 
 
 static func active_sources(skills: Dictionary, character_id: String) -> Array:

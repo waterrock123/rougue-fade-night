@@ -77,6 +77,7 @@ signal relic_purchase_preprocess(relic: Relic)
 signal relic_purchased(relic: Relic)
 # 玩家构筑实际收到一件永久遗物后发出。地图拾取、商店购买、事件奖励都会走 PlayerBuild.add_relic。
 signal relic_added(relic: Relic, receiver: PlayerBuild)
+signal combat_item_triggered(actor: Node, item: Relic)
 ## 装备从未升级变成升级态，包括合成和直接强化；不负责免费三选一奖励。
 signal relic_upgraded(relic: Relic, receiver: PlayerBuild)
 # 玩家出售遗物后通知 UI/商店老板播放对应反馈。

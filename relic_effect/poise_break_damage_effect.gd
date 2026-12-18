@@ -28,14 +28,14 @@ func apply_poise_break_effect(
 	_damage_data: DamageData,
 	_effect_key: String,
 	is_levelup: bool
-) -> void:
+) -> bool:
 	var resolved_damage: float = _get_damage(owner, is_levelup)
 	var resolved_hit_count: int = maxi(hit_count, 1)
 	if is_levelup:
 		if levelup_hit_count >= 1:
 			resolved_hit_count = levelup_hit_count
 	if resolved_damage <= 0.0:
-		return
+		return false
 
 	for _hit_index: int in range(resolved_hit_count):
 		var hit_data: DamageData = DamageData.create(
@@ -51,6 +51,7 @@ func apply_poise_break_effect(
 			poise_damage
 		)
 		broken_enemy.call_deferred("apply_damage", hit_data)
+	return true
 
 
 ## 固定伤害与实时属性倍率相加，便于复用并隔离检查公式；不额外套默认物理力量加成。

@@ -79,7 +79,7 @@ func _check_new_feedback_packets() -> void:
 	bad[0]["kind"] = "heal"
 	_check(not CoopDamageFeedbackState.valid(bad, [1], [0]), "治疗不能伪装成枪弹命中")
 	_check(PixelfxStatusSnapshot.valid({1: 3, -1: 1}, [1], [0]), "两位状态表现只读标记合法")
-	for value: Variant in [4, -1, "burn", Node2D.new()]:
+	for value: Variant in [128, -1, "burn", Node2D.new()]:
 		_check(not PixelfxStatusSnapshot.valid({1: value}, [1], [0]), "拒绝越界位或对象")
 		if value is Node: value.free()
 	_check(not PixelfxStatusSnapshot.valid({-2: 1}, [1], [0]), "不接受未登记的目标")

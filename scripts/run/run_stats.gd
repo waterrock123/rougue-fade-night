@@ -1,6 +1,10 @@
 class_name RunStats
 extends Resource
 
+var adventure_record := preload("res://scripts/run/adventure_record.gd").new()
+
+signal shop_intelligence_payment_changed()
+
 # 一局开始时的初始金币。
 const STARTING_GOLD := 0
 
@@ -11,6 +15,7 @@ const STARTING_GOLD := 0
 @export var picked_character: Character
 ## 当前路线楼层从 0 开始，与地图中的列进度分开保存。
 @export var current_floor_index: int = 0
+var boss_rewards: BossRewardProgress = BossRewardProgress.new()
 ## 由局外仓库装备产生的本局固定惩罚，用于存档和 UI 提示。
 @export var carried_relic_penalty_rate: float = 0.0
 @export var carried_relic_name: String = ""
@@ -99,6 +104,7 @@ func setup_new_run(
 	shop_config = new_shop_config
 	picked_character = new_character
 	current_floor_index = 0
+	boss_rewards = BossRewardProgress.new()
 	rest_period_count = 0
 	level_up_reward_refresh_count = 0
 	level_up_reward_phase = 0
@@ -426,12 +432,14 @@ func get_next_rest_period_gold_reward() -> int:
 	var reward := base_rest_period_gold
 	reward += rest_period_count * rest_period_gold_growth
 	reward += rest_period_gold_flat_bonus
+	reward += boss_rewards.pending_rest_gold
 	return max(reward, 0)
 
 
 # 发放本次修整期金币奖励，并推进修整期计数。
 func grant_rest_period_gold() -> int:
 	var reward := get_next_rest_period_gold_reward()
+	boss_rewards.pending_rest_gold = 0
 	set_gold(gold + reward)
 	rest_period_count += 1
 	return reward
@@ -440,6 +448,7 @@ func grant_rest_period_gold() -> int:
 # 开始一个新的修整期时清零本期商店刷新计数；读档回到当前修整期时不要调用它。
 func begin_rest_period() -> void:
 	shop_refresh_count_this_rest_period = 0
+	boss_rewards.rest_refreshes_remaining = boss_rewards.extra_rest_refreshes
 
 
 # 商店每完成一次真实刷新后调用，付费刷新和免费刷新都算一次。
@@ -602,13 +611,19 @@ func add_shop_free_refresh_count(amount: int = 1) -> void:
 func spend_shop_free_refresh_count(amount: int = 1) -> bool:
 	if amount <= 0:
 		return true
-	if shop_free_refresh_count < amount:
+	if get_shop_free_refresh_count() < amount:
 		return false
 
-	shop_free_refresh_count -= amount
+	var use_this_rest: int = mini(boss_rewards.rest_refreshes_remaining, amount)
+	boss_rewards.rest_refreshes_remaining -= use_this_rest
+	shop_free_refresh_count -= amount - use_this_rest
 	if EventBus != null:
 		EventBus.shop_free_refresh_changed.emit()
 	return true
+
+
+func get_shop_free_refresh_count() -> int:
+	return maxi(shop_free_refresh_count, 0) + boss_rewards.rest_refreshes_remaining
 
 
 # 注册“金币不足时可消耗智力购物”的来源。多个来源同时存在时取消耗最低的那个。
@@ -616,28 +631,37 @@ func set_shop_intelligence_payment(source_key: String, intelligence_cost: int) -
 	if source_key.is_empty() or intelligence_cost <= 0:
 		return
 
+	if shop_intelligence_payment_sources.get(source_key) == intelligence_cost:
+		return
 	shop_intelligence_payment_sources[source_key] = intelligence_cost
+	shop_intelligence_payment_changed.emit()
 
 
 func clear_shop_intelligence_payment(source_key: String) -> void:
 	if source_key.is_empty():
 		return
 
-	shop_intelligence_payment_sources.erase(source_key)
+	if shop_intelligence_payment_sources.erase(source_key):
+		shop_intelligence_payment_changed.emit()
 
 
 func can_pay_shop_with_intelligence() -> bool:
 	return _get_shop_intelligence_cost() > 0
 
 
-# 尝试永久消耗智力支付一次商品。文本设定是“没有金币时”，所以这里要求金币为 0。
-func spend_intelligence_for_shop_purchase() -> bool:
+## 货架提示和实付共用这个检查：只在金币为 0 且基础智力足够时返回代价。
+func get_available_shop_intelligence_cost() -> int:
 	var cost := _get_shop_intelligence_cost()
 	if cost <= 0 or gold > 0:
-		return false
+		return 0
 	if player_build == null or player_build.player_stats == null:
-		return false
-	if player_build.player_stats.intelligence < cost:
+		return 0
+	return cost if player_build.player_stats.intelligence >= cost else 0
+
+
+func spend_intelligence_for_shop_purchase() -> bool:
+	var cost := get_available_shop_intelligence_cost()
+	if cost == 0:
 		return false
 
 	player_build.player_stats.intelligence -= cost

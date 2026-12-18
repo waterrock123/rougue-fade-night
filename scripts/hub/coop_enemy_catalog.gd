@@ -4,7 +4,8 @@ class_name CoopEnemyCatalog
 extends RefCounted
 
 const ANCIENT_TREE: int = 9
-const SCENES: Array[String] = ["res://entity/enemy/skeleton.tscn", "res://entity/enemy/demon_mouse.tscn", "res://entity/enemy/mushroom_monster.tscn", "res://entity/enemy/treepeople.tscn", "res://entity/enemy/gold_skeleton.tscn", "res://entity/enemy/skeleton_boss.tscn", "res://entity/enemy/frost_crystal_sentinel.tscn", "res://entity/enemy/frost_fang_hound.tscn", "res://entity/enemy/frost_shell_beast.tscn", "res://entity/enemy/mushroom_tree_boss.tscn"]
+const BOUNTY_KNIGHT: int = 10
+const SCENES: Array[String] = ["res://entity/enemy/skeleton.tscn", "res://entity/enemy/demon_mouse.tscn", "res://entity/enemy/mushroom_monster.tscn", "res://entity/enemy/treepeople.tscn", "res://entity/enemy/gold_skeleton.tscn", "res://entity/enemy/skeleton_boss.tscn", "res://entity/enemy/frost_crystal_sentinel.tscn", "res://entity/enemy/frost_fang_hound.tscn", "res://entity/enemy/frost_shell_beast.tscn", "res://entity/enemy/mushroom_tree_boss.tscn", "res://entity/enemy/skeleton_knight.tscn"]
 const PREVIEW: String = "res://custom_resource/coop_preview_battle.tres"
 
 
